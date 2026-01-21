@@ -1,8 +1,7 @@
 import { Action } from '@/types/action';
 
-export const initialActions: Action[] = [
+export const initialActions: Omit<Action, 'id'>[] = [
   {
-    id: 1,
     category: "STOCK",
     title: "Risk of Stockout",
     subtitle: "Slim Jeans Size 38 - 2 items left",
@@ -12,7 +11,6 @@ export const initialActions: Action[] = [
     tags: ["Urgent", "High Impact"]
   },
   {
-    id: 2,
     category: "CLIENT",
     title: "VIP Visit",
     subtitle: "Mrs. Martin - 10:00 AM",
@@ -22,7 +20,6 @@ export const initialActions: Action[] = [
     tags: ["High Impact"]
   },
   {
-    id: 3,
     category: "MERCH",
     title: "Zone Underperformance",
     subtitle: "Bath Section",
