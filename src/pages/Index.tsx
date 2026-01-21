@@ -1,24 +1,33 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import BottomNav from '@/components/BottomNav';
 import ProgressWidget from '@/components/ProgressWidget';
 import ActionCard from '@/components/ActionCard';
 import ActionDetail from '@/components/ActionDetail';
 import SuccessToast from '@/components/SuccessToast';
-import { initialActions } from '@/data/actions';
+import { useAuth } from '@/hooks/useAuth';
+import { useActions } from '@/hooks/useActions';
 import { Action } from '@/types/action';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, LogOut, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const Index = () => {
-  const [activeNav, setActiveNav] = useState<'home' | 'stats' | 'notifications'>('home');
-  const [actions, setActions] = useState<Action[]>(initialActions);
+  const navigate = useNavigate();
+  const { user, profile, loading: authLoading, signOut } = useAuth();
+  const { actions, loading: actionsLoading, pendingActions, completedActions, updateActionStatus } = useActions();
+  
   const [selectedAction, setSelectedAction] = useState<Action | null>(null);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
-  const pendingActions = actions.filter(a => a.status === 'pending');
-  const completedCount = actions.filter(a => a.status === 'done').length;
+  // Redirect to auth if not logged in
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate('/auth', { replace: true });
+    }
+  }, [user, authLoading, navigate]);
 
   const triggerConfetti = useCallback(() => {
     const count = 200;
@@ -64,35 +73,46 @@ const Index = () => {
     });
   }, []);
 
-  const handleComplete = useCallback(() => {
+  const handleComplete = useCallback(async () => {
     if (!selectedAction) return;
 
-    setActions(prev =>
-      prev.map(a =>
-        a.id === selectedAction.id ? { ...a, status: 'done' as const } : a
-      )
-    );
-
+    await updateActionStatus(selectedAction.id, 'done');
     setSelectedAction(null);
     triggerConfetti();
 
     // Show toast
-    setToastMessage('+120€ potential revenue secured!');
+    const revenue = selectedAction.revenue_impact || 120;
+    setToastMessage(`+€${revenue} potential revenue secured!`);
     setShowToast(true);
     setTimeout(() => setShowToast(false), 3000);
-  }, [selectedAction, triggerConfetti]);
+  }, [selectedAction, updateActionStatus, triggerConfetti]);
 
-  const handleDelegate = useCallback(() => {
+  const handleDelegate = useCallback(async () => {
     if (!selectedAction) return;
 
-    setActions(prev =>
-      prev.map(a =>
-        a.id === selectedAction.id ? { ...a, status: 'delegated' as const } : a
-      )
-    );
-
+    await updateActionStatus(selectedAction.id, 'delegated');
     setSelectedAction(null);
-  }, [selectedAction]);
+  }, [selectedAction, updateActionStatus]);
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/auth', { replace: true });
+  };
+
+  if (authLoading || actionsLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
+  const displayName = profile?.display_name || user.email?.split('@')[0] || 'Manager';
+  const storeName = profile?.store_name || 'Paris-Opéra';
 
   return (
     <div className="app-container">
@@ -101,14 +121,24 @@ const Index = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-foreground">
-              Hello Julie 👋
+              Hello {displayName} 👋
             </h1>
             <p className="text-muted-foreground text-sm mt-0.5">
-              Store: Paris-Opéra
+              Store: {storeName}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <Sparkles className="w-5 h-5 text-primary" />
+          <div className="flex items-center gap-2">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-primary" />
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleSignOut}
+              className="text-muted-foreground"
+            >
+              <LogOut className="w-5 h-5" />
+            </Button>
           </div>
         </div>
       </header>
@@ -116,7 +146,7 @@ const Index = () => {
       {/* Main Content */}
       <main className="px-5 py-6 space-y-6">
         {/* Progress Widget */}
-        <ProgressWidget completed={completedCount} total={actions.length} />
+        <ProgressWidget completed={completedActions.length} total={actions.length || 3} />
 
         {/* The Daily 3 */}
         <section>
@@ -142,7 +172,7 @@ const Index = () => {
         </section>
 
         {/* All done state */}
-        {pendingActions.length === 0 && (
+        {pendingActions.length === 0 && actions.length > 0 && (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -162,7 +192,10 @@ const Index = () => {
       </main>
 
       {/* Bottom Navigation */}
-      <BottomNav active={activeNav} onNavigate={setActiveNav} />
+      <BottomNav active="home" onNavigate={(item) => {
+        if (item === 'stats') navigate('/stats');
+        else if (item === 'notifications') navigate('/notifications');
+      }} />
 
       {/* Action Detail Overlay */}
       <AnimatePresence>
