@@ -13,6 +13,8 @@ import Notifications from "./pages/Notifications";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import { RequireAuth } from "@/components/RequireAuth";
+import { RequireOnboarding } from "@/components/RequireOnboarding";
+import Onboarding from "./pages/Onboarding";
 
 const queryClient = new QueryClient();
 
@@ -33,13 +35,25 @@ const AnimatedRoutes = () => {
     <AnimatePresence mode="wait" initial={false}>
       <Routes location={location} key={location.pathname}>
         <Route path="/auth" element={<PageTransition><Auth /></PageTransition>} />
+        <Route
+          path="/onboarding"
+          element={
+            <PageTransition>
+              <RequireAuth>
+                <Onboarding />
+              </RequireAuth>
+            </PageTransition>
+          }
+        />
 
         <Route
           path="/"
           element={
             <PageTransition>
               <RequireAuth>
-                <Index />
+                <RequireOnboarding>
+                  <Index />
+                </RequireOnboarding>
               </RequireAuth>
             </PageTransition>
           }
@@ -49,7 +63,9 @@ const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <RequireAuth>
-                <Stats />
+                <RequireOnboarding>
+                  <Stats />
+                </RequireOnboarding>
               </RequireAuth>
             </PageTransition>
           }
@@ -59,7 +75,9 @@ const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <RequireAuth>
-                <Notifications />
+                <RequireOnboarding>
+                  <Notifications />
+                </RequireOnboarding>
               </RequireAuth>
             </PageTransition>
           }
@@ -69,7 +87,9 @@ const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <RequireAuth>
-                <Profile />
+                <RequireOnboarding>
+                  <Profile />
+                </RequireOnboarding>
               </RequireAuth>
             </PageTransition>
           }
@@ -79,7 +99,9 @@ const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <RequireAuth>
-                <NotFound />
+                <RequireOnboarding>
+                  <NotFound />
+                </RequireOnboarding>
               </RequireAuth>
             </PageTransition>
           }
