@@ -10,7 +10,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { CloudRain, UserRound, CheckCircle2, ChevronRight } from 'lucide-react';
+import { UserRound, CheckCircle2, ChevronRight } from 'lucide-react';
+import { type CityWeather, WeatherCitySelect, type WeatherKind } from '@/components/WeatherCitySelect';
 
 type DailyActionType = 'stock' | 'clienteling' | 'performance';
 
@@ -50,6 +51,49 @@ const dailyActionsSeed: DailyAction[] = [
   },
 ];
 
+const cityWeatherOptions: CityWeather[] = [
+  { id: 'nantes_rain', city: 'Nantes', tempC: 12, kind: 'rain' },
+  { id: 'marseille_sun', city: 'Marseille', tempC: 24, kind: 'sun' },
+  { id: 'lille_cloud', city: 'Lille', tempC: 9, kind: 'cloud' },
+  { id: 'lyon_snow', city: 'Lyon', tempC: 2, kind: 'snow' },
+];
+
+function briefSubtitle(kind: WeatherKind) {
+  if (kind === 'rain') return 'Pluie prévue : parfait pour activer les essentiels météo.';
+  if (kind === 'sun') return 'Grand soleil : mise en avant des pièces légères et accessoires.';
+  if (kind === 'snow') return 'Froid marqué : pousse les couches chaudes et les essentiels hiver.';
+  return 'Ciel couvert : optimise les zones clés et garde le rythme.';
+}
+
+function stockWeatherActionFor(kind: WeatherKind): Pick<DailyAction, 'title' | 'message' | 'data'> {
+  if (kind === 'rain') {
+    return {
+      title: 'Météo Advantage',
+      message: "Il pleut cet après-midi 🌧️. Sors les 5 imperméables jaunes (Réf X) en tête de gondole.",
+      data: 'Stock : 5 unités',
+    };
+  }
+  if (kind === 'sun') {
+    return {
+      title: 'Soleil Booster',
+      message: "Grand soleil aujourd’hui ☀️. Mets en avant les lunettes & chapeaux près de l’entrée (Réf S-12).",
+      data: 'Uplift estimé : +35€',
+    };
+  }
+  if (kind === 'snow') {
+    return {
+      title: 'Froid Express',
+      message: "Températures basses ❄️. Place les gants & bonnets en caisse pour du panier d’impulsion.",
+      data: 'Stock : 18 accessoires',
+    };
+  }
+  return {
+    title: 'Nuages Opportunity',
+    message: "Ciel couvert ☁️. Mets les sweats légers en avant et vérifie la disponibilité des best-sellers.",
+    data: 'Focus : top 3 ventes',
+  };
+}
+
 function tokenColor(token: '--success' | '--primary' | '--destructive' | '--info') {
   if (typeof window === 'undefined') return '#000000';
   const v = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
@@ -76,14 +120,31 @@ function actionLabel(type: DailyActionType) {
 }
 
 const Index = () => {
+  const [cityWeatherId, setCityWeatherId] = useState<string>(cityWeatherOptions[0].id);
+  const selectedCity = useMemo(
+    () => cityWeatherOptions.find((c) => c.id === cityWeatherId) ?? cityWeatherOptions[0],
+    [cityWeatherId],
+  );
+
   const [actions, setActions] = useState<DailyAction[]>(dailyActionsSeed);
   const [activeId, setActiveId] = useState<string | null>(null);
 
-  const completedCount = useMemo(() => actions.filter((a) => a.done).length, [actions]);
-  const total = actions.length;
+  const actionsWithWeather = useMemo(() => {
+    const weatherPatch = stockWeatherActionFor(selectedCity.kind);
+    return actions.map((a) => (a.id === 'stock-weather' ? { ...a, ...weatherPatch } : a));
+  }, [actions, selectedCity.kind]);
+
+  const completedCount = useMemo(
+    () => actionsWithWeather.filter((a) => a.done).length,
+    [actionsWithWeather],
+  );
+  const total = actionsWithWeather.length;
   const progressPct = Math.round((completedCount / total) * 100);
 
-  const activeAction = useMemo(() => actions.find((a) => a.id === activeId) ?? null, [actions, activeId]);
+  const activeAction = useMemo(
+    () => actionsWithWeather.find((a) => a.id === activeId) ?? null,
+    [actionsWithWeather, activeId],
+  );
 
   const triggerConfetti = useCallback(() => {
     const defaults = { origin: { y: 0.72 }, zIndex: 1000 };
@@ -119,10 +180,7 @@ const Index = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5">
-              <CloudRain className="w-4 h-4 text-info" />
-              <span className="text-sm font-medium text-foreground">12°C Nantes</span>
-            </div>
+            <WeatherCitySelect value={cityWeatherId} onChange={setCityWeatherId} options={cityWeatherOptions} />
 
             <button
               type="button"
@@ -141,7 +199,9 @@ const Index = () => {
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-base font-semibold text-foreground">Bonjour Julie 👋</p>
-              <p className="text-sm text-muted-foreground">Voici tes 3 priorités pour booster ton mardi.</p>
+              <p className="text-sm text-muted-foreground">
+                Voici tes 3 priorités pour booster ton mardi. {briefSubtitle(selectedCity.kind)}
+              </p>
             </div>
             <div className="text-right">
               <p className="text-sm font-semibold text-foreground">{completedCount}/3</p>
@@ -188,7 +248,7 @@ const Index = () => {
           </div>
 
           <div className="space-y-3">
-            {actions.map((action, idx) => (
+            {actionsWithWeather.map((action, idx) => (
               <motion.div
                 key={action.id}
                 initial={{ opacity: 0, y: 8 }}
