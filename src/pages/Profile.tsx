@@ -282,39 +282,6 @@ const Profile = () => {
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.08 }}
-          className="bg-card rounded-2xl p-5 border border-border"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-info/10 flex items-center justify-center">
-                  <Bell className="w-4 h-4 text-info" />
-                </div>
-                <h2 className="font-semibold text-foreground">Notifications</h2>
-              </div>
-              <p className="text-sm text-muted-foreground mt-2">
-                Alertes de rupture urgente (même app fermée).
-              </p>
-              <p className="text-xs text-muted-foreground mt-2">
-                Statut : {push.subscribed ? 'activées' : push.permission === 'denied' ? 'bloquées' : 'non activées'}
-              </p>
-            </div>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={!push.supported || push.loading || push.permission === 'denied' || push.subscribed}
-              onClick={push.enable}
-            >
-              {push.subscribed ? 'Activées' : push.permission === 'denied' ? 'Bloquées' : 'Activer'}
-            </Button>
-          </div>
-        </motion.section>
-
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
           className="bg-card rounded-2xl p-5 border border-border"
         >
