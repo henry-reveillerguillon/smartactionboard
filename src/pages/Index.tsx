@@ -621,22 +621,21 @@ const Index = () => {
         </div>
       </main>
 
-      <AnimatePresence>
-        {activeAction ? (
-          <ActionDetail
-            action={activeAction}
-            onBack={() => setActiveActionId(null)}
-            onComplete={async () => {
-              await markDone(activeAction.id);
-              setActiveActionId(null);
-            }}
-            onDelegate={async () => {
-              await updateActionStatus(activeAction.id, 'delegated');
-              setActiveActionId(null);
-            }}
-          />
-        ) : null}
-      </AnimatePresence>
+      {activeAction && (
+        <ActionDetail
+          action={activeAction}
+          open={!!activeAction}
+          onBack={() => setActiveActionId(null)}
+          onComplete={async () => {
+            await markDone(activeAction.id);
+            setActiveActionId(null);
+          }}
+          onDelegate={async () => {
+            await updateActionStatus(activeAction.id, 'delegated');
+            setActiveActionId(null);
+          }}
+        />
+      )}
 
       {/* Drawer Détails météo */}
       <Sheet open={weatherDetailsOpen} onOpenChange={setWeatherDetailsOpen}>
