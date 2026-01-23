@@ -34,8 +34,18 @@ serve(async (req) => {
       return json(401, { error: "Unauthorized" });
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const anonKey = Deno.env.get("SUPABASE_PUBLISHABLE_KEY")!;
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    // In Lovable Cloud runtime, the anon key is exposed as SUPABASE_ANON_KEY.
+    // Keep a fallback for older configs.
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+
+    if (!supabaseUrl || !anonKey) {
+      console.error("generate-daily-actions: missing env", {
+        hasUrl: Boolean(supabaseUrl),
+        hasAnonKey: Boolean(anonKey),
+      });
+      return json(500, { error: "Backend misconfigured" });
+    }
 
     const supabase = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
