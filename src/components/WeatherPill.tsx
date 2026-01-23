@@ -1,6 +1,5 @@
-import { Cloud, CloudRain, Snowflake, Sun } from "lucide-react";
+import { Cloud, CloudRain, RefreshCw, Snowflake, Sun } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { WeatherKind } from "@/components/WeatherCitySelect";
 
@@ -12,39 +11,58 @@ const weatherIcon: Record<WeatherKind, typeof CloudRain> = {
 };
 
 export function WeatherPill({
+  storeLabel,
   label,
   onRefresh,
   refreshing,
-  buttonLabel,
   className,
 }: {
+  storeLabel?: string;
   label: { city: string; tempC: number; kind: WeatherKind };
   onRefresh: () => void;
   refreshing?: boolean;
-  buttonLabel?: string;
   className?: string;
 }) {
   const Icon = weatherIcon[label.kind];
 
   return (
-    <div className={cn("flex items-center gap-2", className)}>
-      <div className="flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 max-w-full">
-        <Icon className="h-4 w-4 text-info" />
-        <span className="text-sm font-medium text-foreground truncate">
-          {label.tempC}°C {label.city}
+    <div
+      className={cn(
+        "flex items-center rounded-full bg-secondary px-3 py-2 max-w-full",
+        className,
+      )}
+    >
+      {storeLabel ? (
+        <span
+          className="text-xs font-medium text-muted-foreground max-w-[180px] truncate"
+          aria-label={`Magasin : ${storeLabel}.`}
+        >
+          {storeLabel}
         </span>
-      </div>
+      ) : null}
 
-      <Button
+      {storeLabel ? (
+        <span className="mx-2 text-xs text-muted-foreground" aria-hidden>
+          •
+        </span>
+      ) : null}
+
+      <Icon className="h-4 w-4 text-info shrink-0" />
+      <span className="text-sm font-semibold text-foreground truncate">
+        {label.tempC}°C {label.city}
+      </span>
+
+      <span className="mx-2 h-4 w-px bg-border" aria-hidden />
+
+      <button
         type="button"
-        variant="secondary"
-        size="sm"
-        className="h-9 rounded-full"
+        aria-label={refreshing ? "Actualisation météo en cours" : "Actualiser la météo"}
         onClick={onRefresh}
         disabled={refreshing}
+        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:text-foreground disabled:opacity-60"
       >
-        {refreshing ? '…' : (buttonLabel ?? 'Actualiser')}
-      </Button>
+        <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin")} />
+      </button>
     </div>
   );
 }
