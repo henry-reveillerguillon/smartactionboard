@@ -16,10 +16,15 @@ import {
   DISPLAY_NAME_STORAGE_KEY,
   STORE_NAME_STORAGE_KEY,
   getStoredCityWeatherId,
+  getStoredRole,
   getStoredString,
   setStoredCityWeatherId,
+  setStoredRole,
   setStoredString,
 } from '@/lib/weatherPrefs';
+import { cityWeatherOptions } from '@/lib/weatherCities';
+import { WeatherPill } from '@/components/WeatherPill';
+import { briefLine, type UserRole } from '@/lib/briefTone';
 
 const profileSchema = z.object({
   displayName: z
@@ -46,16 +51,9 @@ const Profile = () => {
   const [localDisplayName, setLocalDisplayName] = useState<string | null>(null);
   const [localStoreName, setLocalStoreName] = useState<string | null>(null);
 
-  const cityOptions: CityWeather[] = useMemo(
-    () => [
-      { id: 'nantes_rain', city: 'Nantes', latitude: 47.2184, longitude: -1.5536, tempC: 12, kind: 'rain' },
-      { id: 'marseille_sun', city: 'Marseille', latitude: 43.2965, longitude: 5.3698, tempC: 24, kind: 'sun' },
-      { id: 'lille_cloud', city: 'Lille', latitude: 50.6292, longitude: 3.0573, tempC: 9, kind: 'cloud' },
-      { id: 'lyon_snow', city: 'Lyon', latitude: 45.764, longitude: 4.8357, tempC: 2, kind: 'snow' },
-    ],
-    [],
-  );
+  const cityOptions: CityWeather[] = useMemo(() => cityWeatherOptions, []);
   const [cityWeatherId, setCityWeatherId] = useState(() => getStoredCityWeatherId(cityOptions[0].id));
+  const [role, setRoleState] = useState<UserRole>(() => getStoredRole('manager'));
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -82,6 +80,15 @@ const Profile = () => {
   const displayName = localDisplayName || 'Julie';
   const storeName = localStoreName || 'Paris-Opéra';
 
+  const selectedCity = useMemo(
+    () => cityOptions.find((c) => c.id === cityWeatherId) ?? cityOptions[0],
+    [cityOptions, cityWeatherId],
+  );
+  const previewWeatherLabel = useMemo(
+    () => ({ city: selectedCity.city, tempC: selectedCity.tempC, kind: selectedCity.kind }),
+    [selectedCity.city, selectedCity.kind, selectedCity.tempC],
+  );
+
   const onSubmit = async (values: ProfileFormValues) => {
     setSaving(true);
     try {
@@ -101,6 +108,16 @@ const Profile = () => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const roleSchema = z.enum(['manager', 'adjoint']);
+  const onRoleChange = (next: string) => {
+    const parsed = roleSchema.safeParse(next);
+    if (!parsed.success) return;
+    const nextRole = parsed.data as UserRole;
+    setRoleState(nextRole);
+    setStoredRole(nextRole);
+    toast({ title: 'Rôle mis à jour', description: 'Le ton du brief sur la Home s’adapte.' });
   };
 
   return (
@@ -222,6 +239,66 @@ const Profile = () => {
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <UserIcon className="w-4 h-4 text-primary" />
+                </div>
+                <h2 className="font-semibold text-foreground">Rôle</h2>
+              </div>
+              <p className="text-sm text-muted-foreground mt-2">Ajuste le ton du brief (Manager vs Adjoint).</p>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <Label>Fonction</Label>
+            <div className="mt-2">
+              <select
+                value={role}
+                onChange={(e) => onRoleChange(e.target.value)}
+                className="h-10 w-full rounded-xl border border-input bg-secondary px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Rôle"
+              >
+                <option value="manager">Manager</option>
+                <option value="adjoint">Adjoint</option>
+              </select>
+            </div>
+          </div>
+        </motion.section>
+
+        <motion.section
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.07 }}
+          className="bg-card rounded-2xl p-5 border border-border"
+        >
+          <h2 className="font-semibold text-foreground">Aperçu Home</h2>
+          <p className="text-sm text-muted-foreground mt-2">
+            Vérifie en un coup d’œil la météo et le ton du brief (avant retour à l’accueil).
+          </p>
+
+          <div className="mt-4 space-y-3">
+            <WeatherPill
+              label={previewWeatherLabel}
+              onRefresh={() => navigate('/')}
+              refreshing={false}
+              buttonLabel="Ouvrir"
+              className="justify-between"
+            />
+            <div className="rounded-2xl border border-border bg-card p-4">
+              <p className="text-xs font-semibold tracking-wide text-muted-foreground">Brief</p>
+              <p className="mt-2 text-sm text-foreground">{briefLine(role, previewWeatherLabel.kind)}</p>
+            </div>
+          </div>
+        </motion.section>
+
+        <motion.section
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.09 }}
+          className="bg-card rounded-2xl p-5 border border-border"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
                   <MapPin className="w-4 h-4 text-foreground" />
                 </div>
@@ -240,6 +317,8 @@ const Profile = () => {
                 value={cityWeatherId}
                 options={cityOptions}
                 onChange={(id) => {
+                  const valid = z.string().min(1).max(40).safeParse(id);
+                  if (!valid.success) return;
                   setCityWeatherId(id);
                   setStoredCityWeatherId(id);
                   toast({ title: 'Ville mise à jour', description: 'Retourne sur la Home pour voir la météo.' });

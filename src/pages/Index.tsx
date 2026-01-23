@@ -11,10 +11,13 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { UserRound, CheckCircle2, ChevronRight } from 'lucide-react';
-import { type CityWeather, type WeatherKind } from '@/components/WeatherCitySelect';
+import { type WeatherKind } from '@/components/WeatherCitySelect';
 import { WeatherPill } from '@/components/WeatherPill';
-import { getStoredCityWeatherId } from '@/lib/weatherPrefs';
+import { getStoredCityWeatherId, getStoredRole } from '@/lib/weatherPrefs';
 import { useNavigate } from 'react-router-dom';
+import { cityWeatherOptions } from '@/lib/weatherCities';
+import type { UserRole } from '@/lib/briefTone';
+import { briefLine } from '@/lib/briefTone';
 
 type DailyActionType = 'stock' | 'clienteling' | 'performance';
 
@@ -54,13 +57,6 @@ const dailyActionsSeed: DailyAction[] = [
   },
 ];
 
-const cityWeatherOptions: CityWeather[] = [
-  { id: 'nantes_rain', city: 'Nantes', latitude: 47.2184, longitude: -1.5536, tempC: 12, kind: 'rain' },
-  { id: 'marseille_sun', city: 'Marseille', latitude: 43.2965, longitude: 5.3698, tempC: 24, kind: 'sun' },
-  { id: 'lille_cloud', city: 'Lille', latitude: 50.6292, longitude: 3.0573, tempC: 9, kind: 'cloud' },
-  { id: 'lyon_snow', city: 'Lyon', latitude: 45.764, longitude: 4.8357, tempC: 2, kind: 'snow' },
-];
-
 function weatherKindFromCode(code: number): WeatherKind {
   // Open-Meteo weather codes: https://open-meteo.com/en/docs
   if (code === 0) return 'sun';
@@ -68,13 +64,6 @@ function weatherKindFromCode(code: number): WeatherKind {
   if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code)) return 'rain';
   if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snow';
   return 'cloud';
-}
-
-function briefSubtitle(kind: WeatherKind) {
-  if (kind === 'rain') return 'Pluie prévue : parfait pour activer les essentiels météo.';
-  if (kind === 'sun') return 'Grand soleil : mise en avant des pièces légères et accessoires.';
-  if (kind === 'snow') return 'Froid marqué : pousse les couches chaudes et les essentiels hiver.';
-  return 'Ciel couvert : optimise les zones clés et garde le rythme.';
 }
 
 function stockWeatherActionFor(kind: WeatherKind): Pick<DailyAction, 'title' | 'message' | 'data'> {
@@ -134,6 +123,7 @@ function actionLabel(type: DailyActionType) {
 const Index = () => {
   const navigate = useNavigate();
   const [cityWeatherId, setCityWeatherId] = useState<string>(() => getStoredCityWeatherId(cityWeatherOptions[0].id));
+  const [role, setRole] = useState<UserRole>(() => getStoredRole('manager'));
   const selectedCity = useMemo(
     () => cityWeatherOptions.find((c) => c.id === cityWeatherId) ?? cityWeatherOptions[0],
     [cityWeatherId],
@@ -240,6 +230,16 @@ const Index = () => {
     return () => window.removeEventListener('np:city-weather-changed', onCityChanged as EventListener);
   }, []);
 
+  // React to role changes made from /profile
+  useEffect(() => {
+    const onRoleChanged = (e: Event) => {
+      const evt = e as CustomEvent<{ role: UserRole }>;
+      if (evt?.detail?.role) setRole(evt.detail.role);
+    };
+    window.addEventListener('np:role-changed', onRoleChanged as EventListener);
+    return () => window.removeEventListener('np:role-changed', onRoleChanged as EventListener);
+  }, []);
+
   return (
     <div className="app-container">
       {/* Header */}
@@ -278,7 +278,7 @@ const Index = () => {
                 <div className="min-w-0">
                   <p className="text-base font-semibold text-foreground">Bonjour Julie 👋</p>
                   <p className="text-sm text-muted-foreground">
-                    Voici tes 3 priorités pour booster ton mardi. {briefSubtitle(headerWeatherLabel.kind)}
+                    {briefLine(role, headerWeatherLabel.kind)}
                   </p>
                   {weatherError && (
                     <p className="mt-1 text-xs text-muted-foreground">
