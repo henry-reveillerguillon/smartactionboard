@@ -31,7 +31,7 @@ const ActionDetail = ({ action, onBack, onComplete, onDelegate }: ActionDetailPr
       animate={{ x: 0 }}
       exit={{ x: '100%' }}
       transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-      className="fixed inset-0 bg-background z-50 flex flex-col max-w-md mx-auto"
+      className="fixed inset-0 bg-background z-50 flex flex-col mx-auto w-full max-w-md md:max-w-2xl lg:max-w-4xl"
     >
       {/* Header */}
       <header className="safe-top px-4 pb-4 bg-card border-b border-border">
@@ -106,14 +106,14 @@ const ActionDetail = ({ action, onBack, onComplete, onDelegate }: ActionDetailPr
             onClick={onDelegate}
             className="flex-1 btn-thumb"
           >
-            Impossible / Delegate
+            Can't do / Delegate
           </Button>
           <Button
             variant="success"
             onClick={onComplete}
             className="flex-1 btn-thumb"
           >
-            ✅ Mark as Done
+            Mark as Done
           </Button>
         </div>
       </motion.footer>

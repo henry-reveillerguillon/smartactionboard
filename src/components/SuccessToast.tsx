@@ -14,7 +14,7 @@ const SuccessToast = ({ show, message }: SuccessToastProps) => {
           initial={{ opacity: 0, y: 50, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.95 }}
-          className="fixed bottom-24 left-4 right-4 max-w-md mx-auto z-50"
+          className="fixed bottom-24 left-4 right-4 mx-auto z-50 max-w-md md:max-w-2xl lg:max-w-4xl"
         >
           <div className="bg-success text-success-foreground rounded-2xl p-4 shadow-lg flex items-center gap-3">
             <motion.div
