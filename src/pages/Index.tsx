@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { cityWeatherOptions } from '@/lib/weatherCities';
 import type { UserRole } from '@/lib/briefTone';
 import { briefLine } from '@/lib/briefTone';
+import { toast } from '@/hooks/use-toast';
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -286,6 +287,11 @@ const Index = () => {
       if (fresh && typeof parsed.tempC === 'number' && typeof parsed.kind === 'string') {
         setLiveWeather({ tempC: parsed.tempC, kind: parsed.kind });
         setWeatherUpdatedAt(new Date(fetchedAtMs));
+      } else if (cacheRaw) {
+        toast({
+          title: 'Météo à actualiser',
+          description: 'Les données météo sont expirées. Appuie sur “Actualiser”.',
+        });
       }
     } catch {
       // ignore cache parsing issues
