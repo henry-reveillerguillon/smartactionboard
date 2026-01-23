@@ -58,12 +58,6 @@ export function WeatherPill({
         </span>
       ) : null}
 
-      {storeLabel ? (
-        <span className="mx-2 text-xs text-muted-foreground" aria-hidden>
-          •
-        </span>
-      ) : null}
-
       <Icon className="h-4 w-4 text-info shrink-0" />
       <span className="text-sm font-semibold text-foreground truncate">
         {label.tempC}°C {label.city}
