@@ -39,71 +39,71 @@ const AnimatedRoutes = () => {
         <Route
           path="/"
           element={
-            <RequireAuth>
-              <PageTransition>
+            <PageTransition>
+              <RequireAuth>
                 <Index />
-              </PageTransition>
-            </RequireAuth>
+              </RequireAuth>
+            </PageTransition>
           }
         />
         <Route
           path="/stats"
           element={
-            <RequireAuth>
-              <PageTransition>
+            <PageTransition>
+              <RequireAuth>
                 <Stats />
-              </PageTransition>
-            </RequireAuth>
+              </RequireAuth>
+            </PageTransition>
           }
         />
         <Route
           path="/notifications"
           element={
-            <RequireAuth>
-              <PageTransition>
+            <PageTransition>
+              <RequireAuth>
                 <Notifications />
-              </PageTransition>
-            </RequireAuth>
+              </RequireAuth>
+            </PageTransition>
           }
         />
         <Route
           path="/profile"
           element={
-            <RequireAuth>
-              <PageTransition>
+            <PageTransition>
+              <RequireAuth>
                 <Profile />
-              </PageTransition>
-            </RequireAuth>
+              </RequireAuth>
+            </PageTransition>
           }
         />
         <Route
           path="/stores"
           element={
-            <RequireAuth>
-              <PageTransition>
+            <PageTransition>
+              <RequireAuth>
                 <Stores />
-              </PageTransition>
-            </RequireAuth>
+              </RequireAuth>
+            </PageTransition>
           }
         />
         <Route
           path="/stores/:storeId"
           element={
-            <RequireAuth>
-              <PageTransition>
+            <PageTransition>
+              <RequireAuth>
                 <StoreDetail />
-              </PageTransition>
-            </RequireAuth>
+              </RequireAuth>
+            </PageTransition>
           }
         />
         <Route
           path="*"
           element={
-            <RequireAuth>
-              <PageTransition>
+            <PageTransition>
+              <RequireAuth>
                 <NotFound />
-              </PageTransition>
-            </RequireAuth>
+              </RequireAuth>
+            </PageTransition>
           }
         />
       </Routes>

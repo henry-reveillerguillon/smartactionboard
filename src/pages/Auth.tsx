@@ -6,6 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
 import { z } from 'zod';
+import {
+  DISPLAY_NAME_STORAGE_KEY,
+  FIRST_NAME_STORAGE_KEY,
+  setStoredFirstName,
+  setStoredString,
+} from '@/lib/weatherPrefs';
 
 const emailSchema = z.string().email('Veuillez saisir une adresse e-mail valide');
 const passwordSchema = z.string().min(6, 'Le mot de passe doit contenir au moins 6 caractères');
@@ -22,10 +28,22 @@ const Auth = () => {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
 
+  const hasLocalOnboarding = () => {
+    if (typeof window === 'undefined') return true;
+    const first = (window.localStorage.getItem(FIRST_NAME_STORAGE_KEY) || '').trim();
+    const disp = (window.localStorage.getItem(DISPLAY_NAME_STORAGE_KEY) || '').trim();
+    return Boolean(first) && Boolean(disp);
+  };
+
   // Redirect if already logged in
   useEffect(() => {
     if (user && !authLoading) {
       const from = (location.state as any)?.from?.pathname as string | undefined;
+      // If onboarding isn't filled yet, send to Profile first.
+      if (!hasLocalOnboarding()) {
+        navigate('/profile', { replace: true });
+        return;
+      }
       navigate(from || '/', { replace: true });
     }
   }, [user, authLoading, navigate, location.state]);
@@ -58,6 +76,15 @@ const Auth = () => {
           }
         }
       } else {
+        // Seed local onboarding from signup input (POC: stored on device)
+        const seeded = displayName.trim();
+        if (seeded) {
+          setStoredString(DISPLAY_NAME_STORAGE_KEY, seeded);
+          // Best-effort first name extraction
+          const first = seeded.split(' ')[0]?.trim();
+          if (first) setStoredFirstName(first);
+        }
+
         const { error } = await signUp(email, password, displayName || undefined);
         if (error) {
           if (error.message.includes('User already registered')) {
@@ -65,6 +92,9 @@ const Auth = () => {
           } else {
             setError(error.message);
           }
+        } else {
+          // New account: go straight to Profile onboarding
+          navigate('/profile', { replace: true });
         }
       }
     } catch (err) {
