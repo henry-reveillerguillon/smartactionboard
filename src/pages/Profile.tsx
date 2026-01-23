@@ -1,11 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Bell, MapPin, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X, Settings } from 'lucide-react';
+import { Bell, MapPin, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X, Settings, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { toast } from '@/hooks/use-toast';
 import { useForm } from 'react-hook-form';
@@ -74,12 +85,13 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 const Profile = () => {
   const navigate = useNavigate();
   const push = usePushNotifications();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
   const { stores, getStore, updateStoreCity, loading: storesLoading } = useStores();
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [localDisplayName, setLocalDisplayName] = useState<string | null>(null);
   const [localStoreName, setLocalStoreName] = useState<string | null>(null);
 
@@ -192,11 +204,25 @@ const Profile = () => {
 
   const roleLabel = role === 'manager' ? 'Manager' : 'Équipe';
 
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      navigate('/auth', { replace: true });
+    } catch (e) {
+      console.error('signOut failed', e);
+      toast({ title: 'Déconnexion impossible', description: 'Veuillez réessayer.' });
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
   return (
     <div className="app-container">
       <AppHeader
-        title="Mon profil"
-        subtitle="Compte & préférences"
+        eyebrow="Profil"
+        title={displayName}
+        subtitle={roleLoading ? 'Chargement…' : `${roleLabel} • ${storeName}`}
         left={
           <button
             onClick={() => navigate(-1)}
@@ -207,10 +233,11 @@ const Profile = () => {
           </button>
         }
         right={
-          <div className="w-[220px] max-w-[55vw]">
+          <div className="w-[240px] max-w-[60vw]">
+            <p className="text-xs text-muted-foreground mb-1">Magasin actif</p>
             <Select value={activeStoreId} onValueChange={applyActiveStore}>
               <SelectTrigger className="h-9 w-full rounded-full bg-secondary">
-                <SelectValue placeholder="Magasin actif" />
+                <SelectValue placeholder="Sélectionner" />
               </SelectTrigger>
               <SelectContent>
                 {stores.map((s) => (
@@ -575,6 +602,45 @@ const Profile = () => {
               <p className="text-xs text-muted-foreground">Revenu sécurisé</p>
               <p className="text-2xl font-bold text-foreground mt-1">€{revenueToday}</p>
             </div>
+          </div>
+        </motion.section>
+
+        <motion.section
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.12 }}
+          className="bg-card rounded-2xl p-5 border border-border"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="font-semibold text-foreground">Compte</h2>
+              <p className="text-sm text-muted-foreground mt-1 truncate">
+                {user?.email ?? '—'}
+              </p>
+            </div>
+
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" disabled={signingOut}>
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Se déconnecter
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Se déconnecter ?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Vous devrez vous reconnecter pour accéder à l’application.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleSignOut}>
+                    Déconnexion
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </motion.section>
       </main>
