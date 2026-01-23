@@ -16,7 +16,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Label } from '@/components/ui/label';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,7 +38,6 @@ import { useUserRole } from '@/hooks/useUserRole';
 import { useStores } from '@/hooks/useStores';
 import { TeamManagementCard } from '@/components/TeamManagementCard';
 import { supabase } from '@/integrations/supabase/client';
-import { useBriefRole } from '@/hooks/useBriefRole';
 import { useActions } from '@/hooks/useActions';
 
 const profileSchema = z.object({
@@ -57,7 +55,6 @@ const Profile = () => {
   const push = usePushNotifications();
   const { user, profile, loading: authLoading, refreshProfile, signOut } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
-  const { briefRole, setBriefRole, loading: briefRoleLoading } = useBriefRole();
   const { stores, getStore } = useStores();
   const { actions, loading: actionsLoading } = useActions();
 
@@ -253,50 +250,7 @@ const Profile = () => {
           </div>
         </motion.section>
 
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="bg-card rounded-2xl p-5 border border-border"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <UserIcon className="w-4 h-4 text-primary" />
-                </div>
-                <h2 className="font-semibold text-foreground">Ton du brief</h2>
-              </div>
-              <p className="text-sm text-muted-foreground mt-2">
-                Change le style d’écriture (sans impact sur les droits).
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <Label>Mode</Label>
-            {briefRoleLoading ? (
-              <div className="mt-2 h-10 w-full rounded-xl bg-secondary animate-pulse" />
-            ) : (
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                <Button
-                  type="button"
-                  variant={briefRole === 'manager' ? 'default' : 'secondary'}
-                  onClick={() => setBriefRole('manager')}
-                >
-                  Manager
-                </Button>
-                <Button
-                  type="button"
-                  variant={briefRole === 'equipe' ? 'default' : 'secondary'}
-                  onClick={() => setBriefRole('equipe')}
-                >
-                  Équipe
-                </Button>
-              </div>
-            )}
-          </div>
-        </motion.section>
+        {/* Le ton du brief est choisi lors de l'onboarding et n'est plus modifiable ensuite. */}
 
         {role === 'manager' && user?.id && (
           <motion.div
