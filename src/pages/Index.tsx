@@ -424,34 +424,41 @@ const Index = () => {
         title="Smart Action Board"
         left={<SidebarTrigger className="mt-0.5" />}
         right={
-          <div className="flex items-center gap-3">
-            <div className="flex flex-col items-end gap-1">
-              <div className="flex items-center gap-2">
+          <div className="flex w-full items-start justify-end gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
                 {refreshingWeather ? (
-                  <Badge variant="secondary" className="gap-1">
+                  <Badge variant="secondary" className="gap-1 whitespace-nowrap">
                     <Clock className="h-3.5 w-3.5 animate-spin" />
                     Actualisation…
                   </Badge>
                 ) : weatherUpdatedAt ? (
-                  <Badge variant="outline">MAJ {formatHHMM(weatherUpdatedAt)}</Badge>
+                  <Badge variant="outline" className="whitespace-nowrap hidden sm:inline-flex">
+                    MAJ {formatHHMM(weatherUpdatedAt)}
+                  </Badge>
                 ) : null}
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={cityWeatherId}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18, ease: 'easeOut' }}
-                  >
-                    <WeatherPill
-                      storeLabel={activeStoreLabel}
-                      label={headerWeatherLabel}
-                      onRefresh={refreshWeather}
-                      onOpenDetails={openWeatherDetails}
-                      refreshing={refreshingWeather}
-                    />
-                  </motion.div>
-                </AnimatePresence>
+
+                <div className="min-w-0 flex justify-end">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={cityWeatherId}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      className="min-w-0"
+                    >
+                      <WeatherPill
+                        storeLabel={activeStoreLabel}
+                        label={headerWeatherLabel}
+                        onRefresh={refreshWeather}
+                        onOpenDetails={openWeatherDetails}
+                        refreshing={refreshingWeather}
+                        className="w-full justify-end"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
               </div>
             </div>
 
@@ -459,7 +466,7 @@ const Index = () => {
               type="button"
               aria-label={`Profil (${firstName})`}
               onClick={() => navigate('/profile')}
-              className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-sm"
+              className="shrink-0 w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-sm"
             >
               <UserRound className="w-5 h-5" />
             </button>
