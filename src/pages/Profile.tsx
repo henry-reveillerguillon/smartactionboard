@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Bell,
   Store,
   User as UserIcon,
   ChevronLeft,
@@ -27,7 +26,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { toast } from '@/hooks/use-toast';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -52,7 +50,6 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 
 const Profile = () => {
   const navigate = useNavigate();
-  const push = usePushNotifications();
   const { user, profile, loading: authLoading, refreshProfile, signOut } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
   const { stores, getStore } = useStores();
