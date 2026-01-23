@@ -19,6 +19,18 @@ import { cityWeatherOptions } from '@/lib/weatherCities';
 import type { UserRole } from '@/lib/briefTone';
 import { briefLine } from '@/lib/briefTone';
 
+const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
+
+function weatherCacheKey(cityId: string) {
+  return `np_weather_cache_${cityId}`;
+}
+
+function formatHHMM(date: Date) {
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
 function isAfterBriefTime(briefTime: string, now = new Date()) {
   const match = /^\d{2}:\d{2}$/.test(briefTime);
   if (!match) return false;
@@ -145,6 +157,7 @@ const Index = () => {
   const [liveWeather, setLiveWeather] = useState<{ tempC: number; kind: WeatherKind } | null>(null);
   const [refreshingWeather, setRefreshingWeather] = useState(false);
   const [weatherError, setWeatherError] = useState<string | null>(null);
+  const [weatherUpdatedAt, setWeatherUpdatedAt] = useState<Date | null>(null);
 
   const headerWeatherLabel = useMemo(
     () => ({
@@ -202,6 +215,24 @@ const Index = () => {
     setRefreshingWeather(true);
     setWeatherError(null);
     try {
+      // 1) Use cache if still fresh (10 min)
+      const cacheRaw = typeof window !== 'undefined' ? window.localStorage.getItem(weatherCacheKey(selectedCity.id)) : null;
+      if (cacheRaw) {
+        const parsed = JSON.parse(cacheRaw) as {
+          tempC?: number;
+          kind?: WeatherKind;
+          fetchedAt?: string;
+        };
+        const fetchedAtMs = parsed.fetchedAt ? Date.parse(parsed.fetchedAt) : NaN;
+        const fresh = Number.isFinite(fetchedAtMs) && Date.now() - fetchedAtMs < WEATHER_CACHE_TTL_MS;
+        if (fresh && typeof parsed.tempC === 'number' && typeof parsed.kind === 'string') {
+          setLiveWeather({ tempC: parsed.tempC, kind: parsed.kind });
+          setWeatherUpdatedAt(new Date(fetchedAtMs));
+          return;
+        }
+      }
+
+      // 2) Fetch live
       const url = new URL('https://api.open-meteo.com/v1/forecast');
       url.searchParams.set('latitude', String(selectedCity.latitude));
       url.searchParams.set('longitude', String(selectedCity.longitude));
@@ -218,10 +249,22 @@ const Index = () => {
       const code = json.current?.weather_code;
       if (typeof temp !== 'number' || typeof code !== 'number') throw new Error('Réponse météo invalide');
 
-      setLiveWeather({ tempC: Math.round(temp), kind: weatherKindFromCode(code) });
+      const next = { tempC: Math.round(temp), kind: weatherKindFromCode(code) };
+      const fetchedAt = new Date();
+      setLiveWeather(next);
+      setWeatherUpdatedAt(fetchedAt);
+
+      // 3) Save cache
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(
+          weatherCacheKey(selectedCity.id),
+          JSON.stringify({ ...next, fetchedAt: fetchedAt.toISOString() }),
+        );
+      }
     } catch (e) {
       setWeatherError(e instanceof Error ? e.message : 'Erreur météo');
       setLiveWeather(null); // fallback to mock
+      setWeatherUpdatedAt(null);
     } finally {
       setRefreshingWeather(false);
     }
@@ -231,6 +274,22 @@ const Index = () => {
   useEffect(() => {
     setLiveWeather(null);
     setWeatherError(null);
+    setWeatherUpdatedAt(null);
+
+    // Load cache immediately for this city (no network)
+    try {
+      const cacheRaw = typeof window !== 'undefined' ? window.localStorage.getItem(weatherCacheKey(cityWeatherId)) : null;
+      if (!cacheRaw) return;
+      const parsed = JSON.parse(cacheRaw) as { tempC?: number; kind?: WeatherKind; fetchedAt?: string };
+      const fetchedAtMs = parsed.fetchedAt ? Date.parse(parsed.fetchedAt) : NaN;
+      const fresh = Number.isFinite(fetchedAtMs) && Date.now() - fetchedAtMs < WEATHER_CACHE_TTL_MS;
+      if (fresh && typeof parsed.tempC === 'number' && typeof parsed.kind === 'string') {
+        setLiveWeather({ tempC: parsed.tempC, kind: parsed.kind });
+        setWeatherUpdatedAt(new Date(fetchedAtMs));
+      }
+    } catch {
+      // ignore cache parsing issues
+    }
   }, [cityWeatherId]);
 
   // React to city changes made from /profile
@@ -290,7 +349,12 @@ const Index = () => {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <WeatherPill label={headerWeatherLabel} onRefresh={refreshWeather} refreshing={refreshingWeather} />
+            <div className="flex flex-col items-end gap-1">
+              <WeatherPill label={headerWeatherLabel} onRefresh={refreshWeather} refreshing={refreshingWeather} />
+              {weatherUpdatedAt && (
+                <span className="text-[11px] text-muted-foreground">Mis à jour à {formatHHMM(weatherUpdatedAt)}</span>
+              )}
+            </div>
 
             <button
               type="button"
