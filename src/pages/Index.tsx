@@ -11,7 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useActions } from '@/hooks/useActions';
 import { useDailyActionGenerator } from '@/hooks/useDailyActionGenerator';
 import { Action } from '@/types/action';
-import { Sparkles, LogOut, Loader2 } from 'lucide-react';
+import { Sparkles, LogOut, Loader2, CircleUserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const Index = () => {
@@ -94,7 +94,7 @@ const Index = () => {
 
     // Show toast
     const revenue = selectedAction.revenue_impact || 120;
-    setToastMessage(`+€${revenue} potential revenue secured!`);
+    setToastMessage(`+€${revenue} de revenu potentiel sécurisé`);
     setShowToast(true);
     setTimeout(() => setShowToast(false), 3000);
   }, [selectedAction, updateActionStatus, triggerConfetti]);
@@ -133,10 +133,10 @@ const Index = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-foreground">
-              Hello {displayName} 👋
+              Bonjour {displayName}
             </h1>
             <p className="text-muted-foreground text-sm mt-0.5">
-              Store: {storeName}
+              Magasin : {storeName}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -146,8 +146,18 @@ const Index = () => {
             <Button
               variant="ghost"
               size="icon"
+              onClick={() => navigate('/profile')}
+              className="text-muted-foreground"
+              aria-label="Mon profil"
+            >
+              <CircleUserRound className="w-5 h-5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={handleSignOut}
               className="text-muted-foreground"
+              aria-label="Déconnexion"
             >
               <LogOut className="w-5 h-5" />
             </Button>
@@ -164,11 +174,11 @@ const Index = () => {
         <section>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-foreground">
-              Your Daily 3
+              Vos 3 actions du jour
             </h2>
             <div className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground">
-                {pendingActions.length} pending
+              <span className="text-sm text-muted-foreground" aria-label="Actions en attente">
+                {pendingActions.length} en attente
               </span>
               <Button
                 variant="ghost"
@@ -178,7 +188,7 @@ const Index = () => {
                 className="text-primary"
               >
                 <Sparkles className="w-4 h-4 mr-1" />
-                {generating ? 'Generating…' : 'Regenerate'}
+                {generating ? 'Génération…' : 'Régénérer'}
               </Button>
             </div>
           </div>
@@ -206,10 +216,10 @@ const Index = () => {
               <span className="text-3xl">🎉</span>
             </div>
             <h3 className="text-xl font-semibold text-foreground mb-2">
-              All caught up!
+              Tout est à jour
             </h3>
             <p className="text-muted-foreground">
-              You've completed all your daily actions. Great work!
+              Vous avez terminé toutes vos actions du jour.
             </p>
           </motion.div>
         )}

@@ -40,7 +40,7 @@ export function usePushNotifications() {
 
   const enable = useCallback(async () => {
     if (!supported) {
-      toast({ title: 'Push not supported', description: 'This browser does not support push notifications.' });
+      toast({ title: 'Non compatible', description: 'Ce navigateur ne prend pas en charge les notifications.' });
       return;
     }
 
@@ -48,7 +48,7 @@ export function usePushNotifications() {
     try {
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') {
-        toast({ title: 'Permission denied', description: 'Enable notifications in your browser settings.' });
+        toast({ title: 'Autorisation refusée', description: 'Activez les notifications dans les réglages du navigateur.' });
         setState((s) => ({ ...s, permission, loading: false }));
         return;
       }
@@ -65,11 +65,11 @@ export function usePushNotifications() {
       });
       if (subErr) throw subErr;
 
-      toast({ title: 'Push enabled', description: 'You’ll receive urgent stockout alerts even when the app is closed.' });
+      toast({ title: 'Notifications activées', description: 'Vous recevrez les alertes de rupture urgente même si l’app est fermée.' });
       await refresh();
     } catch (e) {
       console.error('enable push failed', e);
-      toast({ title: 'Push setup failed', description: 'Please try again.' });
+      toast({ title: 'Échec de configuration', description: 'Veuillez réessayer.' });
     } finally {
       setState((s) => ({ ...s, loading: false }));
     }

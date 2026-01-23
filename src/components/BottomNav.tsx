@@ -10,9 +10,9 @@ interface BottomNavProps {
 
 const BottomNav = ({ active, onNavigate }: BottomNavProps) => {
   const navItems = [
-    { id: 'home' as NavItem, icon: Home, label: 'Home' },
-    { id: 'stats' as NavItem, icon: BarChart3, label: 'Stats' },
-    { id: 'notifications' as NavItem, icon: Bell, label: 'Alerts' },
+    { id: 'home' as NavItem, icon: Home, label: 'Accueil' },
+    { id: 'stats' as NavItem, icon: BarChart3, label: 'Statistiques' },
+    { id: 'notifications' as NavItem, icon: Bell, label: 'Alertes' },
   ];
 
   return (

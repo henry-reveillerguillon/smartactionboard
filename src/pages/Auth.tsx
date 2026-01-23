@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
 import { z } from 'zod';
 
-const emailSchema = z.string().email('Please enter a valid email');
-const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
+const emailSchema = z.string().email('Veuillez saisir une adresse e-mail valide');
+const passwordSchema = z.string().min(6, 'Le mot de passe doit contenir au moins 6 caractères');
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -50,7 +50,7 @@ const Auth = () => {
         const { error } = await signIn(email, password);
         if (error) {
           if (error.message.includes('Invalid login credentials')) {
-            setError('Invalid email or password. Please try again.');
+              setError('Adresse e-mail ou mot de passe incorrect. Veuillez réessayer.');
           } else {
             setError(error.message);
           }
@@ -59,14 +59,14 @@ const Auth = () => {
         const { error } = await signUp(email, password, displayName || undefined);
         if (error) {
           if (error.message.includes('User already registered')) {
-            setError('An account with this email already exists. Please sign in.');
+              setError('Un compte existe déjà avec cette adresse e-mail. Veuillez vous connecter.');
           } else {
             setError(error.message);
           }
         }
       }
     } catch (err) {
-      setError('An unexpected error occurred. Please try again.');
+      setError('Une erreur est survenue. Veuillez réessayer.');
     } finally {
       setLoading(false);
     }
@@ -105,7 +105,7 @@ const Auth = () => {
           transition={{ delay: 0.2 }}
           className="text-muted-foreground mt-1"
         >
-          Smart Actions for Store Managers
+          Actions intelligentes pour responsables de magasin
         </motion.p>
       </header>
 
@@ -118,7 +118,7 @@ const Auth = () => {
       >
         <div className="max-w-md mx-auto">
           <h2 className="text-xl font-semibold text-foreground mb-6">
-            {isLogin ? 'Welcome back' : 'Create your account'}
+            {isLogin ? 'Se connecter' : 'Créer un compte'}
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -127,7 +127,7 @@ const Auth = () => {
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
                   type="text"
-                  placeholder="Display name"
+                  placeholder="Nom d’affichage"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   className="pl-12 h-12"
@@ -139,7 +139,7 @@ const Auth = () => {
               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
                 type="email"
-                placeholder="Email address"
+                placeholder="Adresse e-mail"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -151,7 +151,7 @@ const Auth = () => {
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
                 type="password"
-                placeholder="Password"
+                placeholder="Mot de passe"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -178,7 +178,7 @@ const Auth = () => {
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
                 <>
-                  {isLogin ? 'Sign In' : 'Create Account'}
+                  {isLogin ? 'Se connecter' : 'Créer le compte'}
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </>
               )}
@@ -195,8 +195,8 @@ const Auth = () => {
               className="text-primary font-medium"
             >
               {isLogin
-                ? "Don't have an account? Sign up"
-                : 'Already have an account? Sign in'}
+                ? "Pas de compte ? Créer un compte"
+                : 'Déjà un compte ? Se connecter'}
             </button>
           </div>
         </div>

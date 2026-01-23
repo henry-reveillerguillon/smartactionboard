@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { TrendingUp, Package, User, Sparkles, ArrowUp, ArrowDown } from 'lucide-react';
+import { TrendingUp, Sparkles, ArrowUp, CircleUserRound } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, Tooltip } from 'recharts';
 import BottomNav from '@/components/BottomNav';
 import { useNavigate } from 'react-router-dom';
@@ -15,13 +15,13 @@ const Stats = () => {
 
   // Weekly data (mock for visualization)
   const weeklyData = [
-    { day: 'Mon', completed: 3, revenue: 360 },
-    { day: 'Tue', completed: 2, revenue: 240 },
-    { day: 'Wed', completed: 4, revenue: 480 },
-    { day: 'Thu', completed: 3, revenue: 360 },
-    { day: 'Fri', completed: 5, revenue: 600 },
-    { day: 'Sat', completed: 4, revenue: 480 },
-    { day: 'Sun', completed: totalCompleted, revenue: totalRevenue },
+    { day: 'Lun', completed: 3, revenue: 360 },
+    { day: 'Mar', completed: 2, revenue: 240 },
+    { day: 'Mer', completed: 4, revenue: 480 },
+    { day: 'Jeu', completed: 3, revenue: 360 },
+    { day: 'Ven', completed: 5, revenue: 600 },
+    { day: 'Sam', completed: 4, revenue: 480 },
+    { day: 'Dim', completed: totalCompleted, revenue: totalRevenue },
   ];
 
   // Category breakdown
@@ -47,18 +47,29 @@ const Stats = () => {
 
   // Revenue trend
   const revenueTrend = [
-    { week: 'W1', revenue: 1200 },
-    { week: 'W2', revenue: 1450 },
-    { week: 'W3', revenue: 1320 },
-    { week: 'W4', revenue: totalRevenue + 1500 },
+    { week: 'S1', revenue: 1200 },
+    { week: 'S2', revenue: 1450 },
+    { week: 'S3', revenue: 1320 },
+    { week: 'S4', revenue: totalRevenue + 1500 },
   ];
 
   return (
     <div className="app-container">
       {/* Header */}
       <header className="safe-top px-5 pb-4 bg-card border-b border-border">
-        <h1 className="text-2xl font-bold text-foreground">Performance</h1>
-        <p className="text-muted-foreground text-sm mt-0.5">Your weekly stats</p>
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Performance</h1>
+            <p className="text-muted-foreground text-sm mt-0.5">Vos statistiques hebdomadaires</p>
+          </div>
+          <button
+            onClick={() => navigate('/profile')}
+            className="mt-0.5 text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="Mon profil"
+          >
+            <CircleUserRound className="w-6 h-6" />
+          </button>
+        </div>
       </header>
 
       {/* Main Content */}
@@ -74,12 +85,12 @@ const Stats = () => {
               <div className="w-8 h-8 rounded-lg bg-success/10 flex items-center justify-center">
                 <TrendingUp className="w-4 h-4 text-success" />
               </div>
-              <span className="text-xs text-muted-foreground font-medium">Completed</span>
+              <span className="text-xs text-muted-foreground font-medium">Terminées</span>
             </div>
             <p className="text-2xl font-bold text-foreground">{totalCompleted}</p>
             <div className="flex items-center gap-1 mt-1">
               <ArrowUp className="w-3 h-3 text-success" />
-              <span className="text-xs text-success font-medium">+12% vs last week</span>
+              <span className="text-xs text-success font-medium">+12% vs semaine dernière</span>
             </div>
           </motion.div>
 
@@ -93,12 +104,12 @@ const Stats = () => {
               <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Sparkles className="w-4 h-4 text-primary" />
               </div>
-              <span className="text-xs text-muted-foreground font-medium">Revenue</span>
+              <span className="text-xs text-muted-foreground font-medium">Revenu</span>
             </div>
             <p className="text-2xl font-bold text-foreground">€{totalRevenue}</p>
             <div className="flex items-center gap-1 mt-1">
               <ArrowUp className="w-3 h-3 text-success" />
-              <span className="text-xs text-success font-medium">+8% secured</span>
+              <span className="text-xs text-success font-medium">+8% sécurisé</span>
             </div>
           </motion.div>
         </div>
@@ -110,7 +121,7 @@ const Stats = () => {
           transition={{ delay: 0.2 }}
           className="bg-card rounded-2xl p-5 border border-border"
         >
-          <h3 className="font-semibold text-foreground mb-4">Weekly Activity</h3>
+          <h3 className="font-semibold text-foreground mb-4">Activité hebdomadaire</h3>
           <div className="h-40">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={weeklyData}>
@@ -146,7 +157,7 @@ const Stats = () => {
           transition={{ delay: 0.3 }}
           className="bg-card rounded-2xl p-5 border border-border"
         >
-          <h3 className="font-semibold text-foreground mb-4">By Category</h3>
+          <h3 className="font-semibold text-foreground mb-4">Par catégorie</h3>
           <div className="flex items-center gap-4">
             <div className="w-28 h-28">
               <ResponsiveContainer width="100%" height="100%">
@@ -193,7 +204,7 @@ const Stats = () => {
           transition={{ delay: 0.4 }}
           className="bg-card rounded-2xl p-5 border border-border"
         >
-          <h3 className="font-semibold text-foreground mb-4">Revenue Trend</h3>
+          <h3 className="font-semibold text-foreground mb-4">Tendance du revenu</h3>
           <div className="h-32">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={revenueTrend}>
@@ -211,7 +222,7 @@ const Stats = () => {
                     borderRadius: '8px',
                     fontSize: '12px'
                   }}
-                  formatter={(value) => [`€${value}`, 'Revenue']}
+                  formatter={(value) => [`€${value}`, 'Revenu']}
                 />
                 <Line 
                   type="monotone" 

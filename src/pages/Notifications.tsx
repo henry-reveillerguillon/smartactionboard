@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, Package, User, TrendingUp, Settings, Check, AlertTriangle } from 'lucide-react';
+import { Bell, Package, User, TrendingUp, Settings, Check, AlertTriangle, CircleUserRound } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import BottomNav from '@/components/BottomNav';
 import { useNavigate } from 'react-router-dom';
@@ -22,6 +22,13 @@ const priorityBadge: Record<NotificationPriority, string> = {
   low: 'bg-muted text-muted-foreground'
 };
 
+const priorityLabel: Record<NotificationPriority, string> = {
+  urgent: 'Urgent',
+  high: 'Élevée',
+  normal: 'Normale',
+  low: 'Faible',
+};
+
 const Notifications = () => {
   const navigate = useNavigate();
   const { notifications, loading, unreadCount, markAsRead, markAllAsRead } = useNotifications();
@@ -35,25 +42,37 @@ const Notifications = () => {
           <div>
             <h1 className="text-2xl font-bold text-foreground">Notifications</h1>
             <p className="text-muted-foreground text-sm mt-0.5">
-              {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up!'}
+              {unreadCount > 0 ? `${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : 'Rien à signaler'}
             </p>
           </div>
-          {unreadCount > 0 && (
+          <div className="flex items-center gap-2">
             <Button
               variant="ghost"
-              size="sm"
-              onClick={markAllAsRead}
-              className="text-primary"
+              size="icon"
+              onClick={() => navigate('/profile')}
+              className="text-muted-foreground"
+              aria-label="Mon profil"
             >
-              <Check className="w-4 h-4 mr-1" />
-              Mark all read
+              <CircleUserRound className="w-5 h-5" />
             </Button>
-          )}
+
+            {unreadCount > 0 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={markAllAsRead}
+                className="text-primary"
+              >
+                <Check className="w-4 h-4 mr-1" />
+                Tout marquer comme lu
+              </Button>
+            )}
+          </div>
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-3">
           <div className="text-sm text-muted-foreground">
-            Urgent stockouts can alert you even when the app is closed.
+            Les ruptures urgentes peuvent vous alerter même lorsque l’app est fermée.
           </div>
           <Button
             variant="secondary"
@@ -61,7 +80,7 @@ const Notifications = () => {
             disabled={!push.supported || push.loading || push.permission === 'denied' || push.subscribed}
             onClick={push.enable}
           >
-            {push.subscribed ? 'Push enabled' : push.permission === 'denied' ? 'Blocked' : 'Enable push'}
+            {push.subscribed ? 'Notifications activées' : push.permission === 'denied' ? 'Bloqué' : 'Activer'}
           </Button>
         </div>
       </header>
@@ -69,7 +88,7 @@ const Notifications = () => {
       {/* Main Content */}
       <main className="px-5 py-4">
         {loading ? (
-          <div className="text-center py-8 text-muted-foreground">Loading...</div>
+          <div className="text-center py-8 text-muted-foreground">Chargement…</div>
         ) : notifications.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -79,9 +98,9 @@ const Notifications = () => {
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
               <Bell className="w-8 h-8 text-muted-foreground" />
             </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">No notifications</h3>
+            <h3 className="text-lg font-semibold text-foreground mb-2">Aucune notification</h3>
             <p className="text-muted-foreground text-sm">
-              You'll see alerts for urgent stockouts and VIP visits here.
+              Vous verrez ici les alertes (ruptures urgentes, etc.).
             </p>
           </motion.div>
         ) : (
@@ -121,7 +140,7 @@ const Notifications = () => {
                           <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
                             priorityBadge[notification.priority]
                           }`}>
-                            {notification.priority.charAt(0).toUpperCase() + notification.priority.slice(1)}
+                            {priorityLabel[notification.priority]}
                           </span>
                         </div>
 

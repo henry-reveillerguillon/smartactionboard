@@ -11,17 +11,17 @@ export function useDailyActionGenerator({ onGenerated }: { onGenerated: () => Pr
       const { data, error } = await supabase.functions.invoke('generate-daily-actions');
       if (error) throw error;
       await onGenerated();
-      toast({ title: 'New Daily 3 generated', description: 'Today’s actions were refreshed based on your recent performance.' });
+      toast({ title: 'Nouvelles actions générées', description: 'Vos 3 actions du jour ont été mises à jour selon vos derniers résultats.' });
       return data;
     } catch (e: any) {
       console.error('generate daily actions failed', e);
       const status = e?.context?.status;
       if (status === 429) {
-        toast({ title: 'AI rate limit', description: 'Please wait a moment and try again.' });
+        toast({ title: 'Limite atteinte', description: 'Veuillez patienter un instant puis réessayer.' });
       } else if (status === 402) {
-        toast({ title: 'AI credits needed', description: 'Please add credits to continue using AI generation.' });
+        toast({ title: 'Crédits requis', description: 'Ajoutez des crédits pour continuer à utiliser la génération.' });
       } else {
-        toast({ title: 'Generation failed', description: 'Please try again.' });
+        toast({ title: 'Échec de génération', description: 'Veuillez réessayer.' });
       }
     } finally {
       setLoading(false);
