@@ -18,8 +18,8 @@ export function AppHeader({
 }) {
   return (
     <header className={cn('safe-top px-5 pb-4 bg-card border-b border-border', className)}>
-      <div className="mx-auto w-full max-w-5xl flex items-start sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-3 min-w-0">
+      <div className="mx-auto w-full max-w-5xl flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3 min-w-0 w-full">
           {left}
           <div className="min-w-0">
             {eyebrow && <p className="text-xs font-semibold tracking-wide text-muted-foreground">{eyebrow}</p>}
@@ -28,7 +28,11 @@ export function AppHeader({
           </div>
         </div>
 
-        {right ? <div className="shrink-0">{right}</div> : null}
+        {right ? (
+          <div className="w-full sm:w-auto sm:shrink-0">
+            {right}
+          </div>
+        ) : null}
       </div>
     </header>
   );

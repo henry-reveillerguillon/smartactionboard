@@ -23,17 +23,13 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  BRIEF_TIME_STORAGE_KEY,
   DISPLAY_NAME_STORAGE_KEY,
-  FIRST_NAME_STORAGE_KEY,
   STORE_NAME_STORAGE_KEY,
   getStoredCityWeatherId,
-  getStoredBriefTime,
   getStoredFirstName,
   getStoredStorePresetId,
   getStoredString,
   setStoredCityWeatherId,
-  setStoredBriefTime,
   setStoredFirstName,
   setStoredStorePresetId,
   setStoredString,
@@ -58,25 +54,6 @@ const profileSchema = z.object({
     .trim()
     .min(1, 'Le prénom est requis')
     .max(30, '30 caractères maximum'),
-  displayName: z
-    .string()
-    .trim()
-    .min(1, 'Le nom d’affichage est requis')
-    .max(60, '60 caractères maximum'),
-  storeName: z
-    .string()
-    .trim()
-    .max(80, '80 caractères maximum')
-    .optional()
-    .or(z.literal('')),
-  briefTime: z
-    .string()
-    .trim()
-    .regex(/^\d{2}:\d{2}$/, 'Format attendu : HH:MM')
-    .refine((v) => {
-      const [h, m] = v.split(':').map((n) => Number(n));
-      return Number.isFinite(h) && Number.isFinite(m) && h >= 0 && h <= 23 && m >= 0 && m <= 59;
-    }, 'Heure invalide'),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -103,35 +80,26 @@ const Profile = () => {
     resolver: zodResolver(profileSchema),
     defaultValues: {
       firstName: getStoredFirstName('Julie'),
-      displayName: getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'),
-      storeName: getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'),
-      briefTime: getStoredBriefTime('08:30'),
     },
     mode: 'onChange',
   });
 
   const firstNameValue = form.watch('firstName');
-  const storeNameValue = form.watch('storeName');
-  const briefTimeValue = form.watch('briefTime');
 
   const onboarding = useMemo(() => {
     const steps = [
       { key: 'firstName', label: 'Prénom', ok: Boolean(firstNameValue?.trim()) },
       { key: 'role', label: 'Rôle', ok: !roleLoading && (role === 'manager' || role === 'equipe') },
-      { key: 'store', label: 'Magasin', ok: Boolean((storeNameValue ?? '').trim()) },
+      { key: 'store', label: 'Magasin', ok: Boolean(activeStoreId?.trim()) },
       { key: 'city', label: 'Ville', ok: Boolean(cityWeatherId) },
-      { key: 'time', label: 'Heure', ok: /^\d{2}:\d{2}$/.test(briefTimeValue ?? '') },
     ];
     const done = steps.filter((s) => s.ok).length;
     return { steps, done, total: steps.length, complete: done === steps.length };
-  }, [briefTimeValue, cityWeatherId, firstNameValue, role, roleLoading, storeNameValue]);
+  }, [activeStoreId, cityWeatherId, firstNameValue, role, roleLoading]);
 
   useEffect(() => {
     form.reset({
       firstName: getStoredFirstName('Julie'),
-      displayName: getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'),
-      storeName: getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'),
-      briefTime: getStoredBriefTime('08:30'),
     });
     setLocalDisplayName(getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'));
     setLocalStoreName(getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'));
@@ -155,7 +123,6 @@ const Profile = () => {
 
     setStoredString(STORE_NAME_STORAGE_KEY, preset.label);
     setLocalStoreName(preset.label);
-    form.setValue('storeName', preset.label, { shouldValidate: true, shouldDirty: true });
 
     setCityWeatherId(preset.city_id);
     // keep home page weather aligned with the active store
@@ -168,17 +135,9 @@ const Profile = () => {
     setSaving(true);
     try {
       const nextFirstName = values.firstName.trim();
-      const nextDisplay = values.displayName.trim();
-      const nextStore = (values.storeName ?? '').trim();
-      const nextBriefTime = values.briefTime.trim();
 
       setStoredFirstName(nextFirstName);
-      setStoredString(DISPLAY_NAME_STORAGE_KEY, nextDisplay);
-      setStoredString(STORE_NAME_STORAGE_KEY, nextStore);
-      setStoredBriefTime(nextBriefTime);
 
-      setLocalDisplayName(nextDisplay);
-      setLocalStoreName(nextStore);
       toast({ title: 'Profil mis à jour', description: 'Enregistré sur cet appareil (POC).' });
       setEditing(false);
     } catch (e: any) {
@@ -354,48 +313,6 @@ const Profile = () => {
                         )}
                       />
 
-                      <FormField
-                        control={form.control}
-                        name="displayName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Nom d’affichage</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Ex : Responsable Magasin" autoComplete="name" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="storeName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Magasin</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Ex : Paris-Opéra" autoComplete="organization" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="briefTime"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Heure de brief</FormLabel>
-                            <FormControl>
-                              <Input type="time" step={60} {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
                       <div className="flex items-center justify-end gap-2">
                         <Button
                           type="button"
@@ -403,9 +320,6 @@ const Profile = () => {
                           onClick={() => {
                             form.reset({
                               firstName: getStoredFirstName('Julie'),
-                              displayName: getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'),
-                              storeName: getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'),
-                              briefTime: getStoredBriefTime('08:30'),
                             });
                             setEditing(false);
                           }}
