@@ -213,7 +213,7 @@ export default function Stores() {
           </button>
         }
         right={
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center justify-end gap-2">
             {isManager && (
               <Dialog open={createOpen} onOpenChange={setCreateOpen}>
                 <DialogTrigger asChild>
