@@ -5,6 +5,7 @@ import { Sparkles, Mail, Lock, User, ArrowRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 import { z } from 'zod';
 import {
   DISPLAY_NAME_STORAGE_KEY,
@@ -28,24 +29,38 @@ const Auth = () => {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
 
-  const hasLocalOnboarding = () => {
-    if (typeof window === 'undefined') return true;
-    const first = (window.localStorage.getItem(FIRST_NAME_STORAGE_KEY) || '').trim();
-    const disp = (window.localStorage.getItem(DISPLAY_NAME_STORAGE_KEY) || '').trim();
-    return Boolean(first) && Boolean(disp);
-  };
-
   // Redirect if already logged in
   useEffect(() => {
-    if (user && !authLoading) {
+    let cancelled = false;
+
+    const run = async () => {
+      if (!user || authLoading) return;
+
       const from = (location.state as any)?.from?.pathname as string | undefined;
-      // If onboarding isn't filled yet, send to Profile first.
-      if (!hasLocalOnboarding()) {
-        navigate('/profile', { replace: true });
+
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('onboarding_completed_at')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (cancelled) return;
+
+      // If profile cannot be loaded, fall back to the safest path: onboarding.
+      const onboarded = !error && Boolean(data?.onboarding_completed_at);
+
+      if (!onboarded) {
+        navigate('/onboarding', { replace: true, state: { from: { pathname: from || '/' } } });
         return;
       }
+
       navigate(from || '/', { replace: true });
-    }
+    };
+
+    run();
+    return () => {
+      cancelled = true;
+    };
   }, [user, authLoading, navigate, location.state]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -93,8 +108,8 @@ const Auth = () => {
             setError(error.message);
           }
         } else {
-          // New account: go straight to Profile onboarding
-          navigate('/profile', { replace: true });
+          // New account: go straight to onboarding
+          navigate('/onboarding', { replace: true });
         }
       }
     } catch (err) {

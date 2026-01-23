@@ -3,6 +3,9 @@ project_id = "fkoqzegdljmsyuajijta"
 [functions.assign-user-role]
 verify_jwt = true
 
+[functions.role-requests-admin]
+verify_jwt = true
+
 [functions.generate-daily-actions]
 verify_jwt = true
 
