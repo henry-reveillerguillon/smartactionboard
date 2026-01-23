@@ -25,7 +25,6 @@ import {
   getStoredBriefTime,
   getStoredCityWeatherId,
   getStoredFirstName,
-  getStoredRole,
   getStoredStorePresetId,
   getStoredString,
   setStoredCityWeatherId,
@@ -39,6 +38,9 @@ import { briefLine } from '@/lib/briefTone';
 import { toast } from '@/hooks/use-toast';
 import { storePresets } from '@/lib/stores';
 import { AppHeader } from '@/components/AppHeader';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { useUserRole } from '@/hooks/useUserRole';
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -165,14 +167,18 @@ function actionLabel(type: DailyActionType) {
 
 const Index = () => {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const { role, loading: roleLoading } = useUserRole();
+
+  const [homeMode, setHomeMode] = useState<'me' | 'team'>('me');
   const [cityWeatherId, setCityWeatherId] = useState<string>(() => getStoredCityWeatherId(cityWeatherOptions[0].id));
-  const [role, setRole] = useState<UserRole>(() => getStoredRole('manager'));
   const [firstName, setFirstName] = useState(() => getStoredFirstName('Julie'));
   const [briefTime, setBriefTime] = useState(() => getStoredBriefTime('08:30'));
   const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId(storePresets[0].id));
   const [activeStoreLabel, setActiveStoreLabel] = useState(() =>
     getStoredString(STORE_NAME_STORAGE_KEY, storePresets[0].label),
   );
+  const [storeLocked, setStoreLocked] = useState(false);
   const [nowTick, setNowTick] = useState(() => Date.now());
   const selectedCity = useMemo(
     () => cityWeatherOptions.find((c) => c.id === cityWeatherId) ?? cityWeatherOptions[0],
@@ -297,6 +303,7 @@ const Index = () => {
 
   const applyActiveStore = useCallback(
     (presetId: string) => {
+      if (storeLocked) return;
       const preset = storePresets.find((s) => s.id === presetId);
       if (!preset) return;
 
@@ -311,8 +318,47 @@ const Index = () => {
 
       toast({ title: 'Magasin actif', description: `${preset.label}` });
     },
-    [setCityWeatherId],
+    [setCityWeatherId, storeLocked],
   );
+
+  // Auth gate
+  useEffect(() => {
+    if (!authLoading && !user) navigate('/auth');
+  }, [authLoading, navigate, user]);
+
+  // If role is Équipe, lock the store to the membership's store_id
+  useEffect(() => {
+    if (!user || role !== 'equipe') {
+      setStoreLocked(false);
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from('store_memberships')
+        .select('store_id')
+        .eq('member_user_id', user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      if (error || !data?.store_id) return;
+
+      setStoreLocked(true);
+      const preset = storePresets.find((s) => s.id === data.store_id);
+      if (!preset) return;
+      setActiveStoreId(preset.id);
+      setActiveStoreLabel(preset.label);
+      setStoredStorePresetId(preset.id);
+      setStoredString(STORE_NAME_STORAGE_KEY, preset.label);
+
+      setCityWeatherId(preset.cityId);
+      setStoredCityWeatherId(preset.cityId);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [role, user]);
 
   // Reset live weather when switching cities; user refreshes manually (per UX choice)
   useEffect(() => {
@@ -364,15 +410,7 @@ const Index = () => {
     return () => window.removeEventListener('np:store-preset-changed', onStoreChanged as EventListener);
   }, []);
 
-  // React to role changes made from /profile
-  useEffect(() => {
-    const onRoleChanged = (e: Event) => {
-      const evt = e as CustomEvent<{ role: UserRole }>;
-      if (evt?.detail?.role) setRole(evt.detail.role);
-    };
-    window.addEventListener('np:role-changed', onRoleChanged as EventListener);
-    return () => window.removeEventListener('np:role-changed', onRoleChanged as EventListener);
-  }, []);
+  // role is loaded from backend (useUserRole)
 
   // React to name/time changes made from /profile
   useEffect(() => {
@@ -481,7 +519,7 @@ const Index = () => {
                       <p className="text-sm text-muted-foreground">{briefLine(role, headerWeatherLabel.kind)}</p>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                          {role === 'manager' ? 'Manager' : 'Adjoint'}
+                          {role === 'manager' ? 'Manager' : 'Équipe'}
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
                           <Clock className="h-3.5 w-3.5" />

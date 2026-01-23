@@ -1,6 +1,6 @@
 import type { WeatherKind } from "@/components/WeatherCitySelect";
 
-export type UserRole = "manager" | "adjoint";
+export type UserRole = "manager" | "equipe";
 
 export function briefSubtitle(kind: WeatherKind) {
   if (kind === "rain") return "Pluie prévue : parfait pour activer les essentiels météo.";
@@ -10,7 +10,7 @@ export function briefSubtitle(kind: WeatherKind) {
 }
 
 export function briefIntro(role: UserRole) {
-  if (role === "adjoint") return "Voici les 3 missions du moment pour faire décoller la matinée.";
+  if (role === "equipe") return "Voici les 3 missions du moment pour faire décoller la matinée.";
   return "Voici tes 3 priorités pour booster ta matinée.";
 }
 
