@@ -19,21 +19,6 @@ export interface Action {
   updated_at?: string;
 }
 
-export type NotificationType = 'stockout' | 'vip' | 'performance' | 'system';
-export type NotificationPriority = 'low' | 'normal' | 'high' | 'urgent';
-
-export interface Notification {
-  id: string;
-  user_id?: string;
-  type: NotificationType;
-  title: string;
-  message: string;
-  priority: NotificationPriority;
-  read: boolean;
-  action_id?: string;
-  created_at?: string;
-}
-
 export interface Profile {
   id: string;
   user_id: string;
