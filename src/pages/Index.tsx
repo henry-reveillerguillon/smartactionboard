@@ -33,6 +33,8 @@ import { AppHeader } from '@/components/AppHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useStores } from '@/hooks/useStores';
+import { useActions } from '@/hooks/useActions';
+import { PerformanceWidget } from '@/components/PerformanceWidget';
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -162,6 +164,7 @@ const Index = () => {
   const { user, loading: authLoading } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
   const { stores, getStore } = useStores();
+  const { completedActions: dbCompleted } = useActions();
 
   const [cityWeatherId, setCityWeatherId] = useState<string>(() => getStoredCityWeatherId(cityWeatherOptions[0].id));
   const [firstName, setFirstName] = useState(() => getStoredFirstName('Julie'));
@@ -434,6 +437,42 @@ const Index = () => {
 
   const isLate = useMemo(() => isAfterBriefTime(briefTime, new Date(nowTick)), [briefTime, nowTick]);
 
+  const performance = useMemo(() => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    const todayKey = `${yyyy}-${mm}-${dd}`;
+
+    const doneByDay = new Map<string, number>();
+    for (const a of dbCompleted) {
+      const day = (a.day ?? '').slice(0, 10);
+      if (!day) continue;
+      const v = typeof a.revenue_impact === 'number' ? a.revenue_impact : 0;
+      doneByDay.set(day, (doneByDay.get(day) ?? 0) + v);
+    }
+
+    const todayGain = doneByDay.get(todayKey) ?? 0;
+
+    // last 7 days including today
+    const days: string[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const da = String(d.getDate()).padStart(2, '0');
+      days.push(`${y}-${m}-${da}`);
+    }
+
+    const series = days.map((key) => ({
+      label: key.slice(5),
+      value: doneByDay.get(key) ?? 0,
+    }));
+
+    return { todayGain, series };
+  }, [dbCompleted]);
+
   return (
     <div className="app-container">
       {/* Header */}
@@ -543,6 +582,8 @@ const Index = () => {
                   />
                 </div>
               </Card>
+
+              <PerformanceWidget todayGain={performance.todayGain} series={performance.series} />
 
               <Card
                 className={
