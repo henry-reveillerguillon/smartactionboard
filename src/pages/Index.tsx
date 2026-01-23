@@ -394,10 +394,6 @@ const Index = () => {
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center rounded-full bg-secondary px-3 py-2 text-xs font-medium text-muted-foreground max-w-[200px] truncate" aria-label={`Magasin : ${activeStoreLabel}.`}>
-                  {activeStoreLabel}
-                </span>
-
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={cityWeatherId}
@@ -406,7 +402,12 @@ const Index = () => {
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.18, ease: 'easeOut' }}
                   >
-                    <WeatherPill label={headerWeatherLabel} onRefresh={refreshWeather} refreshing={refreshingWeather} />
+                    <WeatherPill
+                      storeLabel={activeStoreLabel}
+                      label={headerWeatherLabel}
+                      onRefresh={refreshWeather}
+                      refreshing={refreshingWeather}
+                    />
                   </motion.div>
                 </AnimatePresence>
               </div>
