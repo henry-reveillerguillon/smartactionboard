@@ -39,6 +39,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useStores } from '@/hooks/useStores';
+import { TeamManagementCard } from '@/components/TeamManagementCard';
 
 const profileSchema = z.object({
   firstName: z
@@ -333,7 +334,15 @@ const Profile = () => {
           </div>
         </motion.section>
 
-        {/* Gestion équipe par magasin supprimée */}
+        {role === 'manager' && user?.id && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.07 }}
+          >
+            <TeamManagementCard managerUserId={user.id} />
+          </motion.div>
+        )}
 
         {/* Section “Ville (météo)” supprimée du Profil. La ville météo est désormais pilotée automatiquement par le magasin actif. */}
 
