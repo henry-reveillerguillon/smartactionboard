@@ -73,6 +73,8 @@ export const useActions = () => {
     status: dbAction.status as ActionStatus,
     tags: dbAction.tags,
     revenue_impact: dbAction.revenue_impact,
+    day: dbAction.day,
+    source: dbAction.source,
     completed_at: dbAction.completed_at,
     created_at: dbAction.created_at,
     updated_at: dbAction.updated_at
