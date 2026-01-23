@@ -17,7 +17,6 @@ import {
   STORE_NAME_STORAGE_KEY,
   getStoredBriefTime,
   getStoredCityWeatherId,
-  getStoredFirstName,
   getStoredStorePresetId,
   getStoredString,
   setStoredCityWeatherId,
@@ -161,17 +160,21 @@ function actionLabel(type: DailyActionType) {
 
 const Index = () => {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
   const { stores, getStore } = useStores();
   const { completedActions: dbCompleted } = useActions();
 
   const [cityWeatherId, setCityWeatherId] = useState<string>(() => getStoredCityWeatherId(cityWeatherOptions[0].id));
-  const [firstName, setFirstName] = useState(() => getStoredFirstName('Julie'));
   const [briefTime, setBriefTime] = useState(() => getStoredBriefTime('08:30'));
   const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId('paris_opera'));
   const [activeStoreLabel, setActiveStoreLabel] = useState(() => getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'));
   const [nowTick, setNowTick] = useState(() => Date.now());
+
+  const firstName = useMemo(() => {
+    const v = (profile?.first_name ?? '').trim();
+    return v.length ? v : 'là';
+  }, [profile?.first_name]);
   const selectedCity = useMemo(
     () => cityWeatherOptions.find((c) => c.id === cityWeatherId) ?? cityWeatherOptions[0],
     [cityWeatherId],
@@ -413,18 +416,12 @@ const Index = () => {
 
   // React to name/time changes made from /profile
   useEffect(() => {
-    const onFirstNameChanged = (e: Event) => {
-      const evt = e as CustomEvent<{ firstName: string }>;
-      if (evt?.detail?.firstName) setFirstName(evt.detail.firstName);
-    };
     const onBriefTimeChanged = (e: Event) => {
       const evt = e as CustomEvent<{ briefTime: string }>;
       if (evt?.detail?.briefTime) setBriefTime(evt.detail.briefTime);
     };
-    window.addEventListener('np:first-name-changed', onFirstNameChanged as EventListener);
     window.addEventListener('np:brief-time-changed', onBriefTimeChanged as EventListener);
     return () => {
-      window.removeEventListener('np:first-name-changed', onFirstNameChanged as EventListener);
       window.removeEventListener('np:brief-time-changed', onBriefTimeChanged as EventListener);
     };
   }, []);
