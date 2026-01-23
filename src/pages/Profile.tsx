@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Bell, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X, Settings, LogOut } from 'lucide-react';
+import { Bell, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -35,17 +35,9 @@ import {
   setStoredString,
 } from '@/lib/weatherPrefs';
 import { cityWeatherOptions } from '@/lib/weatherCities';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { AppHeader } from '@/components/AppHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
-import { TeamManagementCard } from '@/components/TeamManagementCard';
 import { useStores } from '@/hooks/useStores';
 
 const profileSchema = z.object({
@@ -112,24 +104,26 @@ const Profile = () => {
   const displayName = localDisplayName || 'Julie';
   const storeName = localStoreName || 'Paris-Opéra';
 
-  const applyActiveStore = (presetId: string) => {
-    const valid = z.string().min(1).max(60).safeParse(presetId);
-    if (!valid.success) return;
-    const preset = getStore(presetId);
-    if (!preset) return;
+  // Magasin par défaut (pas de sélection côté UI)
+  useEffect(() => {
+    if (stores.length === 0) return;
 
-    setActiveStoreId(preset.id);
-    setStoredStorePresetId(preset.id);
+    const stored = getStore(activeStoreId);
+    const fallback = stores[0];
+    const store = stored ?? fallback;
+    if (!store) return;
 
-    setStoredString(STORE_NAME_STORAGE_KEY, preset.label);
-    setLocalStoreName(preset.label);
+    if (!stored && store.id !== activeStoreId) {
+      setActiveStoreId(store.id);
+      setStoredStorePresetId(store.id);
+    }
 
-    setCityWeatherId(preset.city_id);
-    // keep home page weather aligned with the active store
-    setStoredCityWeatherId(preset.city_id);
+    setStoredString(STORE_NAME_STORAGE_KEY, store.label);
+    setLocalStoreName(store.label);
 
-    toast({ title: 'Magasin actif', description: `${preset.label} — brief & météo mis à jour.` });
-  };
+    setCityWeatherId(store.city_id);
+    setStoredCityWeatherId(store.city_id);
+  }, [activeStoreId, getStore, stores]);
 
   const onSubmit = async (values: ProfileFormValues) => {
     setSaving(true);
@@ -178,46 +172,11 @@ const Profile = () => {
             <ChevronLeft className="w-6 h-6" />
           </button>
         }
-        right={
-          <div className="w-[240px] max-w-[60vw]">
-            <p className="text-xs text-muted-foreground mb-1">Magasin actif</p>
-            <Select value={activeStoreId} onValueChange={applyActiveStore}>
-              <SelectTrigger className="h-9 w-full rounded-full bg-secondary">
-                <SelectValue placeholder="Sélectionner" />
-              </SelectTrigger>
-              <SelectContent>
-                {stores.map((s) => (
-                  <SelectItem key={s.id} value={s.id}>
-                    {s.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        }
+        right={null}
       />
 
       <main className="px-5 py-6 space-y-4">
-        {role === 'manager' && (
-          <motion.section
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-card rounded-2xl p-5 border border-border"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
-                    <Settings className="w-4 h-4 text-foreground" />
-                  </div>
-                  <h2 className="font-semibold text-foreground">Magasins</h2>
-                </div>
-                <p className="text-sm text-muted-foreground mt-2">Créer / renommer des magasins et régler leur ville.</p>
-              </div>
-              <Button variant="secondary" size="sm" onClick={() => navigate('/stores')}>Ouvrir</Button>
-            </div>
-          </motion.section>
-        )}
+        {/* Multi-magasins supprimé */}
         {!onboarding.complete && (
           <motion.section
             initial={{ opacity: 0, y: 8 }}
@@ -374,15 +333,7 @@ const Profile = () => {
           </div>
         </motion.section>
 
-        {role === 'manager' && user?.id && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.07 }}
-          >
-            <TeamManagementCard managerUserId={user.id} />
-          </motion.div>
-        )}
+        {/* Gestion équipe par magasin supprimée */}
 
         {/* Section “Ville (météo)” supprimée du Profil. La ville météo est désormais pilotée automatiquement par le magasin actif. */}
 
