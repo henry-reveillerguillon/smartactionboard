@@ -10,10 +10,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { UserRound, CheckCircle2, ChevronRight } from 'lucide-react';
+import { UserRound, CheckCircle2, ChevronRight, Clock } from 'lucide-react';
 import { type WeatherKind } from '@/components/WeatherCitySelect';
 import { WeatherPill } from '@/components/WeatherPill';
-import { getStoredCityWeatherId, getStoredRole } from '@/lib/weatherPrefs';
+import { getStoredBriefTime, getStoredCityWeatherId, getStoredFirstName, getStoredRole } from '@/lib/weatherPrefs';
 import { useNavigate } from 'react-router-dom';
 import { cityWeatherOptions } from '@/lib/weatherCities';
 import type { UserRole } from '@/lib/briefTone';
@@ -124,6 +124,8 @@ const Index = () => {
   const navigate = useNavigate();
   const [cityWeatherId, setCityWeatherId] = useState<string>(() => getStoredCityWeatherId(cityWeatherOptions[0].id));
   const [role, setRole] = useState<UserRole>(() => getStoredRole('manager'));
+  const [firstName, setFirstName] = useState(() => getStoredFirstName('Julie'));
+  const [briefTime, setBriefTime] = useState(() => getStoredBriefTime('08:30'));
   const selectedCity = useMemo(
     () => cityWeatherOptions.find((c) => c.id === cityWeatherId) ?? cityWeatherOptions[0],
     [cityWeatherId],
@@ -240,6 +242,24 @@ const Index = () => {
     return () => window.removeEventListener('np:role-changed', onRoleChanged as EventListener);
   }, []);
 
+  // React to name/time changes made from /profile
+  useEffect(() => {
+    const onFirstNameChanged = (e: Event) => {
+      const evt = e as CustomEvent<{ firstName: string }>;
+      if (evt?.detail?.firstName) setFirstName(evt.detail.firstName);
+    };
+    const onBriefTimeChanged = (e: Event) => {
+      const evt = e as CustomEvent<{ briefTime: string }>;
+      if (evt?.detail?.briefTime) setBriefTime(evt.detail.briefTime);
+    };
+    window.addEventListener('np:first-name-changed', onFirstNameChanged as EventListener);
+    window.addEventListener('np:brief-time-changed', onBriefTimeChanged as EventListener);
+    return () => {
+      window.removeEventListener('np:first-name-changed', onFirstNameChanged as EventListener);
+      window.removeEventListener('np:brief-time-changed', onBriefTimeChanged as EventListener);
+    };
+  }, []);
+
   return (
     <div className="app-container">
       {/* Header */}
@@ -255,7 +275,7 @@ const Index = () => {
 
             <button
               type="button"
-              aria-label="Profil (Julie)"
+              aria-label={`Profil (${firstName})`}
               onClick={() => navigate('/profile')}
               className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-sm"
             >
@@ -276,10 +296,19 @@ const Index = () => {
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-base font-semibold text-foreground">Bonjour Julie 👋</p>
+                  <p className="text-base font-semibold text-foreground">Bonjour {firstName} 👋</p>
                   <p className="text-sm text-muted-foreground">
                     {briefLine(role, headerWeatherLabel.kind)}
                   </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                      {role === 'manager' ? 'Manager' : 'Adjoint'}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                      <Clock className="h-3.5 w-3.5" />
+                      Brief {briefTime}
+                    </span>
+                  </div>
                   {weatherError && (
                     <p className="mt-1 text-xs text-muted-foreground">
                       Météo indisponible (fallback). Appuie sur “Actualiser” pour réessayer.
@@ -416,7 +445,7 @@ const Index = () => {
                 <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-success/10 flex items-center justify-center">
                   <span className="text-3xl">🚀</span>
                 </div>
-                <h3 className="text-xl font-semibold text-foreground">Bravo Julie !</h3>
+                <h3 className="text-xl font-semibold text-foreground">Bravo {firstName} !</h3>
                 <p className="text-muted-foreground mt-1">Journée sécurisée.</p>
               </motion.section>
             )}
