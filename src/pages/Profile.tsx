@@ -152,7 +152,7 @@ const Profile = () => {
         subtitle={roleLoading || authLoading ? 'Chargement…' : `${roleLabel} • ${storeName}`}
         left={
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => navigate('/')}
             className="mt-0.5 text-muted-foreground hover:text-foreground transition-colors"
             aria-label="Retour"
           >
