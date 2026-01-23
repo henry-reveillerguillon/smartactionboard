@@ -21,11 +21,13 @@ import {
   getStoredBriefTime,
   getStoredFirstName,
   getStoredRole,
+  getStoredStorePresetId,
   getStoredString,
   setStoredCityWeatherId,
   setStoredBriefTime,
   setStoredFirstName,
   setStoredRole,
+  setStoredStorePresetId,
   setStoredString,
 } from '@/lib/weatherPrefs';
 import { cityWeatherOptions } from '@/lib/weatherCities';
@@ -38,6 +40,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { storePresets } from '@/lib/stores';
 
 const profileSchema = z.object({
   firstName: z
@@ -81,14 +84,7 @@ const Profile = () => {
   const [cityWeatherId, setCityWeatherId] = useState(() => getStoredCityWeatherId(cityOptions[0].id));
   const [role, setRoleState] = useState<UserRole>(() => getStoredRole('manager'));
 
-  const storePresets = useMemo(
-    () => [
-      { id: 'paris_opera', label: 'Paris-Opéra', cityId: 'paris' },
-      { id: 'bordeaux_centre', label: 'Bordeaux-Centre', cityId: 'bordeaux' },
-      { id: 'toulouse_capitole', label: 'Toulouse-Capitole', cityId: 'toulouse' },
-    ],
-    [],
-  );
+  const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId(storePresets[0].id));
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -144,6 +140,25 @@ const Profile = () => {
     [selectedCity.city, selectedCity.kind, selectedCity.tempC],
   );
 
+  const applyActiveStore = (presetId: string) => {
+    const valid = z.string().min(1).max(60).safeParse(presetId);
+    if (!valid.success) return;
+    const preset = storePresets.find((s) => s.id === presetId);
+    if (!preset) return;
+
+    setActiveStoreId(preset.id);
+    setStoredStorePresetId(preset.id);
+
+    setStoredString(STORE_NAME_STORAGE_KEY, preset.label);
+    setLocalStoreName(preset.label);
+    form.setValue('storeName', preset.label, { shouldValidate: true, shouldDirty: true });
+
+    setCityWeatherId(preset.cityId);
+    setStoredCityWeatherId(preset.cityId);
+
+    toast({ title: 'Magasin actif', description: `${preset.label} — brief & météo mis à jour.` });
+  };
+
   const onSubmit = async (values: ProfileFormValues) => {
     setSaving(true);
     try {
@@ -193,6 +208,21 @@ const Profile = () => {
             </button>
             <h1 className="text-2xl font-bold text-foreground">Mon profil</h1>
             <p className="text-muted-foreground text-sm mt-0.5">Compte & préférences</p>
+
+            <div className="mt-3 max-w-xs">
+              <Select value={activeStoreId} onValueChange={applyActiveStore}>
+                <SelectTrigger className="h-10 w-full rounded-xl bg-secondary">
+                  <SelectValue placeholder="Magasin actif" />
+                </SelectTrigger>
+                <SelectContent>
+                  {storePresets.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
       </header>
@@ -446,22 +476,7 @@ const Profile = () => {
             <Label>Magasin → Ville</Label>
             <p className="text-xs text-muted-foreground mt-1">Choisis un magasin pour régler automatiquement la ville météo.</p>
             <div className="mt-2">
-              <Select
-                onValueChange={(presetId) => {
-                  const preset = storePresets.find((s) => s.id === presetId);
-                  if (!preset) return;
-                  // update store name + persist
-                  setStoredString(STORE_NAME_STORAGE_KEY, preset.label);
-                  setLocalStoreName(preset.label);
-                  form.setValue('storeName', preset.label, { shouldValidate: true, shouldDirty: true });
-
-                  // update city + persist
-                  setCityWeatherId(preset.cityId);
-                  setStoredCityWeatherId(preset.cityId);
-
-                  toast({ title: 'Magasin lié', description: `Ville météo réglée sur ${preset.label.split('-')[0]}.` });
-                }}
-              >
+              <Select value={activeStoreId} onValueChange={applyActiveStore}>
                 <SelectTrigger className="h-10 w-full rounded-xl bg-secondary">
                   <SelectValue placeholder="Sélectionner un magasin" />
                 </SelectTrigger>
