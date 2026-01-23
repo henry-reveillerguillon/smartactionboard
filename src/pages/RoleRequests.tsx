@@ -89,9 +89,9 @@ export default function RoleRequests() {
         title="Demandes de rôle"
         subtitle="Approuver ou refuser les demandes de rôle"
         left={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <SidebarTrigger className="mt-0.5" />
-            <Button variant="ghost" onClick={() => navigate(-1)}>
+            <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="shrink-0">
               Retour
             </Button>
           </div>
@@ -102,6 +102,7 @@ export default function RoleRequests() {
             size="sm"
             onClick={() => requestsQuery.refetch()}
             disabled={requestsQuery.isFetching}
+            className="w-full sm:w-auto"
           >
             <RefreshCw className="mr-2 h-4 w-4" />
             Actualiser
