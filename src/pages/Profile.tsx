@@ -185,6 +185,8 @@ const Profile = () => {
     toast({ title: 'Rôle mis à jour', description: 'Le ton du brief sur la Home s’adapte.' });
   };
 
+  const roleLabel = role === 'manager' ? 'Manager' : 'Équipe';
+
   return (
     <div className="app-container">
       <AppHeader
@@ -274,7 +276,10 @@ const Profile = () => {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm text-muted-foreground">Nom</p>
-                  <p className="font-semibold text-foreground truncate">{displayName}</p>
+                  <p className="font-semibold text-foreground truncate">
+                    {displayName}
+                    <span className="text-muted-foreground font-medium"> — {roleLabel}</span>
+                  </p>
                   <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
                     <Store className="w-4 h-4" />
                     <span className="truncate">{storeName}</span>
