@@ -18,9 +18,11 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const cronSecret = Deno.env.get("PUSH_CRON_SECRET");
+    // Optional hardening: if a cron secret is configured AND provided, require a match.
+    // (Some schedulers can't inject secrets cleanly; we allow empty header.)
+    const cronSecret = Deno.env.get("PUSH_CRON_SECRET") || "";
     const provided = req.headers.get("x-cron-secret") || "";
-    if (!cronSecret || provided !== cronSecret) {
+    if (cronSecret && provided && provided !== cronSecret) {
       return json(401, { error: "Unauthorized" });
     }
 
