@@ -293,7 +293,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      ensure_user_role_row: { Args: { _user_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "manager" | "equipe"
