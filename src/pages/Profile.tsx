@@ -36,11 +36,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { storePresets } from '@/lib/stores';
 import { AppHeader } from '@/components/AppHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { TeamManagementCard } from '@/components/TeamManagementCard';
+import { useStores } from '@/hooks/useStores';
 
 const profileSchema = z.object({
   firstName: z
@@ -76,6 +76,7 @@ const Profile = () => {
   const push = usePushNotifications();
   const { user } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
+  const { stores, getStore, updateStoreCity, loading: storesLoading } = useStores();
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -85,7 +86,7 @@ const Profile = () => {
   const cityOptions: CityWeather[] = useMemo(() => cityWeatherOptions, []);
   const [cityWeatherId, setCityWeatherId] = useState(() => getStoredCityWeatherId(cityOptions[0].id));
 
-  const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId(storePresets[0].id));
+  const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId('paris_opera'));
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -135,7 +136,7 @@ const Profile = () => {
   const applyActiveStore = (presetId: string) => {
     const valid = z.string().min(1).max(60).safeParse(presetId);
     if (!valid.success) return;
-    const preset = storePresets.find((s) => s.id === presetId);
+    const preset = getStore(presetId);
     if (!preset) return;
 
     setActiveStoreId(preset.id);
@@ -145,10 +146,23 @@ const Profile = () => {
     setLocalStoreName(preset.label);
     form.setValue('storeName', preset.label, { shouldValidate: true, shouldDirty: true });
 
-    setCityWeatherId(preset.cityId);
-    setStoredCityWeatherId(preset.cityId);
+    setCityWeatherId(preset.city_id);
+    setStoredCityWeatherId(preset.city_id);
 
     toast({ title: 'Magasin actif', description: `${preset.label} — brief & météo mis à jour.` });
+  };
+
+  const assignCityToActiveStore = async () => {
+    if (role !== 'manager') return;
+    const store = getStore(activeStoreId);
+    if (!store) return;
+    try {
+      await updateStoreCity(store.id, cityWeatherId);
+      toast({ title: 'Ville assignée', description: `${store.label} → ${cityWeatherId}` });
+    } catch (e) {
+      console.error('assign city failed', e);
+      toast({ title: 'Échec', description: 'Impossible de mettre à jour la ville de ce magasin.' });
+    }
   };
 
   const onSubmit = async (values: ProfileFormValues) => {
@@ -199,7 +213,7 @@ const Profile = () => {
                 <SelectValue placeholder="Magasin actif" />
               </SelectTrigger>
               <SelectContent>
-                {storePresets.map((s) => (
+                {stores.map((s) => (
                   <SelectItem key={s.id} value={s.id}>
                     {s.label}
                   </SelectItem>
@@ -451,7 +465,7 @@ const Profile = () => {
                   <SelectValue placeholder="Sélectionner un magasin" />
                 </SelectTrigger>
                 <SelectContent>
-                  {storePresets.map((s) => (
+                  {stores.map((s) => (
                     <SelectItem key={s.id} value={s.id}>
                       {s.label}
                     </SelectItem>
@@ -476,6 +490,19 @@ const Profile = () => {
                 }}
               />
             </div>
+            {role === 'manager' && (
+              <div className="mt-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="w-full"
+                  disabled={storesLoading}
+                  onClick={assignCityToActiveStore}
+                >
+                  Assigner cette ville au magasin
+                </Button>
+              </div>
+            )}
           </div>
         </motion.section>
 

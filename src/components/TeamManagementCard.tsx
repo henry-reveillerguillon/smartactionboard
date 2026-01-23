@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { storePresets } from '@/lib/stores';
+import { useStores } from '@/hooks/useStores';
 import { z } from 'zod';
 
 type DirectoryUser = {
@@ -28,12 +28,13 @@ type MembershipRow = {
 const uuidSchema = z.string().uuid();
 
 export function TeamManagementCard({ managerUserId }: { managerUserId: string }) {
+  const { stores, loading: storesLoading, getStore } = useStores();
   const [loading, setLoading] = useState(false);
   const [directory, setDirectory] = useState<DirectoryUser[]>([]);
   const [memberships, setMemberships] = useState<MembershipRow[]>([]);
 
   const [selectedUserId, setSelectedUserId] = useState<string>('');
-  const [selectedStoreId, setSelectedStoreId] = useState<string>(storePresets[0]?.id ?? '');
+  const [selectedStoreId, setSelectedStoreId] = useState<string>('paris_opera');
 
   const directoryById = useMemo(() => {
     const map = new Map<string, DirectoryUser>();
@@ -168,7 +169,7 @@ export function TeamManagementCard({ managerUserId }: { managerUserId: string })
               <SelectValue placeholder="Sélectionner un magasin" />
             </SelectTrigger>
             <SelectContent>
-              {storePresets.map((s) => (
+              {stores.map((s) => (
                 <SelectItem key={s.id} value={s.id}>
                   {s.label}
                 </SelectItem>
@@ -179,7 +180,7 @@ export function TeamManagementCard({ managerUserId }: { managerUserId: string })
 
         <Button
           onClick={assignStore}
-          disabled={loading || !uuidSchema.safeParse(selectedUserId).success || !selectedStoreId}
+          disabled={loading || storesLoading || !uuidSchema.safeParse(selectedUserId).success || !selectedStoreId}
           className="w-full"
         >
           <UserPlus className="w-4 h-4 mr-2" />
@@ -194,7 +195,7 @@ export function TeamManagementCard({ managerUserId }: { managerUserId: string })
             ) : (
               memberships.map((m) => {
                 const u = directoryById.get(m.member_user_id);
-                const store = storePresets.find((s) => s.id === m.store_id);
+                const store = getStore(m.store_id);
                 return (
                   <div key={m.id} className="flex items-center justify-between gap-3 rounded-xl bg-secondary px-3 py-2">
                     <div className="min-w-0">
