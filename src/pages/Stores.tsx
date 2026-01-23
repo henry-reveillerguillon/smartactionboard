@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, Plus, Search, Store as StoreIcon } from 'lucide-react';
+import { Plus, Search, Store as StoreIcon } from 'lucide-react';
 import { z } from 'zod';
 
 import { AppHeader } from '@/components/AppHeader';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -203,15 +204,7 @@ export default function Stores() {
       <AppHeader
         title="Magasins"
         subtitle={storesLoading ? 'Chargement…' : `${filtered.length} magasin${filtered.length > 1 ? 's' : ''}`}
-        left={
-          <button
-            onClick={() => navigate(-1)}
-            className="mt-0.5 text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Retour"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-        }
+        left={<SidebarTrigger className="mt-0.5" />}
         right={
           <div className="flex w-full items-center justify-end gap-2">
             {isManager && (
