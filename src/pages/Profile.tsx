@@ -13,12 +13,18 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type CityWeather, WeatherCitySelect } from '@/components/WeatherCitySelect';
 import {
+  BRIEF_TIME_STORAGE_KEY,
   DISPLAY_NAME_STORAGE_KEY,
+  FIRST_NAME_STORAGE_KEY,
   STORE_NAME_STORAGE_KEY,
   getStoredCityWeatherId,
+  getStoredBriefTime,
+  getStoredFirstName,
   getStoredRole,
   getStoredString,
   setStoredCityWeatherId,
+  setStoredBriefTime,
+  setStoredFirstName,
   setStoredRole,
   setStoredString,
 } from '@/lib/weatherPrefs';
@@ -27,6 +33,11 @@ import { WeatherPill } from '@/components/WeatherPill';
 import { briefLine, type UserRole } from '@/lib/briefTone';
 
 const profileSchema = z.object({
+  firstName: z
+    .string()
+    .trim()
+    .min(1, 'Le prénom est requis')
+    .max(30, '30 caractères maximum'),
   displayName: z
     .string()
     .trim()
@@ -38,6 +49,14 @@ const profileSchema = z.object({
     .max(80, '80 caractères maximum')
     .optional()
     .or(z.literal('')),
+  briefTime: z
+    .string()
+    .trim()
+    .regex(/^\d{2}:\d{2}$/, 'Format attendu : HH:MM')
+    .refine((v) => {
+      const [h, m] = v.split(':').map((n) => Number(n));
+      return Number.isFinite(h) && Number.isFinite(m) && h >= 0 && h <= 23 && m >= 0 && m <= 59;
+    }, 'Heure invalide'),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -58,16 +77,20 @@ const Profile = () => {
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
+      firstName: getStoredFirstName('Julie'),
       displayName: getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'),
       storeName: getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'),
+      briefTime: getStoredBriefTime('08:30'),
     },
     mode: 'onChange',
   });
 
   useEffect(() => {
     form.reset({
+      firstName: getStoredFirstName('Julie'),
       displayName: getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'),
       storeName: getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'),
+      briefTime: getStoredBriefTime('08:30'),
     });
     setLocalDisplayName(getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'));
     setLocalStoreName(getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'));
@@ -92,11 +115,15 @@ const Profile = () => {
   const onSubmit = async (values: ProfileFormValues) => {
     setSaving(true);
     try {
+      const nextFirstName = values.firstName.trim();
       const nextDisplay = values.displayName.trim();
       const nextStore = (values.storeName ?? '').trim();
+      const nextBriefTime = values.briefTime.trim();
 
+      setStoredFirstName(nextFirstName);
       setStoredString(DISPLAY_NAME_STORAGE_KEY, nextDisplay);
       setStoredString(STORE_NAME_STORAGE_KEY, nextStore);
+      setStoredBriefTime(nextBriefTime);
 
       setLocalDisplayName(nextDisplay);
       setLocalStoreName(nextStore);
@@ -176,6 +203,20 @@ const Profile = () => {
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                       <FormField
                         control={form.control}
+                        name="firstName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Prénom</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Ex : Julie" autoComplete="given-name" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
                         name="displayName"
                         render={({ field }) => (
                           <FormItem>
@@ -202,14 +243,30 @@ const Profile = () => {
                         )}
                       />
 
+                      <FormField
+                        control={form.control}
+                        name="briefTime"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Heure de brief</FormLabel>
+                            <FormControl>
+                              <Input type="time" step={60} {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
                       <div className="flex items-center justify-end gap-2">
                         <Button
                           type="button"
                           variant="secondary"
                           onClick={() => {
                             form.reset({
+                              firstName: getStoredFirstName('Julie'),
                               displayName: getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'),
                               storeName: getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'),
+                              briefTime: getStoredBriefTime('08:30'),
                             });
                             setEditing(false);
                           }}
