@@ -116,7 +116,11 @@ export type Database = {
         Row: {
           created_at: string
           display_name: string | null
+          first_name: string | null
           id: string
+          last_name: string | null
+          onboarding_completed_at: string | null
+          store_id: string | null
           store_name: string | null
           updated_at: string
           user_id: string
@@ -124,7 +128,11 @@ export type Database = {
         Insert: {
           created_at?: string
           display_name?: string | null
+          first_name?: string | null
           id?: string
+          last_name?: string | null
+          onboarding_completed_at?: string | null
+          store_id?: string | null
           store_name?: string | null
           updated_at?: string
           user_id: string
@@ -132,12 +140,24 @@ export type Database = {
         Update: {
           created_at?: string
           display_name?: string | null
+          first_name?: string | null
           id?: string
+          last_name?: string | null
+          onboarding_completed_at?: string | null
+          store_id?: string | null
           store_name?: string | null
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       push_outbox: {
         Row: {
@@ -211,6 +231,33 @@ export type Database = {
           endpoint?: string
           id?: string
           p256dh?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      role_requests: {
+        Row: {
+          created_at: string
+          id: string
+          requested_role: Database["public"]["Enums"]["app_role"]
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          requested_role: Database["public"]["Enums"]["app_role"]
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          requested_role?: Database["public"]["Enums"]["app_role"]
+          status?: string
           updated_at?: string
           user_id?: string
         }
