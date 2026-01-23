@@ -577,10 +577,10 @@ const Index = () => {
               </Card>
             </motion.section>
 
-            {/* Daily 3 */}
+            {/* Tâches du jour */}
             <section className="space-y-3 lg:col-span-7">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold text-foreground">The Daily 3</h2>
+                <h2 className="text-lg font-semibold text-foreground">Tâches du jour</h2>
                 <Button
                   type="button"
                   variant="secondary"
