@@ -11,7 +11,10 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { UserRound, CheckCircle2, ChevronRight } from 'lucide-react';
-import { type CityWeather, WeatherCitySelect, type WeatherKind } from '@/components/WeatherCitySelect';
+import { type CityWeather, type WeatherKind } from '@/components/WeatherCitySelect';
+import { WeatherPill } from '@/components/WeatherPill';
+import { getStoredCityWeatherId } from '@/lib/weatherPrefs';
+import { useNavigate } from 'react-router-dom';
 
 type DailyActionType = 'stock' | 'clienteling' | 'performance';
 
@@ -129,7 +132,8 @@ function actionLabel(type: DailyActionType) {
 }
 
 const Index = () => {
-  const [cityWeatherId, setCityWeatherId] = useState<string>(cityWeatherOptions[0].id);
+  const navigate = useNavigate();
+  const [cityWeatherId, setCityWeatherId] = useState<string>(() => getStoredCityWeatherId(cityWeatherOptions[0].id));
   const selectedCity = useMemo(
     () => cityWeatherOptions.find((c) => c.id === cityWeatherId) ?? cityWeatherOptions[0],
     [cityWeatherId],
@@ -226,6 +230,16 @@ const Index = () => {
     setWeatherError(null);
   }, [cityWeatherId]);
 
+  // React to city changes made from /profile
+  useEffect(() => {
+    const onCityChanged = (e: Event) => {
+      const evt = e as CustomEvent<{ id: string }>;
+      if (evt?.detail?.id) setCityWeatherId(evt.detail.id);
+    };
+    window.addEventListener('np:city-weather-changed', onCityChanged as EventListener);
+    return () => window.removeEventListener('np:city-weather-changed', onCityChanged as EventListener);
+  }, []);
+
   return (
     <div className="app-container">
       {/* Header */}
@@ -237,18 +251,12 @@ const Index = () => {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <WeatherCitySelect
-              value={cityWeatherId}
-              onChange={setCityWeatherId}
-              options={cityWeatherOptions}
-              label={headerWeatherLabel}
-              onRefresh={refreshWeather}
-              refreshing={refreshingWeather}
-            />
+            <WeatherPill label={headerWeatherLabel} onRefresh={refreshWeather} refreshing={refreshingWeather} />
 
             <button
               type="button"
               aria-label="Profil (Julie)"
+              onClick={() => navigate('/profile')}
               className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-sm"
             >
               <UserRound className="w-5 h-5" />

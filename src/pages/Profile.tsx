@@ -1,19 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { LogOut, Bell, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X } from 'lucide-react';
+import { Bell, MapPin, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import BottomNav from '@/components/BottomNav';
-import { useAuth } from '@/hooks/useAuth';
-import { useActions } from '@/hooks/useActions';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { type CityWeather, WeatherCitySelect } from '@/components/WeatherCitySelect';
+import {
+  DISPLAY_NAME_STORAGE_KEY,
+  STORE_NAME_STORAGE_KEY,
+  getStoredCityWeatherId,
+  getStoredString,
+  setStoredCityWeatherId,
+  setStoredString,
+} from '@/lib/weatherPrefs';
 
 const profileSchema = z.object({
   displayName: z
@@ -33,8 +38,6 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { user, profile, signOut } = useAuth();
-  const { actions } = useActions();
   const push = usePushNotifications();
 
   const [editing, setEditing] = useState(false);
@@ -42,58 +45,54 @@ const Profile = () => {
   const [localDisplayName, setLocalDisplayName] = useState<string | null>(null);
   const [localStoreName, setLocalStoreName] = useState<string | null>(null);
 
+  const cityOptions: CityWeather[] = useMemo(
+    () => [
+      { id: 'nantes_rain', city: 'Nantes', latitude: 47.2184, longitude: -1.5536, tempC: 12, kind: 'rain' },
+      { id: 'marseille_sun', city: 'Marseille', latitude: 43.2965, longitude: 5.3698, tempC: 24, kind: 'sun' },
+      { id: 'lille_cloud', city: 'Lille', latitude: 50.6292, longitude: 3.0573, tempC: 9, kind: 'cloud' },
+      { id: 'lyon_snow', city: 'Lyon', latitude: 45.764, longitude: 4.8357, tempC: 2, kind: 'snow' },
+    ],
+    [],
+  );
+  const [cityWeatherId, setCityWeatherId] = useState(() => getStoredCityWeatherId(cityOptions[0].id));
+
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      displayName: profile?.display_name || user?.email?.split('@')[0] || '',
-      storeName: profile?.store_name || '',
+      displayName: getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'),
+      storeName: getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'),
     },
     mode: 'onChange',
   });
 
   useEffect(() => {
     form.reset({
-      displayName: profile?.display_name || user?.email?.split('@')[0] || '',
-      storeName: profile?.store_name || '',
+      displayName: getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'),
+      storeName: getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'),
     });
-    setLocalDisplayName(profile?.display_name ?? null);
-    setLocalStoreName(profile?.store_name ?? null);
-  }, [form, profile?.display_name, profile?.store_name, user?.email]);
+    setLocalDisplayName(getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'));
+    setLocalStoreName(getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'));
+  }, [form]);
 
-  const today = new Date().toISOString().slice(0, 10);
-  const todaysActions = useMemo(() => actions.filter(a => (a.day ? a.day === today : true)), [actions, today]);
-  const completedToday = useMemo(() => todaysActions.filter(a => a.status === 'done').length, [todaysActions]);
-  const revenueToday = useMemo(
-    () => todaysActions.filter(a => a.status === 'done').reduce((s, a) => s + (a.revenue_impact || 120), 0),
-    [todaysActions]
-  );
+  // simple mock KPIs for the POC
+  const completedToday = 1;
+  const revenueToday = 165;
 
-  const displayName = (localDisplayName ?? profile?.display_name) || user?.email?.split('@')[0] || 'Responsable';
-  const storeName = (localStoreName ?? profile?.store_name) || 'Magasin';
+  const displayName = localDisplayName || 'Julie';
+  const storeName = localStoreName || 'Paris-Opéra';
 
   const onSubmit = async (values: ProfileFormValues) => {
-    if (!user) {
-      toast({ title: 'Non connecté', description: 'Connectez-vous pour modifier votre profil.' });
-      return;
-    }
-
     setSaving(true);
     try {
-      const payload = {
-        user_id: user.id,
-        display_name: values.displayName.trim(),
-        store_name: (values.storeName ?? '').trim() || null,
-      };
+      const nextDisplay = values.displayName.trim();
+      const nextStore = (values.storeName ?? '').trim();
 
-      const { error } = await supabase
-        .from('profiles')
-        .upsert(payload, { onConflict: 'user_id' });
+      setStoredString(DISPLAY_NAME_STORAGE_KEY, nextDisplay);
+      setStoredString(STORE_NAME_STORAGE_KEY, nextStore);
 
-      if (error) throw error;
-
-      setLocalDisplayName(payload.display_name);
-      setLocalStoreName((payload.store_name as string | null) ?? '');
-      toast({ title: 'Profil mis à jour', description: 'Vos informations ont été enregistrées.' });
+      setLocalDisplayName(nextDisplay);
+      setLocalStoreName(nextStore);
+      toast({ title: 'Profil mis à jour', description: 'Enregistré sur cet appareil (POC).' });
       setEditing(false);
     } catch (e: any) {
       console.error('profile update failed', e);
@@ -101,11 +100,6 @@ const Profile = () => {
     } finally {
       setSaving(false);
     }
-  };
-
-  const handleSignOut = async () => {
-    await signOut();
-    navigate('/auth', { replace: true });
   };
 
   return (
@@ -123,9 +117,6 @@ const Profile = () => {
             <h1 className="text-2xl font-bold text-foreground">Mon profil</h1>
             <p className="text-muted-foreground text-sm mt-0.5">Compte & préférences</p>
           </div>
-          <Button variant="ghost" size="icon" onClick={handleSignOut} className="text-muted-foreground" aria-label="Déconnexion">
-            <LogOut className="w-5 h-5" />
-          </Button>
         </div>
       </header>
 
@@ -199,8 +190,8 @@ const Profile = () => {
                           variant="secondary"
                           onClick={() => {
                             form.reset({
-                              displayName: profile?.display_name || user?.email?.split('@')[0] || '',
-                              storeName: profile?.store_name || '',
+                              displayName: getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'),
+                              storeName: getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'),
                             });
                             setEditing(false);
                           }}
@@ -225,6 +216,42 @@ const Profile = () => {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
+          className="bg-card rounded-2xl p-5 border border-border"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
+                  <MapPin className="w-4 h-4 text-foreground" />
+                </div>
+                <h2 className="font-semibold text-foreground">Ville (météo)</h2>
+              </div>
+              <p className="text-sm text-muted-foreground mt-2">
+                Définit la météo affichée sur la Home et adapte le brief.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <FormLabel>Ville</FormLabel>
+            <div className="mt-2">
+              <WeatherCitySelect
+                value={cityWeatherId}
+                options={cityOptions}
+                onChange={(id) => {
+                  setCityWeatherId(id);
+                  setStoredCityWeatherId(id);
+                  toast({ title: 'Ville mise à jour', description: 'Retourne sur la Home pour voir la météo.' });
+                }}
+              />
+            </div>
+          </div>
+        </motion.section>
+
+        <motion.section
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.08 }}
           className="bg-card rounded-2xl p-5 border border-border"
         >
           <div className="flex items-start justify-between gap-4">
@@ -273,15 +300,6 @@ const Profile = () => {
           </div>
         </motion.section>
       </main>
-
-      <BottomNav
-        active="home"
-        onNavigate={(item) => {
-          if (item === 'home') navigate('/');
-          else if (item === 'stats') navigate('/stats');
-          else if (item === 'notifications') navigate('/notifications');
-        }}
-      />
     </div>
   );
 };
