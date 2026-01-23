@@ -1,13 +1,16 @@
 project_id = "fkoqzegdljmsyuajijta"
 
-[functions.generate-daily-actions]
-verify_jwt = false
+[functions.assign-user-role]
+verify_jwt = true
 
-[functions.push-public-key]
-verify_jwt = false
+[functions.generate-daily-actions]
+verify_jwt = true
 
 [functions.push-subscribe]
-verify_jwt = false
+verify_jwt = true
 
 [functions.push-worker]
+verify_jwt = true
+
+[functions.push-public-key]
 verify_jwt = false
