@@ -31,6 +31,13 @@ import {
 import { cityWeatherOptions } from '@/lib/weatherCities';
 import { WeatherPill } from '@/components/WeatherPill';
 import { briefLine, type UserRole } from '@/lib/briefTone';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const profileSchema = z.object({
   firstName: z
@@ -73,6 +80,15 @@ const Profile = () => {
   const cityOptions: CityWeather[] = useMemo(() => cityWeatherOptions, []);
   const [cityWeatherId, setCityWeatherId] = useState(() => getStoredCityWeatherId(cityOptions[0].id));
   const [role, setRoleState] = useState<UserRole>(() => getStoredRole('manager'));
+
+  const storePresets = useMemo(
+    () => [
+      { id: 'paris_opera', label: 'Paris-Opéra', cityId: 'paris' },
+      { id: 'bordeaux_centre', label: 'Bordeaux-Centre', cityId: 'bordeaux' },
+      { id: 'toulouse_capitole', label: 'Toulouse-Capitole', cityId: 'toulouse' },
+    ],
+    [],
+  );
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -423,6 +439,40 @@ const Profile = () => {
               <p className="text-sm text-muted-foreground mt-2">
                 Définit la météo affichée sur la Home et adapte le brief.
               </p>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <Label>Magasin → Ville</Label>
+            <p className="text-xs text-muted-foreground mt-1">Choisis un magasin pour régler automatiquement la ville météo.</p>
+            <div className="mt-2">
+              <Select
+                onValueChange={(presetId) => {
+                  const preset = storePresets.find((s) => s.id === presetId);
+                  if (!preset) return;
+                  // update store name + persist
+                  setStoredString(STORE_NAME_STORAGE_KEY, preset.label);
+                  setLocalStoreName(preset.label);
+                  form.setValue('storeName', preset.label, { shouldValidate: true, shouldDirty: true });
+
+                  // update city + persist
+                  setCityWeatherId(preset.cityId);
+                  setStoredCityWeatherId(preset.cityId);
+
+                  toast({ title: 'Magasin lié', description: `Ville météo réglée sur ${preset.label.split('-')[0]}.` });
+                }}
+              >
+                <SelectTrigger className="h-10 w-full rounded-xl bg-secondary">
+                  <SelectValue placeholder="Sélectionner un magasin" />
+                </SelectTrigger>
+                <SelectContent>
+                  {storePresets.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
