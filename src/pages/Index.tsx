@@ -173,13 +173,13 @@ const Index = () => {
     <div className="app-container">
       {/* Header */}
       <header className="safe-top px-5 pb-4 bg-card border-b border-border">
-        <div className="flex items-center justify-between">
+        <div className="mx-auto w-full max-w-5xl flex items-start sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold tracking-wide text-muted-foreground">NovaPulse</p>
             <h1 className="text-xl font-bold text-foreground truncate">Smart Action Board</h1>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <WeatherCitySelect value={cityWeatherId} onChange={setCityWeatherId} options={cityWeatherOptions} />
 
             <button
@@ -193,142 +193,158 @@ const Index = () => {
         </div>
       </header>
 
-      <main className="px-5 py-6 space-y-5">
-        {/* Gamification */}
-        <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-base font-semibold text-foreground">Bonjour Julie 👋</p>
-              <p className="text-sm text-muted-foreground">
-                Voici tes 3 priorités pour booster ton mardi. {briefSubtitle(selectedCity.kind)}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-sm font-semibold text-foreground">{completedCount}/3</p>
-              <p className="text-xs text-muted-foreground">réalisées</p>
-            </div>
-          </div>
-
-          <Card className="rounded-2xl p-5 border border-border bg-card">
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-foreground">Progression</p>
-                <p className="text-xs text-muted-foreground">Objectif : terminer avant midi</p>
-              </div>
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
-                <span className="text-lg font-bold text-primary">{progressPct}%</span>
-              </div>
-            </div>
-            <div className="mt-4 progress-container">
-              <motion.div
-                className="progress-bar"
-                initial={{ width: 0 }}
-                animate={{ width: `${progressPct}%` }}
-                transition={{ duration: 0.5, ease: 'easeOut' }}
-              />
-            </div>
-          </Card>
-        </motion.section>
-
-        {/* Daily 3 */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-foreground">The Daily 3</h2>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setActions(dailyActionsSeed);
-                setActiveId(null);
-              }}
+      <main className="px-5 py-6">
+        <div className="mx-auto w-full max-w-5xl space-y-5">
+          <div className="space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+            {/* Gamification */}
+            <motion.section
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-3 lg:col-span-5"
             >
-              Réinitialiser (démo)
-            </Button>
-          </div>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-base font-semibold text-foreground">Bonjour Julie 👋</p>
+                  <p className="text-sm text-muted-foreground">
+                    Voici tes 3 priorités pour booster ton mardi. {briefSubtitle(selectedCity.kind)}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="text-sm font-semibold text-foreground">{completedCount}/3</p>
+                  <p className="text-xs text-muted-foreground">réalisées</p>
+                </div>
+              </div>
 
-          <div className="space-y-3">
-            {actionsWithWeather.map((action, idx) => (
-              <motion.div
-                key={action.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.05 }}
-              >
-                <Card
-                  className={
-                    "rounded-2xl border border-border bg-card overflow-hidden " +
-                    (action.done ? 'opacity-60' : 'opacity-100')
-                  }
+              <Card className="rounded-2xl p-5 border border-border bg-card">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">Progression</p>
+                    <p className="text-xs text-muted-foreground">Objectif : terminer avant midi</p>
+                  </div>
+                  <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
+                    <span className="text-lg font-bold text-primary">{progressPct}%</span>
+                  </div>
+                </div>
+                <div className="mt-4 progress-container">
+                  <motion.div
+                    className="progress-bar"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${progressPct}%` }}
+                    transition={{ duration: 0.5, ease: 'easeOut' }}
+                  />
+                </div>
+              </Card>
+            </motion.section>
+
+            {/* Daily 3 */}
+            <section className="space-y-3 lg:col-span-7">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg font-semibold text-foreground">The Daily 3</h2>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setActions(dailyActionsSeed);
+                    setActiveId(null);
+                  }}
                 >
-                  <div className="p-5">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div className={"w-10 h-10 rounded-xl flex items-center justify-center shrink-0 " + actionAccentClass(action.type)}>
-                          <CheckCircle2 className={"w-5 h-5 " + (action.done ? 'animate-check-bounce' : '')} />
+                  Réinitialiser (démo)
+                </Button>
+              </div>
+
+              <div className="space-y-3">
+                {actionsWithWeather.map((action, idx) => (
+                  <motion.div
+                    key={action.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.05 }}
+                  >
+                    <Card
+                      className={
+                        "rounded-2xl border border-border bg-card overflow-hidden " +
+                        (action.done ? 'opacity-60' : 'opacity-100')
+                      }
+                    >
+                      <div className="p-5">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex items-start gap-3 min-w-0">
+                            <div
+                              className={
+                                "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 " +
+                                actionAccentClass(action.type)
+                              }
+                            >
+                              <CheckCircle2 className={"w-5 h-5 " + (action.done ? 'animate-check-bounce' : '')} />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={
+                                    "text-xs font-semibold px-2.5 py-0.5 rounded-full " +
+                                    actionPillClass(action.type)
+                                  }
+                                >
+                                  {actionLabel(action.type)}
+                                </span>
+                                {action.done && <span className="text-xs font-medium text-success">Fait</span>}
+                              </div>
+                              <p className="mt-2 text-base font-semibold text-foreground truncate">{action.title}</p>
+                              <p className="mt-1 text-sm text-muted-foreground">{action.message}</p>
+                              <div className="mt-3 rounded-xl bg-secondary px-3 py-2">
+                                <p className="text-sm font-semibold text-foreground">{action.data}</p>
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className={"text-xs font-semibold px-2.5 py-0.5 rounded-full " + actionPillClass(action.type)}>
-                              {actionLabel(action.type)}
-                            </span>
-                            {action.done && (
-                              <span className="text-xs font-medium text-success">Fait</span>
-                            )}
-                          </div>
-                          <p className="mt-2 text-base font-semibold text-foreground truncate">{action.title}</p>
-                          <p className="mt-1 text-sm text-muted-foreground">{action.message}</p>
-                          <div className="mt-3 rounded-xl bg-secondary px-3 py-2">
-                            <p className="text-sm font-semibold text-foreground">{action.data}</p>
-                          </div>
+
+                        <div className="mt-4 grid grid-cols-2 gap-2">
+                          <Button
+                            type="button"
+                            className="btn-thumb"
+                            disabled={action.done}
+                            onClick={() => markDone(action.id)}
+                          >
+                            Fait ✅
+                          </Button>
+
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            className="btn-thumb"
+                            onClick={() => setActiveId(action.id)}
+                          >
+                            Détails
+                            <ChevronRight className="w-4 h-4 ml-2" />
+                          </Button>
                         </div>
                       </div>
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-2 gap-2">
-                      <Button
-                        type="button"
-                        className="btn-thumb"
-                        disabled={action.done}
-                        onClick={() => markDone(action.id)}
-                      >
-                        Fait ✅
-                      </Button>
-
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        className="btn-thumb"
-                        onClick={() => setActiveId(action.id)}
-                      >
-                        Détails
-                        <ChevronRight className="w-4 h-4 ml-2" />
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
-        {/* Bravo */}
-        <AnimatePresence>
-          {completedCount === 3 && (
-            <motion.section
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              className="text-center py-8"
-            >
-              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-success/10 flex items-center justify-center">
-                <span className="text-3xl">🚀</span>
+                    </Card>
+                  </motion.div>
+                ))}
               </div>
-              <h3 className="text-xl font-semibold text-foreground">Bravo Julie !</h3>
-              <p className="text-muted-foreground mt-1">Journée sécurisée.</p>
-            </motion.section>
-          )}
-        </AnimatePresence>
+            </section>
+          </div>
+
+          {/* Bravo */}
+          <AnimatePresence>
+            {completedCount === 3 && (
+              <motion.section
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                className="text-center py-8"
+              >
+                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-success/10 flex items-center justify-center">
+                  <span className="text-3xl">🚀</span>
+                </div>
+                <h3 className="text-xl font-semibold text-foreground">Bravo Julie !</h3>
+                <p className="text-muted-foreground mt-1">Journée sécurisée.</p>
+              </motion.section>
+            )}
+          </AnimatePresence>
+        </div>
       </main>
 
       {/* Drawer Détails */}
