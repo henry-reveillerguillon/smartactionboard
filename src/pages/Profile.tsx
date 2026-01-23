@@ -1,18 +1,64 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { LogOut, Bell, Store, User as UserIcon, ChevronLeft } from 'lucide-react';
+import { LogOut, Bell, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import BottomNav from '@/components/BottomNav';
 import { useAuth } from '@/hooks/useAuth';
 import { useActions } from '@/hooks/useActions';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+const profileSchema = z.object({
+  displayName: z
+    .string()
+    .trim()
+    .min(1, 'Le nom d’affichage est requis')
+    .max(60, '60 caractères maximum'),
+  storeName: z
+    .string()
+    .trim()
+    .max(80, '80 caractères maximum')
+    .optional()
+    .or(z.literal('')),
+});
+
+type ProfileFormValues = z.infer<typeof profileSchema>;
 
 const Profile = () => {
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
   const { actions } = useActions();
   const push = usePushNotifications();
+
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [localDisplayName, setLocalDisplayName] = useState<string | null>(null);
+  const [localStoreName, setLocalStoreName] = useState<string | null>(null);
+
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      displayName: profile?.display_name || user?.email?.split('@')[0] || '',
+      storeName: profile?.store_name || '',
+    },
+    mode: 'onChange',
+  });
+
+  useEffect(() => {
+    form.reset({
+      displayName: profile?.display_name || user?.email?.split('@')[0] || '',
+      storeName: profile?.store_name || '',
+    });
+    setLocalDisplayName(profile?.display_name ?? null);
+    setLocalStoreName(profile?.store_name ?? null);
+  }, [form, profile?.display_name, profile?.store_name, user?.email]);
 
   const today = new Date().toISOString().slice(0, 10);
   const todaysActions = useMemo(() => actions.filter(a => (a.day ? a.day === today : true)), [actions, today]);
@@ -22,8 +68,40 @@ const Profile = () => {
     [todaysActions]
   );
 
-  const displayName = profile?.display_name || user?.email?.split('@')[0] || 'Responsable';
-  const storeName = profile?.store_name || 'Magasin';
+  const displayName = (localDisplayName ?? profile?.display_name) || user?.email?.split('@')[0] || 'Responsable';
+  const storeName = (localStoreName ?? profile?.store_name) || 'Magasin';
+
+  const onSubmit = async (values: ProfileFormValues) => {
+    if (!user) {
+      toast({ title: 'Non connecté', description: 'Connectez-vous pour modifier votre profil.' });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const payload = {
+        user_id: user.id,
+        display_name: values.displayName.trim(),
+        store_name: (values.storeName ?? '').trim() || null,
+      };
+
+      const { error } = await supabase
+        .from('profiles')
+        .upsert(payload, { onConflict: 'user_id' });
+
+      if (error) throw error;
+
+      setLocalDisplayName(payload.display_name);
+      setLocalStoreName((payload.store_name as string | null) ?? '');
+      toast({ title: 'Profil mis à jour', description: 'Vos informations ont été enregistrées.' });
+      setEditing(false);
+    } catch (e: any) {
+      console.error('profile update failed', e);
+      toast({ title: 'Échec de la mise à jour', description: 'Veuillez réessayer.' });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -62,12 +140,83 @@ const Profile = () => {
               <UserIcon className="w-5 h-5 text-primary" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm text-muted-foreground">Nom</p>
-              <p className="font-semibold text-foreground truncate">{displayName}</p>
-              <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-                <Store className="w-4 h-4" />
-                <span className="truncate">{storeName}</span>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm text-muted-foreground">Nom</p>
+                  <p className="font-semibold text-foreground truncate">{displayName}</p>
+                  <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+                    <Store className="w-4 h-4" />
+                    <span className="truncate">{storeName}</span>
+                  </div>
+                </div>
+
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setEditing((v) => !v)}
+                  aria-label={editing ? 'Fermer l’édition' : 'Modifier le profil'}
+                  className="text-muted-foreground"
+                >
+                  {editing ? <X className="w-5 h-5" /> : <PencilLine className="w-5 h-5" />}
+                </Button>
               </div>
+
+              {editing && (
+                <div className="mt-4">
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                      <FormField
+                        control={form.control}
+                        name="displayName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Nom d’affichage</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Ex : Responsable Magasin" autoComplete="name" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="storeName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Magasin</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Ex : Paris-Opéra" autoComplete="organization" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <div className="flex items-center justify-end gap-2">
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          onClick={() => {
+                            form.reset({
+                              displayName: profile?.display_name || user?.email?.split('@')[0] || '',
+                              storeName: profile?.store_name || '',
+                            });
+                            setEditing(false);
+                          }}
+                          disabled={saving}
+                        >
+                          Annuler
+                        </Button>
+                        <Button type="submit" disabled={saving || !form.formState.isValid}>
+                          <Save className="w-4 h-4 mr-2" />
+                          {saving ? 'Enregistrement…' : 'Enregistrer'}
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </div>
+              )}
             </div>
           </div>
         </motion.section>
