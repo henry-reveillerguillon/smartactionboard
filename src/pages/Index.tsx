@@ -10,18 +10,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { UserRound, CheckCircle2, ChevronRight, Clock } from 'lucide-react';
+import { UserRound, ChevronRight, Clock, Sparkles } from 'lucide-react';
 import { type WeatherKind } from '@/components/WeatherCitySelect';
 import { WeatherPill } from '@/components/WeatherPill';
 import {
-  STORE_NAME_STORAGE_KEY,
   getStoredBriefTime,
-  getStoredCityWeatherId,
-  getStoredStorePresetId,
-  getStoredString,
-  setStoredCityWeatherId,
-  setStoredStorePresetId,
-  setStoredString,
 } from '@/lib/weatherPrefs';
 import { useNavigate } from 'react-router-dom';
 import { cityWeatherOptions } from '@/lib/weatherCities';
@@ -34,6 +27,10 @@ import { useUserRole } from '@/hooks/useUserRole';
 import { useStores } from '@/hooks/useStores';
 import { useActions } from '@/hooks/useActions';
 import { PerformanceWidget } from '@/components/PerformanceWidget';
+import ActionCard from '@/components/ActionCard';
+import ActionDetail from '@/components/ActionDetail';
+import { supabase } from '@/integrations/supabase/client';
+import { useBriefRole } from '@/hooks/useBriefRole';
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -57,43 +54,6 @@ function isAfterBriefTime(briefTime: string, now = new Date()) {
   return minutesNow > minutesBrief;
 }
 
-type DailyActionType = 'stock' | 'clienteling' | 'performance';
-
-type DailyAction = {
-  id: string;
-  type: DailyActionType;
-  title: string;
-  message: string;
-  data: string;
-  done: boolean;
-};
-
-const dailyActionsSeed: DailyAction[] = [
-  {
-    id: 'stock-weather',
-    type: 'stock',
-    title: 'Météo Advantage',
-    message: "Il pleut cet après-midi 🌧️. Sors les 5 imperméables jaunes (Réf X) en tête de gondole.",
-    data: 'Stock : 5 unités',
-    done: false,
-  },
-  {
-    id: 'clienteling-pickup',
-    type: 'clienteling',
-    title: 'Retrait Commande',
-    message: 'Mme Dupont vient à 10h. Propose-lui l’écharpe assortie à sa commande.',
-    data: 'Panier potentiel : +45€',
-    done: false,
-  },
-  {
-    id: 'performance-men',
-    type: 'performance',
-    title: 'Boost Rayon Homme',
-    message: "Le rayon Homme a sous-performé hier (-10%). Challenge l'équipe sur ce rayon.",
-    data: 'Objectif : +200€',
-    done: false,
-  },
-];
 
 function weatherKindFromCode(code: number): WeatherKind {
   // Open-Meteo weather codes: https://open-meteo.com/en/docs
@@ -104,34 +64,6 @@ function weatherKindFromCode(code: number): WeatherKind {
   return 'cloud';
 }
 
-function stockWeatherActionFor(kind: WeatherKind): Pick<DailyAction, 'title' | 'message' | 'data'> {
-  if (kind === 'rain') {
-    return {
-      title: 'Météo Advantage',
-      message: "Il pleut cet après-midi 🌧️. Sors les 5 imperméables jaunes (Réf X) en tête de gondole.",
-      data: 'Stock : 5 unités',
-    };
-  }
-  if (kind === 'sun') {
-    return {
-      title: 'Soleil Booster',
-      message: "Grand soleil aujourd’hui ☀️. Mets en avant les lunettes & chapeaux près de l’entrée (Réf S-12).",
-      data: 'Uplift estimé : +35€',
-    };
-  }
-  if (kind === 'snow') {
-    return {
-      title: 'Froid Express',
-      message: "Températures basses ❄️. Place les gants & bonnets en caisse pour du panier d’impulsion.",
-      data: 'Stock : 18 accessoires',
-    };
-  }
-  return {
-    title: 'Nuages Opportunity',
-    message: "Ciel couvert ☁️. Mets les sweats légers en avant et vérifie la disponibilité des best-sellers.",
-    data: 'Focus : top 3 ventes',
-  };
-}
 
 function tokenColor(token: '--success' | '--primary' | '--destructive' | '--info') {
   if (typeof window === 'undefined') return '#000000';
@@ -139,42 +71,37 @@ function tokenColor(token: '--success' | '--primary' | '--destructive' | '--info
   return `hsl(${v})`;
 }
 
-function actionAccentClass(type: DailyActionType) {
-  // Respect design tokens (no hard-coded colors)
-  if (type === 'stock') return 'bg-destructive/10 text-destructive';
-  if (type === 'clienteling') return 'bg-info/10 text-info';
-  return 'bg-primary/10 text-primary';
-}
 
-function actionPillClass(type: DailyActionType) {
-  if (type === 'stock') return 'bg-destructive/10 text-destructive';
-  if (type === 'clienteling') return 'bg-info/10 text-info';
-  return 'bg-primary/10 text-primary';
-}
-
-function actionLabel(type: DailyActionType) {
-  if (type === 'stock') return 'Stock / Météo';
-  if (type === 'clienteling') return 'Clienteling';
-  return 'Performance';
+function sourceLabel(source: string | null | undefined) {
+  if (source === 'ai') return 'IA';
+  if (source === 'seed') return 'Base';
+  return 'Base';
 }
 
 const Index = () => {
   const navigate = useNavigate();
   const { user, profile, loading: authLoading } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
+  const { briefRole } = useBriefRole();
   const { stores, getStore } = useStores();
-  const { completedActions: dbCompleted } = useActions();
+  const { actions: dbActions, loading: actionsLoading, updateActionStatus, refetch: refetchActions, completedActions: dbCompleted } = useActions();
 
-  const [cityWeatherId, setCityWeatherId] = useState<string>(() => getStoredCityWeatherId(cityWeatherOptions[0].id));
+  const [cityWeatherId, setCityWeatherId] = useState<string>(() => cityWeatherOptions[0].id);
   const [briefTime, setBriefTime] = useState(() => getStoredBriefTime('08:30'));
-  const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId('paris_opera'));
-  const [activeStoreLabel, setActiveStoreLabel] = useState(() => getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'));
   const [nowTick, setNowTick] = useState(() => Date.now());
 
   const firstName = useMemo(() => {
     const v = (profile?.first_name ?? '').trim();
     return v.length ? v : 'là';
   }, [profile?.first_name]);
+
+  const store = useMemo(() => {
+    const storeId = (profile?.store_id ?? '').trim();
+    if (!storeId) return null;
+    return getStore(storeId);
+  }, [getStore, profile?.store_id]);
+
+  const activeStoreLabel = store?.label ?? '—';
   const selectedCity = useMemo(
     () => cityWeatherOptions.find((c) => c.id === cityWeatherId) ?? cityWeatherOptions[0],
     [cityWeatherId],
@@ -202,25 +129,29 @@ const Index = () => {
     [selectedCity.city, selectedCity.kind, selectedCity.tempC, liveWeather],
   );
 
-  const [actions, setActions] = useState<DailyAction[]>(dailyActionsSeed);
-  const [activeId, setActiveId] = useState<string | null>(null);
-
-  const actionsWithWeather = useMemo(() => {
-    const weatherPatch = stockWeatherActionFor(headerWeatherLabel.kind);
-    return actions.map((a) => (a.id === 'stock-weather' ? { ...a, ...weatherPatch } : a));
-  }, [actions, headerWeatherLabel.kind]);
+  const todayKey = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todaysActions = useMemo(
+    () =>
+      dbActions
+        .filter((a) => (a.day ?? '').slice(0, 10) === todayKey)
+        .sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? '')),
+    [dbActions, todayKey],
+  );
 
   const completedCount = useMemo(
-    () => actionsWithWeather.filter((a) => a.done).length,
-    [actionsWithWeather],
+    () => todaysActions.filter((a) => a.status === 'done').length,
+    [todaysActions],
   );
-  const total = actionsWithWeather.length;
+  const total = todaysActions.length || 3;
   const progressPct = Math.round((completedCount / total) * 100);
 
+  const [activeActionId, setActiveActionId] = useState<string | null>(null);
   const activeAction = useMemo(
-    () => actionsWithWeather.find((a) => a.id === activeId) ?? null,
-    [actionsWithWeather, activeId],
+    () => todaysActions.find((a) => a.id === activeActionId) ?? null,
+    [activeActionId, todaysActions],
   );
+
+  const [generating, setGenerating] = useState(false);
 
   const triggerConfetti = useCallback(() => {
     const defaults = { origin: { y: 0.72 }, zIndex: 1000 };
@@ -238,11 +169,18 @@ const Index = () => {
   }, []);
 
   const markDone = useCallback(
-    (id: string) => {
-      setActions((prev) => prev.map((a) => (a.id === id ? { ...a, done: true } : a)));
-      triggerConfetti();
+    async (id: string) => {
+      const { error } = await updateActionStatus(id, 'done');
+      if (!error) triggerConfetti();
     },
-    [triggerConfetti],
+    [triggerConfetti, updateActionStatus],
+  );
+
+  const undoDone = useCallback(
+    async (id: string) => {
+      await updateActionStatus(id, 'pending');
+    },
+    [updateActionStatus],
   );
 
   const refreshWeather = useCallback(async () => {
@@ -346,25 +284,11 @@ const Index = () => {
     }
   }, [selectedCity.latitude, selectedCity.longitude]);
 
-  // Magasin par défaut (pas de sélection côté UI)
+  // City is driven by store assignment (backend).
   useEffect(() => {
-    if (stores.length === 0) return;
-    const stored = getStore(activeStoreId);
-    const fallback = stores[0];
-    const store = stored ?? fallback;
-    if (!store) return;
-
-    if (!stored && store.id !== activeStoreId) {
-      setActiveStoreId(store.id);
-      setStoredStorePresetId(store.id);
-    }
-
-    setActiveStoreLabel(store.label);
-    setStoredString(STORE_NAME_STORAGE_KEY, store.label);
-
+    if (!store?.city_id) return;
     setCityWeatherId(store.city_id);
-    setStoredCityWeatherId(store.city_id);
-  }, [activeStoreId, getStore, stores]);
+  }, [store?.city_id]);
 
   // Auth gate
   useEffect(() => {
@@ -400,15 +324,7 @@ const Index = () => {
     }
   }, [cityWeatherId]);
 
-  // React to city changes made from /profile
-  useEffect(() => {
-    const onCityChanged = (e: Event) => {
-      const evt = e as CustomEvent<{ id: string }>;
-      if (evt?.detail?.id) setCityWeatherId(evt.detail.id);
-    };
-    window.addEventListener('np:city-weather-changed', onCityChanged as EventListener);
-    return () => window.removeEventListener('np:city-weather-changed', onCityChanged as EventListener);
-  }, []);
+  // (profile no longer edits city directly)
 
   // (multi-magasins supprimé) : plus d'événements de changement de magasin
 
@@ -498,10 +414,6 @@ const Index = () => {
                   </motion.div>
                 </AnimatePresence>
               </div>
-
-              {weatherUpdatedAt && (
-                <span className="text-[11px] text-muted-foreground">Mis à jour à {formatHHMM(weatherUpdatedAt)}</span>
-              )}
             </div>
 
             <button
@@ -527,7 +439,13 @@ const Index = () => {
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-base font-semibold text-foreground">Bonjour {firstName} 👋</p>
+                  <p className="text-base font-semibold text-foreground">
+                    {authLoading ? (
+                      <span className="inline-block h-5 w-40 rounded bg-secondary animate-pulse" />
+                    ) : (
+                      <>Bonjour {firstName} 👋</>
+                    )}
+                  </p>
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={`${activeStoreLabel}:${cityWeatherId}:${headerWeatherLabel.kind}`}
@@ -536,10 +454,12 @@ const Index = () => {
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.18, ease: 'easeOut' }}
                     >
-                      <p className="text-sm text-muted-foreground">{briefLine(role, headerWeatherLabel.kind)}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {briefLine(briefRole as UserRole, headerWeatherLabel.kind)}
+                      </p>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                          {role === 'manager' ? 'Manager' : 'Équipe'}
+                          {briefRole === 'manager' ? 'Manager' : 'Équipe'}
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
                           <Clock className="h-3.5 w-3.5" />
@@ -555,7 +475,7 @@ const Index = () => {
                   </AnimatePresence>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-sm font-semibold text-foreground">{completedCount}/3</p>
+                  <p className="text-sm font-semibold text-foreground">{completedCount}/{Math.max(3, todaysActions.length || 3)}</p>
                   <p className="text-xs text-muted-foreground">réalisées</p>
                 </div>
               </div>
@@ -619,89 +539,64 @@ const Index = () => {
             <section className="space-y-3 lg:col-span-7">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold text-foreground">Tâches du jour</h2>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    setActions(dailyActionsSeed);
-                    setActiveId(null);
-                  }}
-                >
-                  Réinitialiser (démo)
+                <Button type="button" size="sm" onClick={async () => {
+                  if (generating) return;
+                  setGenerating(true);
+                  try {
+                    const { error } = await supabase.functions.invoke('generate-daily-actions', { body: {} });
+                    if (error) throw error;
+                    await refetchActions();
+                    toast({ title: 'Brief généré', description: '3 tâches du jour ont été mises à jour.' });
+                  } catch (e) {
+                    console.error('generate daily actions failed', e);
+                    toast({ title: 'Erreur', description: 'Impossible de générer les tâches.', variant: 'destructive' });
+                  } finally {
+                    setGenerating(false);
+                  }
+                }}>
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  {generating ? 'Génération…' : 'Générer (IA)'}
                 </Button>
               </div>
 
               <div className="space-y-3">
-                {actionsWithWeather.map((action, idx) => (
-                  <motion.div
-                    key={action.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.05 }}
-                  >
-                    <Card
-                      className={
-                        "rounded-2xl border border-border bg-card overflow-hidden " +
-                        (action.done ? 'opacity-60' : 'opacity-100')
-                      }
+                {actionsLoading ? (
+                  <Card className="rounded-2xl p-5 border border-border bg-card">
+                    <div className="h-5 w-40 rounded bg-secondary animate-pulse" />
+                    <div className="mt-3 h-4 w-full rounded bg-secondary animate-pulse" />
+                    <div className="mt-2 h-4 w-2/3 rounded bg-secondary animate-pulse" />
+                  </Card>
+                ) : todaysActions.length === 0 ? (
+                  <Card className="rounded-2xl p-5 border border-border bg-card">
+                    <p className="text-sm font-semibold text-foreground">Aucune tâche pour aujourd’hui</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Clique sur “Générer (IA)” pour créer ton brief.</p>
+                  </Card>
+                ) : (
+                  todaysActions.map((action, idx) => (
+                    <motion.div
+                      key={action.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.05 }}
                     >
-                      <div className="p-5">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex items-start gap-3 min-w-0">
-                            <div
-                              className={
-                                "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 " +
-                                actionAccentClass(action.type)
-                              }
-                            >
-                              <CheckCircle2 className={"w-5 h-5 " + (action.done ? 'animate-check-bounce' : '')} />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={
-                                    "text-xs font-semibold px-2.5 py-0.5 rounded-full " +
-                                    actionPillClass(action.type)
-                                  }
-                                >
-                                  {actionLabel(action.type)}
-                                </span>
-                                {action.done && <span className="text-xs font-medium text-success">Fait</span>}
-                              </div>
-                              <p className="mt-2 text-base font-semibold text-foreground truncate">{action.title}</p>
-                              <p className="mt-1 text-sm text-muted-foreground">{action.message}</p>
-                              <div className="mt-3 rounded-xl bg-secondary px-3 py-2">
-                                <p className="text-sm font-semibold text-foreground">{action.data}</p>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="mt-4 grid grid-cols-2 gap-2">
-                          <Button
-                            type="button"
-                            className="btn-thumb"
-                            disabled={action.done}
-                            onClick={() => markDone(action.id)}
-                          >
-                            Fait ✅
+                      <div className="flex items-center justify-between gap-3 mb-2">
+                        <span className="text-xs text-muted-foreground">
+                          Source : <span className="font-medium text-foreground">{sourceLabel(action.source)}</span>
+                        </span>
+                        {action.status === 'done' ? (
+                          <Button type="button" variant="secondary" size="sm" onClick={() => undoDone(action.id)}>
+                            Décocher
                           </Button>
-
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            className="btn-thumb"
-                            onClick={() => setActiveId(action.id)}
-                          >
-                            Détails
-                            <ChevronRight className="w-4 h-4 ml-2" />
-                          </Button>
-                        </div>
+                        ) : null}
                       </div>
-                    </Card>
-                  </motion.div>
-                ))}
+                      <ActionCard
+                        action={action}
+                        index={idx}
+                        onClick={() => setActiveActionId(action.id)}
+                      />
+                    </motion.div>
+                  ))
+                )}
               </div>
             </section>
           </div>
@@ -726,44 +621,22 @@ const Index = () => {
         </div>
       </main>
 
-      {/* Drawer Détails */}
-      <Sheet open={Boolean(activeId)} onOpenChange={(open) => !open && setActiveId(null)}>
-        <SheetContent side="bottom" className="rounded-t-2xl">
-          {activeAction && (
-            <div className="space-y-4">
-              <SheetHeader>
-                <SheetTitle>{activeAction.title}</SheetTitle>
-                <SheetDescription>{actionLabel(activeAction.type)}</SheetDescription>
-              </SheetHeader>
-
-              <div className="rounded-2xl border border-border bg-card p-4">
-                <p className="text-sm text-muted-foreground">Pourquoi ?</p>
-                <p className="mt-1 text-sm font-medium text-foreground">{activeAction.message}</p>
-                <div className="mt-3 rounded-xl bg-secondary px-3 py-2">
-                  <p className="text-sm font-semibold text-foreground">{activeAction.data}</p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  type="button"
-                  className="btn-thumb"
-                  disabled={activeAction.done}
-                  onClick={() => {
-                    markDone(activeAction.id);
-                    setActiveId(null);
-                  }}
-                >
-                  Fait ✅
-                </Button>
-                <Button type="button" variant="secondary" className="btn-thumb" onClick={() => setActiveId(null)}>
-                  Fermer
-                </Button>
-              </div>
-            </div>
-          )}
-        </SheetContent>
-      </Sheet>
+      <AnimatePresence>
+        {activeAction ? (
+          <ActionDetail
+            action={activeAction}
+            onBack={() => setActiveActionId(null)}
+            onComplete={async () => {
+              await markDone(activeAction.id);
+              setActiveActionId(null);
+            }}
+            onDelegate={async () => {
+              await updateActionStatus(activeAction.id, 'delegated');
+              setActiveActionId(null);
+            }}
+          />
+        ) : null}
+      </AnimatePresence>
 
       {/* Drawer Détails météo */}
       <Sheet open={weatherDetailsOpen} onOpenChange={setWeatherDetailsOpen}>

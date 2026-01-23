@@ -82,9 +82,8 @@ export const useActions = () => {
 
   const updateActionStatus = async (actionId: string, status: ActionStatus) => {
     const updates: any = { status };
-    if (status === 'done') {
-      updates.completed_at = new Date().toISOString();
-    }
+    if (status === 'done') updates.completed_at = new Date().toISOString();
+    if (status === 'pending') updates.completed_at = null;
 
     const { error } = await supabase
       .from('actions')
