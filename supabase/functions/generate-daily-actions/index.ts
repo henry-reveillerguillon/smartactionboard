@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,6 +18,28 @@ type GeneratedAction = {
   tags?: string[];
   revenue_impact?: number;
 };
+
+const generatedSchema = z.object({
+  actions: z
+    .array(
+      z.object({
+        category: z.enum(["STOCK", "CLIENT", "MERCH"]),
+        title: z.string().trim().min(1).max(80),
+        subtitle: z.string().trim().min(1).max(140),
+        reason: z.string().trim().min(1).max(220),
+        instruction: z.string().trim().min(1).max(420),
+        tags: z.array(z.string().trim().min(1).max(24)).max(8).optional(),
+        revenue_impact: z.number().finite().optional(),
+      }),
+    )
+    .length(3),
+});
+
+function truncateText(input: unknown, max: number) {
+  if (typeof input !== "string") return "";
+  const t = input.trim();
+  return t.length > max ? t.slice(0, max) : t;
+}
 
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
@@ -87,7 +110,21 @@ serve(async (req) => {
     const userPrompt =
       "À partir de cet historique récent (JSON), générez un nouveau 'Top 3' pour aujourd'hui qui complète ce qui a été fait et cible les manques. " +
       "Évitez de répéter les mêmes titres. Privilégiez des actions urgentes et à fort levier.\n\n" +
-      JSON.stringify(recentActions ?? []);
+      JSON.stringify(
+        (recentActions ?? []).map((a: any) => ({
+          category: a.category,
+          title: truncateText(a.title, 80),
+          subtitle: truncateText(a.subtitle, 140),
+          reason: truncateText(a.reason, 220),
+          instruction: truncateText(a.instruction, 420),
+          status: a.status,
+          source: a.source,
+          day: a.day,
+          completed_at: a.completed_at,
+          revenue_impact: typeof a.revenue_impact === "number" ? a.revenue_impact : null,
+          tags: Array.isArray(a.tags) ? (a.tags as unknown[]).slice(0, 8).map((t) => truncateText(t, 24)) : [],
+        })),
+      );
 
     const body: any = {
       model: "google/gemini-3-flash-preview",
@@ -159,7 +196,7 @@ serve(async (req) => {
       return json(500, { error: "AI output invalid" });
     }
 
-    let parsed: { actions: GeneratedAction[] };
+    let parsed: unknown;
     try {
       parsed = JSON.parse(argsStr);
     } catch (e) {
@@ -167,10 +204,13 @@ serve(async (req) => {
       return json(500, { error: "AI output invalid" });
     }
 
-    const actions = (parsed.actions ?? []).slice(0, 3);
-    if (actions.length !== 3) {
-      return json(500, { error: "AI did not return exactly 3 actions" });
+    const validated = generatedSchema.safeParse(parsed);
+    if (!validated.success) {
+      console.error("generate-daily-actions: output schema invalid", validated.error);
+      return json(500, { error: "AI output invalid" });
     }
+
+    const actions: GeneratedAction[] = validated.data.actions;
 
     // Replace today's pending actions
     const { error: deleteError } = await supabase
@@ -190,13 +230,13 @@ serve(async (req) => {
       day: new Date().toISOString().slice(0, 10),
       source: "ai",
       category: a.category,
-      title: a.title,
-      subtitle: a.subtitle,
-      reason: a.reason,
-      instruction: a.instruction,
+      title: truncateText(a.title, 80),
+      subtitle: truncateText(a.subtitle, 140),
+      reason: truncateText(a.reason, 220),
+      instruction: truncateText(a.instruction, 420),
       status: "pending",
-      tags: a.tags ?? [],
-      revenue_impact: a.revenue_impact ?? null,
+      tags: (a.tags ?? []).slice(0, 8).map((t) => truncateText(t, 24)),
+      revenue_impact: typeof a.revenue_impact === "number" && Number.isFinite(a.revenue_impact) ? a.revenue_impact : null,
     }));
 
     const { data: inserted, error: insertError } = await supabase

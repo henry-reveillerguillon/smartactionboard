@@ -11,7 +11,8 @@ function normalizeRole(role: string | null | undefined): UserRole {
 
 export function useUserRole() {
   const { user } = useAuth();
-  const [role, setRoleState] = useState<UserRole>('manager');
+  // Default to the least-privileged role until the backend confirms.
+  const [role, setRoleState] = useState<UserRole>('equipe');
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -27,13 +28,13 @@ export function useUserRole() {
       if (error) throw error;
 
       if (!data) {
-        // create a default role row (POC)
+        // Create a default (least-privileged) role row if missing.
         const { error: insertError } = await supabase
           .from('user_roles')
-          .insert({ user_id: user.id, role: 'manager' satisfies DbRole });
+          .insert({ user_id: user.id, role: 'equipe' satisfies DbRole });
         if (insertError) throw insertError;
-        setRoleState('manager');
-        window.dispatchEvent(new CustomEvent('np:role-changed', { detail: { role: 'manager' as UserRole } }));
+        setRoleState('equipe');
+        window.dispatchEvent(new CustomEvent('np:role-changed', { detail: { role: 'equipe' as UserRole } }));
         return;
       }
 
@@ -55,6 +56,12 @@ export function useUserRole() {
     async (next: UserRole) => {
       if (!user) return;
       const normalized: DbRole = next === 'equipe' ? 'equipe' : 'manager';
+
+      // Users cannot self-promote to manager (backend blocks this). Keep UX aligned.
+      if (normalized === 'manager') {
+        await refresh();
+        return;
+      }
 
       // optimistic
       setRoleState(next);
