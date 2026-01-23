@@ -1,7 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Bell, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X, LogOut, ClipboardList } from 'lucide-react';
+import {
+  Bell,
+  Store,
+  User as UserIcon,
+  ChevronLeft,
+  PencilLine,
+  Save,
+  X,
+  LogOut,
+  ClipboardList,
+  Trash2,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -22,24 +33,14 @@ import { toast } from '@/hooks/use-toast';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  DISPLAY_NAME_STORAGE_KEY,
-  STORE_NAME_STORAGE_KEY,
-  getStoredCityWeatherId,
-  getStoredFirstName,
-  getStoredStorePresetId,
-  getStoredString,
-  setStoredCityWeatherId,
-  setStoredFirstName,
-  setStoredStorePresetId,
-  setStoredString,
-} from '@/lib/weatherPrefs';
-import { cityWeatherOptions } from '@/lib/weatherCities';
 import { AppHeader } from '@/components/AppHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useStores } from '@/hooks/useStores';
 import { TeamManagementCard } from '@/components/TeamManagementCard';
+import { supabase } from '@/integrations/supabase/client';
+import { useBriefRole } from '@/hooks/useBriefRole';
+import { useActions } from '@/hooks/useActions';
 
 const profileSchema = z.object({
   firstName: z
@@ -54,86 +55,49 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 const Profile = () => {
   const navigate = useNavigate();
   const push = usePushNotifications();
-  const { user, signOut } = useAuth();
+  const { user, profile, loading: authLoading, refreshProfile, signOut } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
+  const { briefRole, setBriefRole, loading: briefRoleLoading } = useBriefRole();
   const { stores, getStore } = useStores();
+  const { actions, loading: actionsLoading } = useActions();
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const [localDisplayName, setLocalDisplayName] = useState<string | null>(null);
-  const [localStoreName, setLocalStoreName] = useState<string | null>(null);
-
-  const fallbackCityId = useMemo(() => cityWeatherOptions[0]?.id ?? 'paris', []);
-  const [cityWeatherId, setCityWeatherId] = useState(() => getStoredCityWeatherId(fallbackCityId));
-
-  const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId('paris_opera'));
+  const [deleting, setDeleting] = useState(false);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      firstName: getStoredFirstName('Julie'),
+      firstName: '',
     },
     mode: 'onChange',
   });
 
   const firstNameValue = form.watch('firstName');
 
-  const onboarding = useMemo(() => {
-    const steps = [
-      { key: 'firstName', label: 'Prénom', ok: Boolean(firstNameValue?.trim()) },
-      { key: 'role', label: 'Rôle', ok: !roleLoading && (role === 'manager' || role === 'equipe') },
-      { key: 'store', label: 'Magasin', ok: Boolean(activeStoreId?.trim()) },
-      { key: 'city', label: 'Ville', ok: Boolean(cityWeatherId) },
-    ];
-    const done = steps.filter((s) => s.ok).length;
-    return { steps, done, total: steps.length, complete: done === steps.length };
-  }, [activeStoreId, cityWeatherId, firstNameValue, role, roleLoading]);
-
   useEffect(() => {
-    form.reset({
-      firstName: getStoredFirstName('Julie'),
-    });
-    setLocalDisplayName(getStoredString(DISPLAY_NAME_STORAGE_KEY, 'Julie'));
-    setLocalStoreName(getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'));
+    form.reset({ firstName: (profile?.first_name ?? '').trim() });
   }, [form]);
 
-  // simple mock KPIs for the POC
-  const completedToday = 1;
-  const revenueToday = 165;
-
-  const displayName = localDisplayName || 'Julie';
-  const storeName = localStoreName || 'Paris-Opéra';
-
-  // Magasin par défaut (pas de sélection côté UI)
   useEffect(() => {
-    if (stores.length === 0) return;
-
-    const stored = getStore(activeStoreId);
-    const fallback = stores[0];
-    const store = stored ?? fallback;
-    if (!store) return;
-
-    if (!stored && store.id !== activeStoreId) {
-      setActiveStoreId(store.id);
-      setStoredStorePresetId(store.id);
-    }
-
-    setStoredString(STORE_NAME_STORAGE_KEY, store.label);
-    setLocalStoreName(store.label);
-
-    setCityWeatherId(store.city_id);
-    setStoredCityWeatherId(store.city_id);
-  }, [activeStoreId, getStore, stores]);
+    form.reset({ firstName: (profile?.first_name ?? '').trim() });
+  }, [form, profile?.first_name]);
 
   const onSubmit = async (values: ProfileFormValues) => {
     setSaving(true);
     try {
       const nextFirstName = values.firstName.trim();
 
-      setStoredFirstName(nextFirstName);
+      if (!user) return;
+      const { error } = await supabase
+        .from('profiles')
+        .update({ first_name: nextFirstName })
+        .eq('user_id', user.id);
+      if (error) throw error;
 
-      toast({ title: 'Profil mis à jour', description: 'Enregistré sur cet appareil (POC).' });
+      await refreshProfile();
+      toast({ title: 'Profil mis à jour', description: 'Prénom synchronisé.' });
       setEditing(false);
     } catch (e: any) {
       console.error('profile update failed', e);
@@ -144,6 +108,31 @@ const Profile = () => {
   };
 
   const roleLabel = role === 'manager' ? 'Manager' : 'Équipe';
+
+  const store = useMemo(() => {
+    const storeId = (profile?.store_id ?? '').trim();
+    if (!storeId) return null;
+    return getStore(storeId);
+  }, [getStore, profile?.store_id]);
+
+  const storeName = store?.label ?? '—';
+  const displayName = useMemo(() => {
+    const fn = (profile?.first_name ?? '').trim();
+    if (fn) return fn;
+    const dn = (profile?.display_name ?? '').trim();
+    if (dn) return dn;
+    return user?.email?.split('@')[0] ?? 'Profil';
+  }, [profile?.display_name, profile?.first_name, user?.email]);
+
+  const todayKey = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayDone = useMemo(
+    () => actions.filter((a) => (a.day ?? '').slice(0, 10) === todayKey && a.status === 'done'),
+    [actions, todayKey],
+  );
+  const todayRevenue = useMemo(
+    () => todayDone.reduce((sum, a) => sum + (typeof a.revenue_impact === 'number' ? a.revenue_impact : 0), 0),
+    [todayDone],
+  );
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -162,8 +151,8 @@ const Profile = () => {
     <div className="app-container">
       <AppHeader
         eyebrow="Profil"
-        title={displayName}
-        subtitle={roleLoading ? 'Chargement…' : `${roleLabel} • ${storeName}`}
+        title={authLoading ? 'Chargement…' : displayName}
+        subtitle={roleLoading || authLoading ? 'Chargement…' : `${roleLabel} • ${storeName}`}
         left={
           <button
             onClick={() => navigate(-1)}
@@ -177,50 +166,6 @@ const Profile = () => {
       />
 
       <main className="px-5 py-6 space-y-4">
-        {/* Multi-magasins supprimé */}
-        {!onboarding.complete && (
-          <motion.section
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-card rounded-2xl p-5 border border-border"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <h2 className="font-semibold text-foreground">Onboarding (20s)</h2>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {onboarding.done}/{onboarding.total} réglages pour personnaliser ton brief.
-                </p>
-              </div>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setEditing(true);
-                  toast({ title: 'Onboarding', description: 'Complète les champs ci-dessous.' });
-                }}
-              >
-                Compléter
-              </Button>
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              {onboarding.steps.map((s) => (
-                <div
-                  key={s.key}
-                  className={
-                    "rounded-xl border border-border px-3 py-2 text-sm flex items-center justify-between " +
-                    (s.ok ? 'bg-success/10' : 'bg-secondary')
-                  }
-                >
-                  <span className="text-foreground">{s.label}</span>
-                  <span className={"text-xs font-medium " + (s.ok ? 'text-success' : 'text-muted-foreground')}>
-                    {s.ok ? 'OK' : 'À faire'}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </motion.section>
-        )}
-
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -235,12 +180,20 @@ const Profile = () => {
                 <div className="min-w-0">
                   <p className="text-sm text-muted-foreground">Nom</p>
                   <p className="font-semibold text-foreground truncate">
-                    {displayName}
+                    {authLoading ? (
+                      <span className="inline-block h-5 w-40 rounded bg-secondary animate-pulse" />
+                    ) : (
+                      displayName
+                    )}
                     <span className="text-muted-foreground font-medium"> — {roleLabel}</span>
                   </p>
                   <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
                     <Store className="w-4 h-4" />
-                    <span className="truncate">{storeName}</span>
+                    {stores.length === 0 ? (
+                      <span className="inline-block h-4 w-32 rounded bg-secondary animate-pulse" />
+                    ) : (
+                      <span className="truncate">{storeName}</span>
+                    )}
                   </div>
                 </div>
 
@@ -279,7 +232,7 @@ const Profile = () => {
                           variant="secondary"
                           onClick={() => {
                             form.reset({
-                              firstName: getStoredFirstName('Julie'),
+                              firstName: (profile?.first_name ?? '').trim(),
                             });
                             setEditing(false);
                           }}
@@ -312,23 +265,34 @@ const Profile = () => {
                 <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                   <UserIcon className="w-4 h-4 text-primary" />
                 </div>
-                <h2 className="font-semibold text-foreground">Rôle</h2>
+                <h2 className="font-semibold text-foreground">Ton du brief</h2>
               </div>
-              <p className="text-sm text-muted-foreground mt-2">Ajuste le ton du brief (Manager vs Adjoint).</p>
+              <p className="text-sm text-muted-foreground mt-2">
+                Change le style d’écriture (sans impact sur les droits).
+              </p>
             </div>
           </div>
 
           <div className="mt-4">
-            <Label>Fonction</Label>
-            {roleLoading ? (
-              <div className="mt-2 h-10 w-full rounded-xl bg-secondary" />
-            ) : role === 'equipe' ? (
-              <div className="mt-2 rounded-xl border border-border bg-secondary px-3 py-2 text-sm text-muted-foreground">
-                Équipe (verrouillé)
-              </div>
+            <Label>Mode</Label>
+            {briefRoleLoading ? (
+              <div className="mt-2 h-10 w-full rounded-xl bg-secondary animate-pulse" />
             ) : (
-              <div className="mt-2 rounded-xl border border-border bg-secondary px-3 py-2 text-sm text-foreground">
-                Manager (droits de gestion)
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant={briefRole === 'manager' ? 'default' : 'secondary'}
+                  onClick={() => setBriefRole('manager')}
+                >
+                  Manager
+                </Button>
+                <Button
+                  type="button"
+                  variant={briefRole === 'equipe' ? 'default' : 'secondary'}
+                  onClick={() => setBriefRole('equipe')}
+                >
+                  Équipe
+                </Button>
               </div>
             )}
           </div>
@@ -403,16 +367,16 @@ const Profile = () => {
           transition={{ delay: 0.1 }}
           className="bg-card rounded-2xl p-5 border border-border"
         >
-          <h2 className="font-semibold text-foreground">Historique (aujourd’hui)</h2>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-border p-4">
-              <p className="text-xs text-muted-foreground">Actions terminées</p>
-              <p className="text-2xl font-bold text-foreground mt-1">{completedToday}</p>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h2 className="font-semibold text-foreground">Historique</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {actionsLoading ? 'Chargement…' : `Aujourd’hui : ${todayDone.length} actions • +${todayRevenue}€`}
+              </p>
             </div>
-            <div className="rounded-xl border border-border p-4">
-              <p className="text-xs text-muted-foreground">Revenu sécurisé</p>
-              <p className="text-2xl font-bold text-foreground mt-1">€{revenueToday}</p>
-            </div>
+            <Button variant="secondary" size="sm" onClick={() => navigate('/stats')}>
+              Ouvrir
+            </Button>
           </div>
         </motion.section>
 
@@ -430,28 +394,75 @@ const Profile = () => {
               </p>
             </div>
 
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="destructive" disabled={signingOut}>
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Se déconnecter
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Se déconnecter ?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Vous devrez vous reconnecter pour accéder à l’application.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Annuler</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleSignOut}>
-                    Déconnexion
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <div className="flex items-center gap-2">
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="secondary" disabled={deleting}>
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Se déconnecter
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Se déconnecter ?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Vous devrez vous reconnecter pour accéder à l’application.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleSignOut}>
+                      Déconnexion
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" disabled={deleting || signingOut}>
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Supprimer
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Supprimer votre compte ?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Cette action est irréversible. Vos données (profil, actions, notifications) seront supprimées.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={async () => {
+                        if (!user) return;
+                        setDeleting(true);
+                        try {
+                          const { error } = await supabase.functions.invoke('delete-account', {
+                            body: {},
+                          });
+                          if (error) throw error;
+                          await signOut();
+                          navigate('/auth', { replace: true });
+                        } catch (e) {
+                          console.error('delete account failed', e);
+                          toast({
+                            title: 'Suppression impossible',
+                            description: 'Veuillez réessayer.',
+                            variant: 'destructive',
+                          });
+                        } finally {
+                          setDeleting(false);
+                        }
+                      }}
+                    >
+                      Supprimer définitivement
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           </div>
         </motion.section>
       </main>

@@ -71,6 +71,7 @@ const AnimatedRoutes = () => {
             </PageTransition>
           }
         />
+        {/* /notifications kept for now (placeholder). */}
         <Route
           path="/notifications"
           element={

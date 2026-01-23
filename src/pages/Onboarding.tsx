@@ -40,7 +40,7 @@ const onboardingSchema = z.object({
     .min(1, "Le nom est requis")
     .max(30, "30 caractères max"),
   storeId: z.string().trim().min(1, "Choisis un magasin"),
-  requestManagerRole: z.boolean().default(false),
+  briefRole: z.enum(["manager", "equipe"]).default("equipe"),
 });
 
 type OnboardingValues = z.infer<typeof onboardingSchema>;
@@ -59,7 +59,7 @@ export default function Onboarding() {
       firstName: "",
       lastName: "",
       storeId: "",
-      requestManagerRole: false,
+      briefRole: "equipe",
     },
     mode: "onSubmit",
   });
@@ -83,7 +83,7 @@ export default function Onboarding() {
         firstName: (profile.first_name ?? "").trim(),
         lastName: (profile.last_name ?? "").trim(),
         storeId: (profile.store_id ?? "").trim(),
-        requestManagerRole: false,
+        briefRole: "equipe",
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -140,41 +140,18 @@ export default function Onboarding() {
     // Ensure auth context sees the updated onboarding_completed_at (prevents redirect loops).
     await refreshProfile();
 
-    // 2) Optional role request (manager) — do not self-promote.
-    if (values.requestManagerRole) {
-      const { data: pending } = await supabase
-        .from("role_requests")
-        .select("id,status")
-        .eq("user_id", user.id)
-        .eq("status", "pending")
-        .maybeSingle();
-
-      if (!pending) {
-        const { error: reqError } = await supabase.from("role_requests").insert({
-          user_id: user.id,
-          requested_role: "manager",
-          status: "pending",
-        });
-
-        if (reqError) {
-          // Onboarding is still completed; we only warn about role request.
-          toast({
-            title: "Onboarding OK",
-            description:
-              "Ton onboarding est enregistré, mais la demande de rôle n’a pas pu être envoyée.",
-            variant: "destructive",
-          });
-          navigate(from || "/", { replace: true });
-          return;
-        }
-      }
-    }
+    // 2) Brief tone preference (non-privileged) stored in user_preferences.
+    await supabase.from("user_preferences").upsert(
+      {
+        user_id: user.id,
+        brief_role: values.briefRole,
+      },
+      { onConflict: "user_id" },
+    );
 
     toast({
       title: "C’est bon",
-      description: values.requestManagerRole
-        ? "Profil enregistré. Ta demande de rôle a été envoyée."
-        : "Profil enregistré.",
+      description: "Profil enregistré.",
     });
 
     navigate(from || "/", { replace: true });
@@ -193,8 +170,7 @@ export default function Onboarding() {
             Finalise ton compte
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Renseigne ton nom, ton magasin de référence, et (optionnel) demande le rôle
-            manager.
+            Renseigne ton nom, ton magasin de référence, et choisis le ton du brief.
           </p>
 
           <div className="mt-5">
@@ -281,23 +257,35 @@ export default function Onboarding() {
 
                 <FormField
                   control={form.control}
-                  name="requestManagerRole"
+                  name="briefRole"
                   render={({ field }) => (
-                    <FormItem className="flex items-start justify-between gap-4 rounded-xl border border-border bg-background/40 p-4">
-                      <div className="min-w-0">
-                        <FormLabel>Demander le rôle manager</FormLabel>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          Ta demande sera soumise à validation (pas de droits supplémentaires
-                          immédiats).
-                        </p>
+                    <FormItem className="rounded-xl border border-border bg-background/40 p-4">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="min-w-0">
+                          <FormLabel>Ton du brief</FormLabel>
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            Change uniquement le style du brief (pas les droits).
+                          </p>
+                        </div>
                       </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          aria-label="Demander le rôle manager"
-                        />
-                      </FormControl>
+
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <Button
+                          type="button"
+                          variant={field.value === "manager" ? "default" : "secondary"}
+                          onClick={() => field.onChange("manager")}
+                        >
+                          Manager
+                        </Button>
+                        <Button
+                          type="button"
+                          variant={field.value === "equipe" ? "default" : "secondary"}
+                          onClick={() => field.onChange("equipe")}
+                        >
+                          Équipe
+                        </Button>
+                      </div>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
