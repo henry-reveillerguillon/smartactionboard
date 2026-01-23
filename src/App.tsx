@@ -14,6 +14,7 @@ import Profile from "./pages/Profile";
 import Stores from "./pages/Stores";
 import StoreDetail from "./pages/StoreDetail";
 import NotFound from "./pages/NotFound";
+import { RequireAuth } from "@/components/RequireAuth";
 
 const queryClient = new QueryClient();
 
@@ -33,14 +34,78 @@ const AnimatedRoutes = () => {
   return (
     <AnimatePresence mode="wait" initial={false}>
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<PageTransition><Index /></PageTransition>} />
         <Route path="/auth" element={<PageTransition><Auth /></PageTransition>} />
-        <Route path="/stats" element={<PageTransition><Stats /></PageTransition>} />
-        <Route path="/notifications" element={<PageTransition><Notifications /></PageTransition>} />
-        <Route path="/profile" element={<PageTransition><Profile /></PageTransition>} />
-        <Route path="/stores" element={<PageTransition><Stores /></PageTransition>} />
-        <Route path="/stores/:storeId" element={<PageTransition><StoreDetail /></PageTransition>} />
-        <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
+
+        <Route
+          path="/"
+          element={
+            <RequireAuth>
+              <PageTransition>
+                <Index />
+              </PageTransition>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/stats"
+          element={
+            <RequireAuth>
+              <PageTransition>
+                <Stats />
+              </PageTransition>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/notifications"
+          element={
+            <RequireAuth>
+              <PageTransition>
+                <Notifications />
+              </PageTransition>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <RequireAuth>
+              <PageTransition>
+                <Profile />
+              </PageTransition>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/stores"
+          element={
+            <RequireAuth>
+              <PageTransition>
+                <Stores />
+              </PageTransition>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/stores/:storeId"
+          element={
+            <RequireAuth>
+              <PageTransition>
+                <StoreDetail />
+              </PageTransition>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <RequireAuth>
+              <PageTransition>
+                <NotFound />
+              </PageTransition>
+            </RequireAuth>
+          }
+        />
       </Routes>
     </AnimatePresence>
   );
