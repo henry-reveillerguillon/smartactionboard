@@ -44,9 +44,6 @@ serve(async (req) => {
     // Best-effort cleanup (tables without foreign keys).
     const deletions: Array<Promise<any>> = [
       (async () => await admin.from("actions").delete().eq("user_id", userId))(),
-      (async () => await admin.from("notifications").delete().eq("user_id", userId))(),
-      (async () => await admin.from("push_outbox").delete().eq("user_id", userId))(),
-      (async () => await admin.from("push_subscriptions").delete().eq("user_id", userId))(),
       (async () => await admin.from("role_requests").delete().eq("user_id", userId))(),
       (async () =>
         await admin

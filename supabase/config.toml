@@ -7,13 +7,4 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.generate-daily-actions]
-verify_jwt = true
-
-[functions.push-subscribe]
-verify_jwt = true
-
-[functions.push-worker]
-verify_jwt = true
-
-[functions.push-public-key]
 verify_jwt = false

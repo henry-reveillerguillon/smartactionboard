@@ -1,7 +1,7 @@
-import { Home, BarChart3, Bell } from 'lucide-react';
+import { Home, BarChart3 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-type NavItem = 'home' | 'stats' | 'notifications';
+type NavItem = 'home' | 'stats';
 
 interface BottomNavProps {
   active: NavItem;
@@ -12,7 +12,6 @@ const BottomNav = ({ active, onNavigate }: BottomNavProps) => {
   const navItems = [
     { id: 'home' as NavItem, icon: Home, label: 'Accueil' },
     { id: 'stats' as NavItem, icon: BarChart3, label: 'Statistiques' },
-    { id: 'notifications' as NavItem, icon: Bell, label: 'Alertes' },
   ];
 
   return (

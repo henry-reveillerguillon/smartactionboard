@@ -9,7 +9,6 @@ import type { ReactNode } from "react";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Stats from "./pages/Stats";
-import Notifications from "./pages/Notifications";
 import Profile from "./pages/Profile";
 import RoleRequests from "./pages/RoleRequests";
 import NotFound from "./pages/NotFound";
@@ -66,19 +65,6 @@ const AnimatedRoutes = () => {
               <RequireAuth>
                 <RequireOnboarding>
                   <Stats />
-                </RequireOnboarding>
-              </RequireAuth>
-            </PageTransition>
-          }
-        />
-        {/* /notifications kept for now (placeholder). */}
-        <Route
-          path="/notifications"
-          element={
-            <PageTransition>
-              <RequireAuth>
-                <RequireOnboarding>
-                  <Notifications />
                 </RequireOnboarding>
               </RequireAuth>
             </PageTransition>
