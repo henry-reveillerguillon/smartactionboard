@@ -461,15 +461,6 @@ const Index = () => {
                 </div>
               </div>
             </div>
-
-            <button
-              type="button"
-              aria-label={`Profil (${firstName})`}
-              onClick={() => navigate('/profile')}
-              className="shrink-0 w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-sm"
-            >
-              <UserRound className="w-5 h-5" />
-            </button>
           </div>
         }
       />
