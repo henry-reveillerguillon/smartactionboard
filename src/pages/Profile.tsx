@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Bell, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X, LogOut } from 'lucide-react';
+import { Bell, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X, LogOut, ClipboardList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -340,6 +340,24 @@ const Profile = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.07 }}
           >
+            <section className="bg-card rounded-2xl p-5 border border-border mb-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <ClipboardList className="w-4 h-4 text-primary" />
+                    </div>
+                    <h2 className="font-semibold text-foreground">Demandes de rôle</h2>
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-2">
+                    Approuver ou refuser les demandes “manager”.
+                  </p>
+                </div>
+                <Button variant="secondary" size="sm" onClick={() => navigate('/role-requests')}>
+                  Ouvrir
+                </Button>
+              </div>
+            </section>
             <TeamManagementCard managerUserId={user.id} />
           </motion.div>
         )}
