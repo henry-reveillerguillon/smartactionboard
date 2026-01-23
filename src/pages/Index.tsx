@@ -454,7 +454,7 @@ const Index = () => {
     <div className="app-container">
       {/* Header */}
       <AppHeader
-        eyebrow="NovaPulse"
+        eyebrow="NovaRetail"
         title="Smart Action Board"
         right={
           <div className="flex items-center gap-3">
