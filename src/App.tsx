@@ -12,6 +12,7 @@ import Stats from "./pages/Stats";
 import Notifications from "./pages/Notifications";
 import Profile from "./pages/Profile";
 import Stores from "./pages/Stores";
+import StoreDetail from "./pages/StoreDetail";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +39,7 @@ const AnimatedRoutes = () => {
         <Route path="/notifications" element={<PageTransition><Notifications /></PageTransition>} />
         <Route path="/profile" element={<PageTransition><Profile /></PageTransition>} />
         <Route path="/stores" element={<PageTransition><Stores /></PageTransition>} />
+        <Route path="/stores/:storeId" element={<PageTransition><StoreDetail /></PageTransition>} />
         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
       </Routes>
     </AnimatePresence>
