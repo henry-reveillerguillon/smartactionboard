@@ -22,10 +22,13 @@ export type Database = {
           day: string
           id: string
           instruction: string
+          manager_user_id: string | null
           reason: string
           revenue_impact: number | null
+          scope: string
           source: string
           status: string
+          store_id: string | null
           subtitle: string
           tags: string[] | null
           title: string
@@ -39,10 +42,13 @@ export type Database = {
           day?: string
           id?: string
           instruction: string
+          manager_user_id?: string | null
           reason: string
           revenue_impact?: number | null
+          scope?: string
           source?: string
           status?: string
+          store_id?: string | null
           subtitle: string
           tags?: string[] | null
           title: string
@@ -56,10 +62,13 @@ export type Database = {
           day?: string
           id?: string
           instruction?: string
+          manager_user_id?: string | null
           reason?: string
           revenue_impact?: number | null
+          scope?: string
           source?: string
           status?: string
+          store_id?: string | null
           subtitle?: string
           tags?: string[] | null
           title?: string
