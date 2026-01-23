@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import webpush from "https://esm.sh/web-push@3.6.7?target=deno";
+import * as webpush from "jsr:@negrel/webpush";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,21 +18,38 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    // Optional hardening: if a cron secret is configured AND provided, require a match.
-    // (Some schedulers can't inject secrets cleanly; we allow empty header.)
-    const cronSecret = Deno.env.get("PUSH_CRON_SECRET") || "";
+    // Cron-only endpoint: secret must be configured AND must match.
+    const cronSecret = Deno.env.get("PUSH_CRON_SECRET");
+    if (!cronSecret) return json(500, { error: "Cron secret not configured" });
     const provided = req.headers.get("x-cron-secret") || "";
-    if (cronSecret && provided && provided !== cronSecret) {
-      return json(401, { error: "Unauthorized" });
-    }
+    if (provided !== cronSecret) return json(401, { error: "Unauthorized" });
 
-    const subject = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@example.com";
+    const contactInformation = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@example.com";
+    // Guard against misconfigured subject (logs show invalid value).
+    const safeContact =
+      contactInformation.startsWith("mailto:") || contactInformation.startsWith("https://")
+        ? contactInformation
+        : "mailto:admin@example.com";
+
     const publicKey = Deno.env.get("VAPID_PUBLIC_KEY");
     const privateKey = Deno.env.get("VAPID_PRIVATE_KEY");
-    if (!publicKey || !privateKey) {
-      return json(500, { error: "VAPID keys not configured" });
+    if (!publicKey || !privateKey) return json(500, { error: "VAPID keys not configured" });
+
+    // Keys are stored as JWK JSON strings in secrets.
+    let publicJwk: JsonWebKey;
+    let privateJwk: JsonWebKey;
+    try {
+      publicJwk = JSON.parse(publicKey);
+      privateJwk = JSON.parse(privateKey);
+    } catch (e) {
+      console.error("push-worker: invalid VAPID key format (expected JWK JSON)", e);
+      return json(500, { error: "VAPID keys invalid" });
     }
-    webpush.setVapidDetails(subject, publicKey, privateKey);
+
+    const appServer = await webpush.ApplicationServer.new({
+      contactInformation: safeContact,
+      vapidKeys: await webpush.importVapidKeys({ publicKey: publicJwk, privateKey: privateJwk }),
+    });
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -93,13 +110,14 @@ serve(async (req) => {
         };
 
         try {
-          await webpush.sendNotification(subscription as any, JSON.stringify(payload));
+          const subscriber = appServer.subscribe(subscription as any);
+          await subscriber.pushTextMessage(JSON.stringify(payload), {});
           anySuccess = true;
           sent++;
         } catch (err) {
-          const statusCode = (err as any)?.statusCode;
-          lastError = String((err as any)?.body || (err as any)?.message || err);
-          console.error("push-worker: send failed", { statusCode, lastError });
+          const statusCode = (err as any)?.statusCode ?? (err as any)?.status;
+          lastError = String((err as any)?.message || err);
+          console.error("push-worker: send failed", { statusCode, lastError, err });
 
           // 410/404 => remove/disable stale subscription
           if (statusCode === 410 || statusCode === 404) {
