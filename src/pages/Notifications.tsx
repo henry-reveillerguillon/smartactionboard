@@ -92,9 +92,9 @@ const Notifications = () => {
               <Bell className="w-8 h-8 text-muted-foreground" />
             </div>
             <h3 className="text-lg font-semibold text-foreground mb-2">Aucune notification</h3>
-            <p className="text-muted-foreground text-sm">
-              Vous verrez ici les alertes (ruptures urgentes, etc.).
-            </p>
+              <p className="text-muted-foreground text-sm">
+                Vous verrez ici les alertes (ruptures urgentes, nouvelles tâches du jour, etc.).
+              </p>
           </motion.div>
         ) : (
           <div className="space-y-3">
