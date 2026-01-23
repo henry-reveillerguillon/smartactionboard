@@ -5,6 +5,7 @@ import { Bell, MapPin, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { toast } from '@/hooks/use-toast';
 import { useForm } from 'react-hook-form';
@@ -233,7 +234,7 @@ const Profile = () => {
           </div>
 
           <div className="mt-4">
-            <FormLabel>Ville</FormLabel>
+            <Label>Ville</Label>
             <div className="mt-2">
               <WeatherCitySelect
                 value={cityWeatherId}
