@@ -323,6 +323,14 @@ export default function Stores() {
                       <Button
                         variant="secondary"
                         size="sm"
+                        disabled={!isManager}
+                        onClick={() => navigate(`/stores/${s.id}`)}
+                      >
+                        Détail
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         disabled={!dirty || !isManager || saving}
                         onClick={() => openConfirmSave(s.id)}
                       >
