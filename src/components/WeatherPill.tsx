@@ -14,12 +14,14 @@ export function WeatherPill({
   storeLabel,
   label,
   onRefresh,
+  onOpenDetails,
   refreshing,
   className,
 }: {
   storeLabel?: string;
   label: { city: string; tempC: number; kind: WeatherKind };
   onRefresh: () => void;
+  onOpenDetails?: () => void;
   refreshing?: boolean;
   className?: string;
 }) {
@@ -31,6 +33,21 @@ export function WeatherPill({
         "flex items-center rounded-full bg-secondary px-3 py-2 max-w-full",
         className,
       )}
+      role={onOpenDetails ? "button" : undefined}
+      tabIndex={onOpenDetails ? 0 : undefined}
+      onClick={onOpenDetails}
+      onKeyDown={(e) => {
+        if (!onOpenDetails) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpenDetails();
+        }
+      }}
+      aria-label={
+        onOpenDetails
+          ? `${storeLabel ? `Magasin ${storeLabel}. ` : ""}${label.tempC} degrés à ${label.city}. Ouvrir les détails météo.`
+          : undefined
+      }
     >
       {storeLabel ? (
         <span
@@ -57,7 +74,10 @@ export function WeatherPill({
       <button
         type="button"
         aria-label={refreshing ? "Actualisation météo en cours" : "Actualiser la météo"}
-        onClick={onRefresh}
+        onClick={(e) => {
+          e.stopPropagation();
+          onRefresh();
+        }}
         disabled={refreshing}
         className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:text-foreground disabled:opacity-60"
       >

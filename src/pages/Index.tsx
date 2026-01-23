@@ -179,6 +179,14 @@ const Index = () => {
   const [weatherError, setWeatherError] = useState<string | null>(null);
   const [weatherUpdatedAt, setWeatherUpdatedAt] = useState<Date | null>(null);
 
+  const [weatherDetailsOpen, setWeatherDetailsOpen] = useState(false);
+  const [weatherDetailsLoading, setWeatherDetailsLoading] = useState(false);
+  const [weatherDetailsError, setWeatherDetailsError] = useState<string | null>(null);
+  const [weatherDetails, setWeatherDetails] = useState<null | {
+    apparentC: number;
+    nextHours: Array<{ time: Date; tempC: number; apparentC: number }>;
+  }>(null);
+
   const headerWeatherLabel = useMemo(
     () => ({
       city: selectedCity.city,
@@ -287,6 +295,48 @@ const Index = () => {
       setWeatherUpdatedAt(null);
     } finally {
       setRefreshingWeather(false);
+    }
+  }, [selectedCity.latitude, selectedCity.longitude]);
+
+  const openWeatherDetails = useCallback(async () => {
+    setWeatherDetailsOpen(true);
+    setWeatherDetailsError(null);
+    setWeatherDetailsLoading(true);
+    try {
+      const url = new URL('https://api.open-meteo.com/v1/forecast');
+      url.searchParams.set('latitude', String(selectedCity.latitude));
+      url.searchParams.set('longitude', String(selectedCity.longitude));
+      url.searchParams.set('current', 'temperature_2m,apparent_temperature,weather_code');
+      url.searchParams.set('hourly', 'temperature_2m,apparent_temperature');
+      url.searchParams.set('forecast_hours', '4');
+      url.searchParams.set('timezone', 'auto');
+
+      const res = await fetch(url.toString());
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const json = (await res.json()) as {
+        current?: { apparent_temperature?: number };
+        hourly?: { time?: string[]; temperature_2m?: number[]; apparent_temperature?: number[] };
+      };
+
+      const apparent = json.current?.apparent_temperature;
+      if (typeof apparent !== 'number') throw new Error('Réponse météo invalide (ressenti)');
+
+      const times = json.hourly?.time ?? [];
+      const temps = json.hourly?.temperature_2m ?? [];
+      const appTemps = json.hourly?.apparent_temperature ?? [];
+      const nextHours: Array<{ time: Date; tempC: number; apparentC: number }> = [];
+      for (let i = 0; i < Math.min(3, times.length, temps.length, appTemps.length); i++) {
+        const t = new Date(times[i]);
+        nextHours.push({ time: t, tempC: Math.round(temps[i]), apparentC: Math.round(appTemps[i]) });
+      }
+
+      setWeatherDetails({ apparentC: Math.round(apparent), nextHours });
+    } catch (e) {
+      setWeatherDetails(null);
+      setWeatherDetailsError(e instanceof Error ? e.message : 'Erreur météo');
+    } finally {
+      setWeatherDetailsLoading(false);
     }
   }, [selectedCity.latitude, selectedCity.longitude]);
 
@@ -406,6 +456,7 @@ const Index = () => {
                       storeLabel={activeStoreLabel}
                       label={headerWeatherLabel}
                       onRefresh={refreshWeather}
+                      onOpenDetails={openWeatherDetails}
                       refreshing={refreshingWeather}
                     />
                   </motion.div>
@@ -673,6 +724,71 @@ const Index = () => {
               </div>
             </div>
           )}
+        </SheetContent>
+      </Sheet>
+
+      {/* Drawer Détails météo */}
+      <Sheet open={weatherDetailsOpen} onOpenChange={setWeatherDetailsOpen}>
+        <SheetContent side="bottom" className="rounded-t-2xl">
+          <div className="space-y-4">
+            <SheetHeader>
+              <SheetTitle>Détails météo</SheetTitle>
+              <SheetDescription>
+                {activeStoreLabel} • {headerWeatherLabel.city}
+              </SheetDescription>
+            </SheetHeader>
+
+            <div className="rounded-2xl border border-border bg-card p-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground">Maintenant</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Température : <span className="font-medium text-foreground">{headerWeatherLabel.tempC}°C</span>
+                    {weatherDetails?.apparentC != null ? (
+                      <>
+                        {' '}
+                        • Ressenti : <span className="font-medium text-foreground">{weatherDetails.apparentC}°C</span>
+                      </>
+                    ) : null}
+                  </p>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Dernière mise à jour : {weatherUpdatedAt ? formatHHMM(weatherUpdatedAt) : '—'}
+                  </p>
+                </div>
+
+                <Button type="button" variant="secondary" size="sm" className="rounded-full" onClick={refreshWeather}>
+                  Actualiser
+                </Button>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-border bg-card p-4">
+              <p className="text-sm font-semibold text-foreground">Prochaines 3h</p>
+              {weatherDetailsLoading ? (
+                <p className="mt-2 text-sm text-muted-foreground">Chargement…</p>
+              ) : weatherDetailsError ? (
+                <p className="mt-2 text-sm text-muted-foreground">{weatherDetailsError}</p>
+              ) : weatherDetails?.nextHours?.length ? (
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {weatherDetails.nextHours.map((h) => (
+                    <div key={h.time.toISOString()} className="rounded-xl bg-secondary px-3 py-2">
+                      <p className="text-xs font-medium text-muted-foreground">{formatHHMM(h.time)}</p>
+                      <p className="mt-1 text-sm font-semibold text-foreground">{h.tempC}°C</p>
+                      <p className="text-xs text-muted-foreground">Ress. {h.apparentC}°C</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-muted-foreground">Aucune donnée.</p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-2">
+              <Button type="button" variant="secondary" className="btn-thumb" onClick={() => setWeatherDetailsOpen(false)}>
+                Fermer
+              </Button>
+            </div>
+          </div>
         </SheetContent>
       </Sheet>
     </div>
