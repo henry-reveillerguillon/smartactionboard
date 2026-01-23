@@ -3,28 +3,28 @@ import { Action } from '@/types/action';
 export const initialActions: Omit<Action, 'id'>[] = [
   {
     category: "STOCK",
-    title: "Risk of Stockout",
-    subtitle: "Slim Jeans Size 38 - 2 items left",
-    reason: "Top 5 bestsellers this week. Rain predicted tomorrow.",
-    instruction: "Retrieve the last 2 units from the backroom and display them on the entrance table.",
+    title: "Risque de rupture",
+    subtitle: "Jean slim taille 38 — plus que 2 unités",
+    reason: "Top 5 des meilleures ventes cette semaine. Pluie annoncée demain.",
+    instruction: "Récupérez les 2 dernières unités en réserve et mettez-les en avant sur la table d’entrée.",
     status: "pending",
-    tags: ["Urgent", "High Impact"]
+    tags: ["Urgent", "Fort impact"]
   },
   {
     category: "CLIENT",
-    title: "VIP Visit",
-    subtitle: "Mrs. Martin - 10:00 AM",
-    reason: "Loyal customer coming for Click & Collect pickup.",
-    instruction: "Prepare her order and suggest the matching scarf (Ref 45-X).",
+    title: "Visite VIP",
+    subtitle: "Mme Martin — 10:00",
+    reason: "Cliente fidèle venant retirer une commande Click & Collect.",
+    instruction: "Préparez sa commande et proposez l’écharpe assortie (Réf. 45-X).",
     status: "pending",
-    tags: ["High Impact"]
+    tags: ["Fort impact"]
   },
   {
     category: "MERCH",
-    title: "Zone Underperformance",
-    subtitle: "Bath Section",
-    reason: "Sales are down -15% vs last week in this zone.",
-    instruction: "Check pricing labels and tidy up the gondola head.",
+    title: "Zone en baisse",
+    subtitle: "Rayon Bain",
+    reason: "Les ventes sont en baisse de -15% vs la semaine dernière sur cette zone.",
+    instruction: "Vérifiez les étiquettes prix et remettez en ordre la tête de gondole.",
     status: "pending"
   }
 ];

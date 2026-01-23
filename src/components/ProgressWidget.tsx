@@ -21,11 +21,11 @@ const ProgressWidget = ({ completed, total }: ProgressWidgetProps) => {
           <Target className="w-5 h-5 text-primary" />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">Daily Goal</h3>
+          <h3 className="font-semibold text-foreground">Objectif du jour</h3>
           <p className="text-sm text-muted-foreground">
             {remaining === 0 
-              ? "All done! Amazing work 🎉" 
-              : `${remaining} action${remaining > 1 ? 's' : ''} left to secure your day`
+              ? "Objectif atteint. Bonne journée." 
+              : `${remaining} action${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}`
             }
           </p>
         </div>
@@ -35,7 +35,7 @@ const ProgressWidget = ({ completed, total }: ProgressWidgetProps) => {
         <div className="flex justify-between items-center">
           <span className="text-2xl font-bold text-foreground">{percentage}%</span>
           <span className="text-sm text-muted-foreground font-medium">
-            {completed}/{total} completed
+            {completed}/{total} terminées
           </span>
         </div>
         <div className="progress-container">

@@ -26,7 +26,7 @@ const SuccessToast = ({ show, message }: SuccessToastProps) => {
               <CheckCircle2 className="w-6 h-6" />
             </motion.div>
             <div className="flex-1">
-              <p className="font-semibold">Action completed!</p>
+              <p className="font-semibold">Action terminée</p>
               <div className="flex items-center gap-1.5 text-sm opacity-90">
                 <TrendingUp size={14} />
                 <span>{message}</span>

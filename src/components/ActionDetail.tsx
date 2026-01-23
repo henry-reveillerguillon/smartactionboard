@@ -17,8 +17,8 @@ const categoryIcons: Record<ActionCategory, typeof AlertTriangle> = {
 };
 
 const categoryLabels: Record<ActionCategory, string> = {
-  STOCK: 'Stock Alert',
-  CLIENT: 'Client Priority',
+  STOCK: 'Alerte stock',
+  CLIENT: 'Priorité client',
   MERCH: 'Merchandising',
 };
 
@@ -40,7 +40,7 @@ const ActionDetail = ({ action, onBack, onComplete, onDelegate }: ActionDetailPr
           className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors py-2 -ml-2"
         >
           <ArrowLeft size={20} />
-          <span className="font-medium">Back</span>
+          <span className="font-medium">Retour</span>
         </button>
         <h1 className="text-xl font-bold text-foreground mt-2">{action.title}</h1>
         <p className="text-muted-foreground">{action.subtitle}</p>
@@ -83,7 +83,7 @@ const ActionDetail = ({ action, onBack, onComplete, onDelegate }: ActionDetailPr
             </div>
             <div>
               <h2 className="font-semibold text-foreground mb-2">
-                What to do
+                À faire
               </h2>
               <p className="text-lg font-medium text-foreground leading-relaxed">
                 {action.instruction}
@@ -106,14 +106,14 @@ const ActionDetail = ({ action, onBack, onComplete, onDelegate }: ActionDetailPr
             onClick={onDelegate}
             className="flex-1 btn-thumb"
           >
-            Can't do / Delegate
+            Déléguer
           </Button>
           <Button
             variant="success"
             onClick={onComplete}
             className="flex-1 btn-thumb"
           >
-            Mark as Done
+            Marquer comme fait
           </Button>
         </div>
       </motion.footer>

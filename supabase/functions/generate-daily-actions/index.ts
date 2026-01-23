@@ -69,13 +69,14 @@ serve(async (req) => {
     }
 
     const system =
-      "You generate EXACTLY 3 actionable store-manager tasks for today. " +
-      "Use only these categories: STOCK, CLIENT, MERCH. " +
-      "Keep titles short, instructions clear and specific, and include a realistic revenue_impact estimate in EUR.";
+      "Vous générez EXACTEMENT 3 actions concrètes pour un responsable de magasin, pour aujourd'hui. " +
+      "N'utilisez que ces catégories: STOCK, CLIENT, MERCH. " +
+      "Écrivez en français, ton professionnel. Titres courts, consignes claires et spécifiques. " +
+      "Incluez une estimation réaliste de revenue_impact en euros.";
 
     const userPrompt =
-      "Using this recent action history (JSON), generate a fresh Daily 3 that complements what was done and targets gaps. " +
-      "Avoid repeating the same titles. Prefer urgent, high-leverage tasks.\n\n" +
+      "À partir de cet historique récent (JSON), générez un nouveau 'Top 3' pour aujourd'hui qui complète ce qui a été fait et cible les manques. " +
+      "Évitez de répéter les mêmes titres. Privilégiez des actions urgentes et à fort levier.\n\n" +
       JSON.stringify(recentActions ?? []);
 
     const body: any = {

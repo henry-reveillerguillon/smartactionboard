@@ -6,29 +6,29 @@ import { useAuth } from './useAuth';
 const mockNotifications: Omit<Notification, 'id' | 'user_id' | 'created_at'>[] = [
   {
     type: 'stockout',
-    title: 'Critical Stock Alert',
-    message: 'Slim Jeans Size 38 has only 2 units left. Immediate action required.',
+    title: 'Alerte stock critique',
+    message: 'Jean slim taille 38 : plus que 2 unités. Action immédiate requise.',
     priority: 'urgent',
     read: false
   },
   {
     type: 'vip',
-    title: 'VIP Arriving Soon',
-    message: 'Mrs. Martin scheduled for Click & Collect at 10:00 AM.',
+    title: 'Arrivée VIP',
+    message: 'Mme Martin prévue en Click & Collect à 10:00.',
     priority: 'high',
     read: false
   },
   {
     type: 'performance',
-    title: 'Zone Performance Update',
-    message: 'Bath Section sales recovered +5% after your morning action.',
+    title: 'Mise à jour performance',
+    message: 'Les ventes du rayon Bain ont repris +5% après votre action du matin.',
     priority: 'normal',
     read: true
   },
   {
     type: 'system',
-    title: 'Daily Brief Ready',
-    message: 'Your personalized action plan for today is now available.',
+    title: 'Brief du jour prêt',
+    message: 'Votre plan d’actions du jour est disponible.',
     priority: 'low',
     read: true
   }
