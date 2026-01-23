@@ -243,6 +243,30 @@ export type Database = {
         }
         Relationships: []
       }
+      stores: {
+        Row: {
+          city_id: string
+          created_at: string
+          id: string
+          label: string
+          updated_at: string
+        }
+        Insert: {
+          city_id: string
+          created_at?: string
+          id: string
+          label: string
+          updated_at?: string
+        }
+        Update: {
+          city_id?: string
+          created_at?: string
+          id?: string
+          label?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_directory: {
         Row: {
           created_at: string
@@ -294,6 +318,7 @@ export type Database = {
     }
     Functions: {
       ensure_user_role_row: { Args: { _user_id: string }; Returns: undefined }
+      is_manager: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "manager" | "equipe"

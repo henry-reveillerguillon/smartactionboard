@@ -36,11 +36,11 @@ import { cityWeatherOptions } from '@/lib/weatherCities';
 import type { UserRole } from '@/lib/briefTone';
 import { briefLine } from '@/lib/briefTone';
 import { toast } from '@/hooks/use-toast';
-import { storePresets } from '@/lib/stores';
 import { AppHeader } from '@/components/AppHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useUserRole } from '@/hooks/useUserRole';
+import { useStores } from '@/hooks/useStores';
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -169,15 +169,14 @@ const Index = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
+  const { stores, getStore } = useStores();
 
   const [homeMode, setHomeMode] = useState<'me' | 'team'>('me');
   const [cityWeatherId, setCityWeatherId] = useState<string>(() => getStoredCityWeatherId(cityWeatherOptions[0].id));
   const [firstName, setFirstName] = useState(() => getStoredFirstName('Julie'));
   const [briefTime, setBriefTime] = useState(() => getStoredBriefTime('08:30'));
-  const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId(storePresets[0].id));
-  const [activeStoreLabel, setActiveStoreLabel] = useState(() =>
-    getStoredString(STORE_NAME_STORAGE_KEY, storePresets[0].label),
-  );
+  const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId('paris_opera'));
+  const [activeStoreLabel, setActiveStoreLabel] = useState(() => getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'));
   const [storeLocked, setStoreLocked] = useState(false);
   const [nowTick, setNowTick] = useState(() => Date.now());
   const selectedCity = useMemo(
@@ -301,10 +300,22 @@ const Index = () => {
     }
   }, [selectedCity.latitude, selectedCity.longitude]);
 
+  // When stores are loaded, align label + city mapping with backend configuration.
+  useEffect(() => {
+    const s = getStore(activeStoreId);
+    if (!s) return;
+    setActiveStoreLabel(s.label);
+    setStoredString(STORE_NAME_STORAGE_KEY, s.label);
+    if (!storeLocked) {
+      setCityWeatherId(s.city_id);
+      setStoredCityWeatherId(s.city_id);
+    }
+  }, [activeStoreId, getStore, storeLocked]);
+
   const applyActiveStore = useCallback(
     (presetId: string) => {
       if (storeLocked) return;
-      const preset = storePresets.find((s) => s.id === presetId);
+      const preset = getStore(presetId);
       if (!preset) return;
 
       setActiveStoreId(preset.id);
@@ -313,12 +324,12 @@ const Index = () => {
       setActiveStoreLabel(preset.label);
       setStoredString(STORE_NAME_STORAGE_KEY, preset.label);
 
-      setCityWeatherId(preset.cityId);
-      setStoredCityWeatherId(preset.cityId);
+      setCityWeatherId(preset.city_id);
+      setStoredCityWeatherId(preset.city_id);
 
       toast({ title: 'Magasin actif', description: `${preset.label}` });
     },
-    [setCityWeatherId, storeLocked],
+    [getStore, setCityWeatherId, storeLocked],
   );
 
   // Auth gate
@@ -344,21 +355,22 @@ const Index = () => {
       if (error || !data?.store_id) return;
 
       setStoreLocked(true);
-      const preset = storePresets.find((s) => s.id === data.store_id);
-      if (!preset) return;
-      setActiveStoreId(preset.id);
-      setActiveStoreLabel(preset.label);
-      setStoredStorePresetId(preset.id);
-      setStoredString(STORE_NAME_STORAGE_KEY, preset.label);
+      const store = getStore(data.store_id);
+      // If stores are not loaded yet, retry when they are.
+      if (!store) return;
+      setActiveStoreId(store.id);
+      setActiveStoreLabel(store.label);
+      setStoredStorePresetId(store.id);
+      setStoredString(STORE_NAME_STORAGE_KEY, store.label);
 
-      setCityWeatherId(preset.cityId);
-      setStoredCityWeatherId(preset.cityId);
+      setCityWeatherId(store.city_id);
+      setStoredCityWeatherId(store.city_id);
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [role, user]);
+  }, [getStore, role, user, stores.length]);
 
   // Reset live weather when switching cities; user refreshes manually (per UX choice)
   useEffect(() => {
@@ -404,7 +416,7 @@ const Index = () => {
       const nextId = evt?.detail?.id;
       if (!nextId) return;
       setActiveStoreId(nextId);
-      setActiveStoreLabel(getStoredString(STORE_NAME_STORAGE_KEY, storePresets[0].label));
+      setActiveStoreLabel(getStoredString(STORE_NAME_STORAGE_KEY, stores[0]?.label ?? 'Paris-Opéra'));
     };
     window.addEventListener('np:store-preset-changed', onStoreChanged as EventListener);
     return () => window.removeEventListener('np:store-preset-changed', onStoreChanged as EventListener);
@@ -458,7 +470,7 @@ const Index = () => {
                     </span>
                   </SelectTrigger>
                   <SelectContent>
-                    {storePresets.map((s) => (
+                    {stores.map((s) => (
                       <SelectItem key={s.id} value={s.id}>
                         {s.label}
                       </SelectItem>
