@@ -11,7 +11,7 @@ export function useDailyActionGenerator({ onGenerated }: { onGenerated: () => Pr
       const { data, error } = await supabase.functions.invoke('generate-daily-actions');
       if (error) throw error;
       await onGenerated();
-      toast({ title: 'Nouvelles actions générées', description: 'Vos 3 actions du jour ont été mises à jour selon vos derniers résultats.' });
+      toast({ title: 'Nouvelles tâches générées', description: 'Vos 3 tâches du jour ont été mises à jour selon vos derniers résultats.' });
       return data;
     } catch (e: any) {
       console.error('generate daily actions failed', e);

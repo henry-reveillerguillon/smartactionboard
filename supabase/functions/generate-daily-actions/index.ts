@@ -108,8 +108,8 @@ serve(async (req) => {
       "Incluez une estimation réaliste de revenue_impact en euros.";
 
     const userPrompt =
-      "À partir de cet historique récent (JSON), générez un nouveau 'Top 3' pour aujourd'hui qui complète ce qui a été fait et cible les manques. " +
-      "Évitez de répéter les mêmes titres. Privilégiez des actions urgentes et à fort levier.\n\n" +
+      "À partir de cet historique récent (JSON), générez 3 'tâches du jour' pour aujourd'hui qui complètent ce qui a été fait et ciblent les manques. " +
+      "Évitez de répéter les mêmes titres. Privilégiez des tâches urgentes et à fort levier.\n\n" +
       JSON.stringify(
         (recentActions ?? []).map((a: any) => ({
           category: a.category,
@@ -137,7 +137,7 @@ serve(async (req) => {
           type: "function",
           function: {
             name: "create_daily_actions",
-            description: "Return exactly 3 actions for today's Daily 3.",
+            description: "Return exactly 3 tasks for today (tâches du jour).",
             parameters: {
               type: "object",
               properties: {
