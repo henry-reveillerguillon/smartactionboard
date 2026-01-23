@@ -4,6 +4,7 @@ import { PerformanceWidget } from "@/components/PerformanceWidget";
 import { useActions } from "@/hooks/useActions";
 import { useMemo } from "react";
 import ActionCard from "@/components/ActionCard";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 export default function Stats() {
   const { actions, loading } = useActions();
@@ -61,7 +62,7 @@ export default function Stats() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <AppHeader title="Historique" subtitle="Jour par jour" />
+      <AppHeader title="Historique" subtitle="Jour par jour" left={<SidebarTrigger className="mt-0.5" />} />
       <main className="mx-auto w-full max-w-3xl px-4 py-6">
         <header className="mb-4">
           <h1 className="text-xl font-semibold">Historique</h1>

@@ -16,6 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, RefreshCw, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 type RoleRequestRow = {
   id: string;
@@ -88,9 +89,12 @@ export default function RoleRequests() {
         title="Demandes de rôle"
         subtitle="Approuver ou refuser les demandes de rôle"
         left={
-          <Button variant="ghost" onClick={() => navigate(-1)}>
-            Retour
-          </Button>
+          <div className="flex items-center gap-2">
+            <SidebarTrigger className="mt-0.5" />
+            <Button variant="ghost" onClick={() => navigate(-1)}>
+              Retour
+            </Button>
+          </div>
         }
         right={
           <Button

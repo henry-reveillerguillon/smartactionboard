@@ -10,6 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import { UserRound, ChevronRight, Clock, Sparkles } from 'lucide-react';
 import { type WeatherKind } from '@/components/WeatherCitySelect';
 import { WeatherPill } from '@/components/WeatherPill';
@@ -36,6 +37,19 @@ const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
 function weatherCacheKey(cityId: string) {
   return `np_weather_cache_${cityId}`;
+}
+
+function readWeatherCacheMeta(cityId: string) {
+  try {
+    const cacheRaw = typeof window !== 'undefined' ? window.localStorage.getItem(weatherCacheKey(cityId)) : null;
+    if (!cacheRaw) return null;
+    const parsed = JSON.parse(cacheRaw) as { fetchedAt?: string };
+    const fetchedAtMs = parsed.fetchedAt ? Date.parse(parsed.fetchedAt) : NaN;
+    if (!Number.isFinite(fetchedAtMs)) return null;
+    return { fetchedAtMs };
+  } catch {
+    return null;
+  }
 }
 
 function formatHHMM(date: Date) {
@@ -242,6 +256,20 @@ const Index = () => {
     }
   }, [selectedCity.latitude, selectedCity.longitude]);
 
+  // Auto-refresh weather when the user returns to the app (only if cache expired)
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState !== 'visible') return;
+      const meta = readWeatherCacheMeta(selectedCity.id);
+      const fresh = meta ? Date.now() - meta.fetchedAtMs < WEATHER_CACHE_TTL_MS : false;
+      if (!fresh) {
+        void refreshWeather();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [refreshWeather, selectedCity.id]);
+
   const openWeatherDetails = useCallback(async () => {
     setWeatherDetailsOpen(true);
     setWeatherDetailsError(null);
@@ -392,6 +420,7 @@ const Index = () => {
       <AppHeader
         eyebrow="NovaRetail"
         title="Smart Action Board"
+        left={<SidebarTrigger className="mt-0.5" />}
         right={
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
@@ -443,7 +472,7 @@ const Index = () => {
                     {authLoading ? (
                       <span className="inline-block h-5 w-40 rounded bg-secondary animate-pulse" />
                     ) : (
-                      <>Bonjour {firstName} 👋</>
+                      <>Bonjour {firstName}</>
                     )}
                   </p>
                   <AnimatePresence mode="wait" initial={false}>
@@ -537,67 +566,69 @@ const Index = () => {
 
             {/* Tâches du jour */}
             <section className="space-y-3 lg:col-span-7">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold text-foreground">Tâches du jour</h2>
-                <Button type="button" size="sm" onClick={async () => {
-                  if (generating) return;
-                  setGenerating(true);
-                  try {
-                    const { error } = await supabase.functions.invoke('generate-daily-actions', { body: {} });
-                    if (error) throw error;
-                    await refetchActions();
-                    toast({ title: 'Brief généré', description: '3 tâches du jour ont été mises à jour.' });
-                  } catch (e) {
-                    console.error('generate daily actions failed', e);
-                    toast({ title: 'Erreur', description: 'Impossible de générer les tâches.', variant: 'destructive' });
-                  } finally {
-                    setGenerating(false);
-                  }
-                }}>
-                  <Sparkles className="w-4 h-4 mr-2" />
-                  {generating ? 'Génération…' : 'Générer (IA)'}
-                </Button>
-              </div>
+              <Card className="rounded-2xl p-5 border border-border bg-card">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-lg font-semibold text-foreground">Tâches du jour</h2>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={async () => {
+                      if (generating) return;
+                      setGenerating(true);
+                      try {
+                        const { error } = await supabase.functions.invoke('generate-daily-actions', { body: {} });
+                        if (error) throw error;
+                        await refetchActions();
+                        toast({ title: 'Brief généré', description: '3 tâches du jour ont été mises à jour.' });
+                      } catch (e) {
+                        console.error('generate daily actions failed', e);
+                        toast({ title: 'Erreur', description: 'Impossible de générer les tâches.', variant: 'destructive' });
+                      } finally {
+                        setGenerating(false);
+                      }
+                    }}
+                  >
+                    <Sparkles className="w-4 h-4 mr-2" />
+                    {generating ? 'Génération…' : 'Générer (IA)'}
+                  </Button>
+                </div>
 
-              <div className="space-y-3">
-                {actionsLoading ? (
-                  <Card className="rounded-2xl p-5 border border-border bg-card">
-                    <div className="h-5 w-40 rounded bg-secondary animate-pulse" />
-                    <div className="mt-3 h-4 w-full rounded bg-secondary animate-pulse" />
-                    <div className="mt-2 h-4 w-2/3 rounded bg-secondary animate-pulse" />
-                  </Card>
-                ) : todaysActions.length === 0 ? (
-                  <Card className="rounded-2xl p-5 border border-border bg-card">
-                    <p className="text-sm font-semibold text-foreground">Aucune tâche pour aujourd’hui</p>
-                    <p className="mt-1 text-sm text-muted-foreground">Clique sur “Générer (IA)” pour créer ton brief.</p>
-                  </Card>
-                ) : (
-                  todaysActions.map((action, idx) => (
-                    <motion.div
-                      key={action.id}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: idx * 0.05 }}
-                    >
-                      <div className="flex items-center justify-between gap-3 mb-2">
-                        <span className="text-xs text-muted-foreground">
-                          Source : <span className="font-medium text-foreground">{sourceLabel(action.source)}</span>
-                        </span>
-                        {action.status === 'done' ? (
-                          <Button type="button" variant="secondary" size="sm" onClick={() => undoDone(action.id)}>
-                            Décocher
-                          </Button>
-                        ) : null}
-                      </div>
-                      <ActionCard
-                        action={action}
-                        index={idx}
-                        onClick={() => setActiveActionId(action.id)}
-                      />
-                    </motion.div>
-                  ))
-                )}
-              </div>
+                <div className="mt-4 space-y-3">
+                  {actionsLoading ? (
+                    <div>
+                      <div className="h-5 w-40 rounded bg-secondary animate-pulse" />
+                      <div className="mt-3 h-4 w-full rounded bg-secondary animate-pulse" />
+                      <div className="mt-2 h-4 w-2/3 rounded bg-secondary animate-pulse" />
+                    </div>
+                  ) : todaysActions.length === 0 ? (
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">Aucune tâche pour aujourd’hui</p>
+                      <p className="mt-1 text-sm text-muted-foreground">Clique sur “Générer (IA)” pour créer ton brief.</p>
+                    </div>
+                  ) : (
+                    todaysActions.map((action, idx) => (
+                      <motion.div
+                        key={action.id}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: idx * 0.05 }}
+                      >
+                        <div className="flex items-center justify-between gap-3 mb-2">
+                          <span className="text-xs text-muted-foreground">
+                            Source : <span className="font-medium text-foreground">{sourceLabel(action.source)}</span>
+                          </span>
+                          {action.status === 'done' ? (
+                            <Button type="button" variant="secondary" size="sm" onClick={() => undoDone(action.id)}>
+                              Décocher
+                            </Button>
+                          ) : null}
+                        </div>
+                        <ActionCard action={action} index={idx} onClick={() => setActiveActionId(action.id)} />
+                      </motion.div>
+                    ))
+                  )}
+                </div>
+              </Card>
             </section>
           </div>
 
