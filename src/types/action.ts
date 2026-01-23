@@ -12,6 +12,8 @@ export interface Action {
   status: ActionStatus;
   tags?: string[];
   revenue_impact?: number;
+  day?: string; // YYYY-MM-DD
+  source?: 'seed' | 'ai';
   completed_at?: string;
   created_at?: string;
   updated_at?: string;

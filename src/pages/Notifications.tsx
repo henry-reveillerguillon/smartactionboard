@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useNotifications } from '@/hooks/useNotifications';
 import { NotificationType, NotificationPriority } from '@/types/action';
 import { Button } from '@/components/ui/button';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 
 const typeConfig: Record<NotificationType, { icon: typeof Bell; className: string }> = {
   stockout: { icon: AlertTriangle, className: 'bg-destructive/10 text-destructive' },
@@ -24,6 +25,7 @@ const priorityBadge: Record<NotificationPriority, string> = {
 const Notifications = () => {
   const navigate = useNavigate();
   const { notifications, loading, unreadCount, markAsRead, markAllAsRead } = useNotifications();
+  const push = usePushNotifications();
 
   return (
     <div className="app-container">
@@ -47,6 +49,20 @@ const Notifications = () => {
               Mark all read
             </Button>
           )}
+        </div>
+
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <div className="text-sm text-muted-foreground">
+            Urgent stockouts can alert you even when the app is closed.
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={!push.supported || push.loading || push.permission === 'denied' || push.subscribed}
+            onClick={push.enable}
+          >
+            {push.subscribed ? 'Push enabled' : push.permission === 'denied' ? 'Blocked' : 'Enable push'}
+          </Button>
         </div>
       </header>
 

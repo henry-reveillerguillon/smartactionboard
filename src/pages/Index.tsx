@@ -9,6 +9,7 @@ import ActionDetail from '@/components/ActionDetail';
 import SuccessToast from '@/components/SuccessToast';
 import { useAuth } from '@/hooks/useAuth';
 import { useActions } from '@/hooks/useActions';
+import { useDailyActionGenerator } from '@/hooks/useDailyActionGenerator';
 import { Action } from '@/types/action';
 import { Sparkles, LogOut, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,11 +17,22 @@ import { Button } from '@/components/ui/button';
 const Index = () => {
   const navigate = useNavigate();
   const { user, profile, loading: authLoading, signOut } = useAuth();
-  const { actions, loading: actionsLoading, pendingActions, completedActions, updateActionStatus } = useActions();
+  const { actions, loading: actionsLoading, updateActionStatus, refetch } = useActions();
   
   const [selectedAction, setSelectedAction] = useState<Action | null>(null);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+
+  const today = new Date().toISOString().slice(0, 10);
+  const todaysActions = actions.filter(a => (a.day ? a.day === today : true));
+  const pendingActions = todaysActions.filter(a => a.status === 'pending');
+  const completedActions = todaysActions.filter(a => a.status === 'done');
+
+  const { generate: generateDailyActions, loading: generating } = useDailyActionGenerator({
+    onGenerated: async () => {
+      await refetch();
+    }
+  });
 
   // Redirect to auth if not logged in
   useEffect(() => {
@@ -146,7 +158,7 @@ const Index = () => {
       {/* Main Content */}
       <main className="px-5 py-6 space-y-6">
         {/* Progress Widget */}
-        <ProgressWidget completed={completedActions.length} total={actions.length || 3} />
+        <ProgressWidget completed={completedActions.length} total={todaysActions.length || 3} />
 
         {/* The Daily 3 */}
         <section>
@@ -154,13 +166,25 @@ const Index = () => {
             <h2 className="text-lg font-semibold text-foreground">
               Your Daily 3
             </h2>
-            <span className="text-sm text-muted-foreground">
-              {pendingActions.length} pending
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-muted-foreground">
+                {pendingActions.length} pending
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={generateDailyActions}
+                disabled={generating}
+                className="text-primary"
+              >
+                <Sparkles className="w-4 h-4 mr-1" />
+                {generating ? 'Generating…' : 'Regenerate'}
+              </Button>
+            </div>
           </div>
 
           <div className="space-y-3">
-            {actions.map((action, index) => (
+            {todaysActions.map((action, index) => (
               <ActionCard
                 key={action.id}
                 action={action}
@@ -172,7 +196,7 @@ const Index = () => {
         </section>
 
         {/* All done state */}
-        {pendingActions.length === 0 && actions.length > 0 && (
+        {pendingActions.length === 0 && todaysActions.length > 0 && (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
