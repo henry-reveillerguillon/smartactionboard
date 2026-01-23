@@ -129,7 +129,7 @@ const Auth = () => {
           transition={{ delay: 0.1 }}
           className="text-2xl font-bold text-foreground"
         >
-          NovaPulse
+          NovaRetail
         </motion.h1>
         <motion.p
           initial={{ y: 10, opacity: 0 }}
