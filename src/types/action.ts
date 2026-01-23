@@ -38,7 +38,11 @@ export interface Profile {
   id: string;
   user_id: string;
   display_name?: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  store_id?: string | null;
   store_name?: string;
+  onboarding_completed_at?: string | null;
   created_at?: string;
   updated_at?: string;
 }
