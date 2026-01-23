@@ -40,16 +40,16 @@ export function WeatherCitySelect({
   const Icon = weatherIcon[selected.kind];
 
   return (
-    <div className={cn("flex items-center gap-2", className)}>
-      <div className="flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5">
+    <div className={cn("flex flex-col items-end gap-2 sm:flex-row sm:items-center", className)}>
+      <div className="flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 max-w-full">
         <Icon className="h-4 w-4 text-info" />
-        <span className="text-sm font-medium text-foreground">
+        <span className="text-sm font-medium text-foreground truncate">
           {selected.tempC}°C {selected.city}
         </span>
       </div>
 
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="h-9 w-[140px] rounded-full bg-secondary">
+        <SelectTrigger className="h-9 w-[128px] sm:w-[140px] rounded-full bg-secondary">
           <SelectValue placeholder="Ville" />
         </SelectTrigger>
         <SelectContent>
