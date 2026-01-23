@@ -20,18 +20,15 @@ import {
   getStoredCityWeatherId,
   getStoredBriefTime,
   getStoredFirstName,
-  getStoredRole,
   getStoredStorePresetId,
   getStoredString,
   setStoredCityWeatherId,
   setStoredBriefTime,
   setStoredFirstName,
-  setStoredRole,
   setStoredStorePresetId,
   setStoredString,
 } from '@/lib/weatherPrefs';
 import { cityWeatherOptions } from '@/lib/weatherCities';
-import { type UserRole } from '@/lib/briefTone';
 import {
   Select,
   SelectContent,
@@ -41,6 +38,9 @@ import {
 } from '@/components/ui/select';
 import { storePresets } from '@/lib/stores';
 import { AppHeader } from '@/components/AppHeader';
+import { useAuth } from '@/hooks/useAuth';
+import { useUserRole } from '@/hooks/useUserRole';
+import { TeamManagementCard } from '@/components/TeamManagementCard';
 
 const profileSchema = z.object({
   firstName: z
@@ -74,6 +74,8 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 const Profile = () => {
   const navigate = useNavigate();
   const push = usePushNotifications();
+  const { user } = useAuth();
+  const { role, loading: roleLoading } = useUserRole();
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -82,7 +84,6 @@ const Profile = () => {
 
   const cityOptions: CityWeather[] = useMemo(() => cityWeatherOptions, []);
   const [cityWeatherId, setCityWeatherId] = useState(() => getStoredCityWeatherId(cityOptions[0].id));
-  const [role, setRoleState] = useState<UserRole>(() => getStoredRole('manager'));
 
   const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId(storePresets[0].id));
 
@@ -104,14 +105,14 @@ const Profile = () => {
   const onboarding = useMemo(() => {
     const steps = [
       { key: 'firstName', label: 'Prénom', ok: Boolean(firstNameValue?.trim()) },
-       { key: 'role', label: 'Rôle', ok: role === 'manager' || role === 'equipe' },
+      { key: 'role', label: 'Rôle', ok: !roleLoading && (role === 'manager' || role === 'equipe') },
       { key: 'store', label: 'Magasin', ok: Boolean((storeNameValue ?? '').trim()) },
       { key: 'city', label: 'Ville', ok: Boolean(cityWeatherId) },
       { key: 'time', label: 'Heure', ok: /^\d{2}:\d{2}$/.test(briefTimeValue ?? '') },
     ];
     const done = steps.filter((s) => s.ok).length;
     return { steps, done, total: steps.length, complete: done === steps.length };
-  }, [briefTimeValue, cityWeatherId, firstNameValue, role, storeNameValue]);
+  }, [briefTimeValue, cityWeatherId, firstNameValue, role, roleLoading, storeNameValue]);
 
   useEffect(() => {
     form.reset({
@@ -173,16 +174,6 @@ const Profile = () => {
     } finally {
       setSaving(false);
     }
-  };
-
-  const roleSchema = z.enum(['manager', 'equipe']);
-  const onRoleChange = (next: string) => {
-    const parsed = roleSchema.safeParse(next);
-    if (!parsed.success) return;
-    const nextRole = parsed.data as UserRole;
-    setRoleState(nextRole);
-    setStoredRole(nextRole);
-    toast({ title: 'Rôle mis à jour', description: 'Le ton du brief sur la Home s’adapte.' });
   };
 
   const roleLabel = role === 'manager' ? 'Manager' : 'Équipe';
@@ -407,19 +398,29 @@ const Profile = () => {
 
           <div className="mt-4">
             <Label>Fonction</Label>
-            <div className="mt-2">
-              <select
-                value={role}
-                onChange={(e) => onRoleChange(e.target.value)}
-                className="h-10 w-full rounded-xl border border-input bg-secondary px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="Rôle"
-              >
-                <option value="manager">Manager</option>
-                <option value="equipe">Équipe</option>
-              </select>
-            </div>
+            {roleLoading ? (
+              <div className="mt-2 h-10 w-full rounded-xl bg-secondary" />
+            ) : role === 'equipe' ? (
+              <div className="mt-2 rounded-xl border border-border bg-secondary px-3 py-2 text-sm text-muted-foreground">
+                Équipe (verrouillé)
+              </div>
+            ) : (
+              <div className="mt-2 rounded-xl border border-border bg-secondary px-3 py-2 text-sm text-foreground">
+                Manager (droits de gestion)
+              </div>
+            )}
           </div>
         </motion.section>
+
+        {role === 'manager' && user?.id && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.07 }}
+          >
+            <TeamManagementCard managerUserId={user.id} />
+          </motion.div>
+        )}
 
         <motion.section
           initial={{ opacity: 0, y: 8 }}
