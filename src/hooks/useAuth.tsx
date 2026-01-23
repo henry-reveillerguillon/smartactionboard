@@ -29,23 +29,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setSession(session);
         setUser(session?.user ?? null);
         
-        // Defer profile fetch with setTimeout
+        // Keep the app in a loading state until profile is fetched.
         if (session?.user) {
+          setLoading(true);
           setTimeout(() => {
-            fetchProfile(session.user.id);
+            fetchProfile(session.user.id)
+              .finally(() => setLoading(false));
           }, 0);
         } else {
           setProfile(null);
+          setLoading(false);
         }
       }
     );
 
     // Then check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
-        fetchProfile(session.user.id);
+        await fetchProfile(session.user.id);
+      } else {
+        setProfile(null);
       }
       setLoading(false);
     });
@@ -60,9 +65,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       .eq('user_id', userId)
       .maybeSingle();
 
-    if (!error && data) {
-      setProfile(data as Profile);
+    // Important: always resolve profile state (even when null) so route guards
+    // don't misinterpret "not loaded yet" as "not onboarded".
+    if (error) {
+      setProfile(null);
+      return;
     }
+
+    setProfile((data ?? null) as Profile | null);
   };
 
   const signIn = async (email: string, password: string) => {
