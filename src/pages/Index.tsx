@@ -4,6 +4,13 @@ import confetti from 'canvas-confetti';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -21,6 +28,9 @@ import {
   getStoredRole,
   getStoredStorePresetId,
   getStoredString,
+  setStoredCityWeatherId,
+  setStoredStorePresetId,
+  setStoredString,
 } from '@/lib/weatherPrefs';
 import { useNavigate } from 'react-router-dom';
 import { cityWeatherOptions } from '@/lib/weatherCities';
@@ -284,6 +294,25 @@ const Index = () => {
     }
   }, [selectedCity.latitude, selectedCity.longitude]);
 
+  const applyActiveStore = useCallback(
+    (presetId: string) => {
+      const preset = storePresets.find((s) => s.id === presetId);
+      if (!preset) return;
+
+      setActiveStoreId(preset.id);
+      setStoredStorePresetId(preset.id);
+
+      setActiveStoreLabel(preset.label);
+      setStoredString(STORE_NAME_STORAGE_KEY, preset.label);
+
+      setCityWeatherId(preset.cityId);
+      setStoredCityWeatherId(preset.cityId);
+
+      toast({ title: 'Magasin actif', description: `${preset.label}` });
+    },
+    [setCityWeatherId],
+  );
+
   // Reset live weather when switching cities; user refreshes manually (per UX choice)
   useEffect(() => {
     setLiveWeather(null);
@@ -383,15 +412,26 @@ const Index = () => {
           <div className="flex items-center gap-3 shrink-0">
             <div className="flex flex-col items-end gap-1">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('/profile')}
-                  className="flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-foreground hover:opacity-90 transition-opacity"
-                  aria-label={`Magasin actif : ${activeStoreLabel}. Ouvrir le profil pour changer.`}
-                >
-                  <Store className="h-4 w-4 text-muted-foreground" />
-                  <span className="max-w-[140px] truncate">{activeStoreLabel}</span>
-                </button>
+                <Select value={activeStoreId} onValueChange={applyActiveStore}>
+                  <SelectTrigger
+                    className="h-9 rounded-full bg-secondary px-3"
+                    aria-label={`Magasin actif : ${activeStoreLabel}.`}
+                  >
+                    <span className="flex items-center gap-1">
+                      <Store className="h-4 w-4 text-muted-foreground" />
+                      <span className="max-w-[140px] truncate">
+                        <SelectValue placeholder="Magasin" />
+                      </span>
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {storePresets.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
 
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
