@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ChevronLeft, Search, Store as StoreIcon, Users } from 'lucide-react';
+import { Search, Store as StoreIcon, Users } from 'lucide-react';
 
 import { AppHeader } from '@/components/AppHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAuth } from '@/hooks/useAuth';
 import { useStores } from '@/hooks/useStores';
 import { useUserRole } from '@/hooks/useUserRole';
@@ -166,15 +167,7 @@ export default function StoreDetail() {
       <AppHeader
         title="Détail magasin"
         subtitle={subtitle}
-        left={
-          <button
-            onClick={() => navigate(-1)}
-            className="mt-0.5 text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Retour"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-        }
+        left={<SidebarTrigger className="mt-0.5" />}
         right={
           <Button variant="secondary" size="sm" onClick={refresh} disabled={loading || !isManager}>
             Actualiser

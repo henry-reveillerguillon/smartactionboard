@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { Check, RefreshCw, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
 type RoleRequestRow = {
@@ -33,7 +33,6 @@ type RoleRequestRow = {
 };
 
 export default function RoleRequests() {
-  const navigate = useNavigate();
   const { toast } = useToast();
   const { role, loading: roleLoading } = useUserRole();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -85,17 +84,9 @@ export default function RoleRequests() {
   return (
     <div className="min-h-screen bg-background">
       <AppHeader
-        eyebrow="Manager"
         title="Demandes de rôle"
         subtitle="Approuver ou refuser les demandes de rôle"
-        left={
-          <div className="flex flex-wrap items-center gap-2">
-            <SidebarTrigger className="mt-0.5" />
-            <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="shrink-0">
-              Retour
-            </Button>
-          </div>
-        }
+        left={<SidebarTrigger className="mt-0.5" />}
         right={
           <Button
             variant="secondary"
