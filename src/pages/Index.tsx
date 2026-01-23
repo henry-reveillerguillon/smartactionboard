@@ -621,17 +621,13 @@ const Index = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: idx * 0.05 }}
                       >
-                        <div className="flex items-center justify-between gap-3 mb-2">
-                          <span className="text-xs text-muted-foreground">
-                            Source : <span className="font-medium text-foreground">{sourceLabel(action.source)}</span>
-                          </span>
-                          {action.status === 'done' ? (
-                            <Button type="button" variant="secondary" size="sm" onClick={() => undoDone(action.id)}>
-                              Décocher
-                            </Button>
-                          ) : null}
-                        </div>
-                        <ActionCard action={action} index={idx} onClick={() => setActiveActionId(action.id)} />
+                        <ActionCard
+                          action={action}
+                          index={idx}
+                          onClick={() => setActiveActionId(action.id)}
+                          sourceText={sourceLabel(action.source)}
+                          onUndo={action.status === 'done' ? () => undoDone(action.id) : undefined}
+                        />
                       </motion.div>
                     ))
                   )}
