@@ -54,27 +54,9 @@ export function useUserRole() {
 
   const setRole = useCallback(
     async (next: UserRole) => {
-      if (!user) return;
-      const normalized: DbRole = next === 'equipe' ? 'equipe' : 'manager';
-
-      // Users cannot self-promote to manager (backend blocks this). Keep UX aligned.
-      if (normalized === 'manager') {
-        await refresh();
-        return;
-      }
-
-      // optimistic
-      setRoleState(next);
-      window.dispatchEvent(new CustomEvent('np:role-changed', { detail: { role: next } }));
-
-      const { error } = await supabase
-        .from('user_roles')
-        .upsert({ user_id: user.id, role: normalized }, { onConflict: 'user_id' });
-
-      if (error) {
-        // revert by refetch
-        await refresh();
-      }
+      // Users cannot directly modify their own role after creation.
+      // Role changes must go through manager-controlled backend functions.
+      await refresh();
     },
     [refresh, user],
   );
