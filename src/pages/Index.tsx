@@ -4,20 +4,13 @@ import confetti from 'canvas-confetti';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { Store, UserRound, CheckCircle2, ChevronRight, Clock } from 'lucide-react';
+import { UserRound, CheckCircle2, ChevronRight, Clock } from 'lucide-react';
 import { type WeatherKind } from '@/components/WeatherCitySelect';
 import { WeatherPill } from '@/components/WeatherPill';
 import {
@@ -38,7 +31,6 @@ import { briefLine } from '@/lib/briefTone';
 import { toast } from '@/hooks/use-toast';
 import { AppHeader } from '@/components/AppHeader';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useStores } from '@/hooks/useStores';
 
@@ -171,13 +163,11 @@ const Index = () => {
   const { role, loading: roleLoading } = useUserRole();
   const { stores, getStore } = useStores();
 
-  const [homeMode, setHomeMode] = useState<'me' | 'team'>('me');
   const [cityWeatherId, setCityWeatherId] = useState<string>(() => getStoredCityWeatherId(cityWeatherOptions[0].id));
   const [firstName, setFirstName] = useState(() => getStoredFirstName('Julie'));
   const [briefTime, setBriefTime] = useState(() => getStoredBriefTime('08:30'));
   const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId('paris_opera'));
   const [activeStoreLabel, setActiveStoreLabel] = useState(() => getStoredString(STORE_NAME_STORAGE_KEY, 'Paris-Opéra'));
-  const [storeLocked, setStoreLocked] = useState(false);
   const [nowTick, setNowTick] = useState(() => Date.now());
   const selectedCity = useMemo(
     () => cityWeatherOptions.find((c) => c.id === cityWeatherId) ?? cityWeatherOptions[0],
@@ -300,77 +290,32 @@ const Index = () => {
     }
   }, [selectedCity.latitude, selectedCity.longitude]);
 
-  // When stores are loaded, align label + city mapping with backend configuration.
+  // Magasin par défaut (pas de sélection côté UI)
   useEffect(() => {
-    const s = getStore(activeStoreId);
-    if (!s) return;
-    setActiveStoreLabel(s.label);
-    setStoredString(STORE_NAME_STORAGE_KEY, s.label);
-    if (!storeLocked) {
-      setCityWeatherId(s.city_id);
-      setStoredCityWeatherId(s.city_id);
+    if (stores.length === 0) return;
+    const stored = getStore(activeStoreId);
+    const fallback = stores[0];
+    const store = stored ?? fallback;
+    if (!store) return;
+
+    if (!stored && store.id !== activeStoreId) {
+      setActiveStoreId(store.id);
+      setStoredStorePresetId(store.id);
     }
-  }, [activeStoreId, getStore, storeLocked]);
 
-  const applyActiveStore = useCallback(
-    (presetId: string) => {
-      if (storeLocked) return;
-      const preset = getStore(presetId);
-      if (!preset) return;
+    setActiveStoreLabel(store.label);
+    setStoredString(STORE_NAME_STORAGE_KEY, store.label);
 
-      setActiveStoreId(preset.id);
-      setStoredStorePresetId(preset.id);
-
-      setActiveStoreLabel(preset.label);
-      setStoredString(STORE_NAME_STORAGE_KEY, preset.label);
-
-      setCityWeatherId(preset.city_id);
-      setStoredCityWeatherId(preset.city_id);
-
-      toast({ title: 'Magasin actif', description: `${preset.label}` });
-    },
-    [getStore, setCityWeatherId, storeLocked],
-  );
+    setCityWeatherId(store.city_id);
+    setStoredCityWeatherId(store.city_id);
+  }, [activeStoreId, getStore, stores]);
 
   // Auth gate
   useEffect(() => {
     if (!authLoading && !user) navigate('/auth');
   }, [authLoading, navigate, user]);
 
-  // If role is Équipe, lock the store to the membership's store_id
-  useEffect(() => {
-    if (!user || role !== 'equipe') {
-      setStoreLocked(false);
-      return;
-    }
-
-    let cancelled = false;
-    (async () => {
-      const { data, error } = await supabase
-        .from('store_memberships')
-        .select('store_id')
-        .eq('member_user_id', user.id)
-        .maybeSingle();
-      if (cancelled) return;
-      if (error || !data?.store_id) return;
-
-      setStoreLocked(true);
-      const store = getStore(data.store_id);
-      // If stores are not loaded yet, retry when they are.
-      if (!store) return;
-      setActiveStoreId(store.id);
-      setActiveStoreLabel(store.label);
-      setStoredStorePresetId(store.id);
-      setStoredString(STORE_NAME_STORAGE_KEY, store.label);
-
-      setCityWeatherId(store.city_id);
-      setStoredCityWeatherId(store.city_id);
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [getStore, role, user, stores.length]);
+  // (multi-magasins supprimé) : plus de verrouillage par store_memberships
 
   // Reset live weather when switching cities; user refreshes manually (per UX choice)
   useEffect(() => {
@@ -409,18 +354,7 @@ const Index = () => {
     return () => window.removeEventListener('np:city-weather-changed', onCityChanged as EventListener);
   }, []);
 
-  // React to store changes made from /profile (display label + animations)
-  useEffect(() => {
-    const onStoreChanged = (e: Event) => {
-      const evt = e as CustomEvent<{ id: string }>;
-      const nextId = evt?.detail?.id;
-      if (!nextId) return;
-      setActiveStoreId(nextId);
-      setActiveStoreLabel(getStoredString(STORE_NAME_STORAGE_KEY, stores[0]?.label ?? 'Paris-Opéra'));
-    };
-    window.addEventListener('np:store-preset-changed', onStoreChanged as EventListener);
-    return () => window.removeEventListener('np:store-preset-changed', onStoreChanged as EventListener);
-  }, []);
+  // (multi-magasins supprimé) : plus d'événements de changement de magasin
 
   // role is loaded from backend (useUserRole)
 
@@ -460,23 +394,9 @@ const Index = () => {
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
               <div className="flex items-center gap-2">
-                <Select value={activeStoreId} onValueChange={applyActiveStore}>
-                  <SelectTrigger className="h-9 rounded-full bg-secondary px-3" aria-label={`Magasin actif : ${activeStoreLabel}.`}>
-                    <span className="flex items-center gap-1">
-                      <Store className="h-4 w-4 text-muted-foreground" />
-                      <span className="max-w-[140px] truncate">
-                        <SelectValue placeholder="Magasin" />
-                      </span>
-                    </span>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {stores.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        {s.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <span className="inline-flex items-center rounded-full bg-secondary px-3 py-2 text-xs font-medium text-muted-foreground max-w-[200px] truncate" aria-label={`Magasin : ${activeStoreLabel}.`}>
+                  {activeStoreLabel}
+                </span>
 
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
@@ -522,7 +442,7 @@ const Index = () => {
                   <p className="text-base font-semibold text-foreground">Bonjour {firstName} 👋</p>
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
-                      key={`${activeStoreId}:${cityWeatherId}:${headerWeatherLabel.kind}`}
+                      key={`${activeStoreLabel}:${cityWeatherId}:${headerWeatherLabel.kind}`}
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
