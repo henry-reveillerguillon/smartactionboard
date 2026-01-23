@@ -4,7 +4,7 @@ project_id = "fkoqzegdljmsyuajijta"
 verify_jwt = true
 
 [functions.role-requests-admin]
-verify_jwt = true
+verify_jwt = false
 
 [functions.generate-daily-actions]
 verify_jwt = false
