@@ -68,50 +68,6 @@ export type Database = {
         }
         Relationships: []
       }
-      notifications: {
-        Row: {
-          action_id: string | null
-          created_at: string
-          id: string
-          message: string
-          priority: string
-          read: boolean
-          title: string
-          type: string
-          user_id: string
-        }
-        Insert: {
-          action_id?: string | null
-          created_at?: string
-          id?: string
-          message: string
-          priority?: string
-          read?: boolean
-          title: string
-          type: string
-          user_id: string
-        }
-        Update: {
-          action_id?: string | null
-          created_at?: string
-          id?: string
-          message?: string
-          priority?: string
-          read?: boolean
-          title?: string
-          type?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "notifications_action_id_fkey"
-            columns: ["action_id"]
-            isOneToOne: false
-            referencedRelation: "actions"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       profiles: {
         Row: {
           created_at: string
@@ -158,83 +114,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      push_outbox: {
-        Row: {
-          attempts: number
-          created_at: string
-          deliver_after: string
-          delivered_at: string | null
-          id: string
-          last_error: string | null
-          notification_id: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          attempts?: number
-          created_at?: string
-          deliver_after?: string
-          delivered_at?: string | null
-          id?: string
-          last_error?: string | null
-          notification_id: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          attempts?: number
-          created_at?: string
-          deliver_after?: string
-          delivered_at?: string | null
-          id?: string
-          last_error?: string | null
-          notification_id?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "push_outbox_notification_id_fkey"
-            columns: ["notification_id"]
-            isOneToOne: true
-            referencedRelation: "notifications"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      push_subscriptions: {
-        Row: {
-          auth: string
-          created_at: string
-          enabled: boolean
-          endpoint: string
-          id: string
-          p256dh: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          auth: string
-          created_at?: string
-          enabled?: boolean
-          endpoint: string
-          id?: string
-          p256dh: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          auth?: string
-          created_at?: string
-          enabled?: boolean
-          endpoint?: string
-          id?: string
-          p256dh?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
       }
       role_requests: {
         Row: {
