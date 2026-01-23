@@ -1,11 +1,14 @@
 import { motion } from 'framer-motion';
 import { Package, User, TrendingUp, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { Action, ActionCategory } from '@/types/action';
+import { Button } from '@/components/ui/button';
 
 interface ActionCardProps {
   action: Action;
   onClick: () => void;
   index: number;
+  sourceText?: string;
+  onUndo?: () => void;
 }
 
 const categoryConfig: Record<ActionCategory, { 
@@ -30,20 +33,57 @@ const categoryConfig: Record<ActionCategory, {
   },
 };
 
-const ActionCard = ({ action, onClick, index }: ActionCardProps) => {
+const ActionCard = ({ action, onClick, index, sourceText, onUndo }: ActionCardProps) => {
   const config = categoryConfig[action.category];
   const Icon = config.icon;
   const isDone = action.status === 'done';
 
   return (
-    <motion.button
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1 }}
-      onClick={onClick}
-      disabled={isDone}
+      role={isDone ? undefined : 'button'}
+      tabIndex={isDone ? -1 : 0}
+      onClick={() => {
+        if (isDone) return;
+        onClick();
+      }}
+      onKeyDown={(e) => {
+        if (isDone) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       className={`smart-card ${config.className} w-full text-left p-4 ${isDone ? 'opacity-60' : ''}`}
     >
+      {sourceText || onUndo ? (
+        <div className="mb-2 flex items-center justify-between gap-3">
+          {sourceText ? (
+            <span className="text-xs text-muted-foreground">
+              Source : <span className="font-medium text-foreground">{sourceText}</span>
+            </span>
+          ) : (
+            <span />
+          )}
+
+          {isDone && onUndo ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                onUndo();
+              }}
+            >
+              Décocher
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="flex items-start gap-3">
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
           isDone ? 'bg-success/10' : config.pillClass.split(' ')[0]
@@ -82,7 +122,7 @@ const ActionCard = ({ action, onClick, index }: ActionCardProps) => {
           <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0 mt-2" />
         )}
       </div>
-    </motion.button>
+    </motion.div>
   );
 };
 
