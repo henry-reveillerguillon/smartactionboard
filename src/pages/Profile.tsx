@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Bell, MapPin, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -437,19 +437,28 @@ const Profile = () => {
             Vérifie en un coup d’œil la météo et le ton du brief (avant retour à l’accueil).
           </p>
 
-          <div className="mt-4 space-y-3">
-            <WeatherPill
-              label={previewWeatherLabel}
-              onRefresh={() => navigate('/')}
-              refreshing={false}
-              buttonLabel="Ouvrir"
-              className="justify-between"
-            />
-            <div className="rounded-2xl border border-border bg-card p-4">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground">Brief</p>
-              <p className="mt-2 text-sm text-foreground">{briefLine(role, previewWeatherLabel.kind)}</p>
-            </div>
-          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeStoreId}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              className="mt-4 space-y-3"
+            >
+              <WeatherPill
+                label={previewWeatherLabel}
+                onRefresh={() => navigate('/')}
+                refreshing={false}
+                buttonLabel="Ouvrir"
+                className="justify-between"
+              />
+              <div className="rounded-2xl border border-border bg-card p-4">
+                <p className="text-xs font-semibold tracking-wide text-muted-foreground">Brief</p>
+                <p className="mt-2 text-sm text-foreground">{briefLine(role, previewWeatherLabel.kind)}</p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </motion.section>
 
         <motion.section

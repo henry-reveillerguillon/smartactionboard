@@ -10,15 +10,24 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { UserRound, CheckCircle2, ChevronRight, Clock } from 'lucide-react';
+import { Store, UserRound, CheckCircle2, ChevronRight, Clock } from 'lucide-react';
 import { type WeatherKind } from '@/components/WeatherCitySelect';
 import { WeatherPill } from '@/components/WeatherPill';
-import { getStoredBriefTime, getStoredCityWeatherId, getStoredFirstName, getStoredRole } from '@/lib/weatherPrefs';
+import {
+  STORE_NAME_STORAGE_KEY,
+  getStoredBriefTime,
+  getStoredCityWeatherId,
+  getStoredFirstName,
+  getStoredRole,
+  getStoredStorePresetId,
+  getStoredString,
+} from '@/lib/weatherPrefs';
 import { useNavigate } from 'react-router-dom';
 import { cityWeatherOptions } from '@/lib/weatherCities';
 import type { UserRole } from '@/lib/briefTone';
 import { briefLine } from '@/lib/briefTone';
 import { toast } from '@/hooks/use-toast';
+import { storePresets } from '@/lib/stores';
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -149,6 +158,10 @@ const Index = () => {
   const [role, setRole] = useState<UserRole>(() => getStoredRole('manager'));
   const [firstName, setFirstName] = useState(() => getStoredFirstName('Julie'));
   const [briefTime, setBriefTime] = useState(() => getStoredBriefTime('08:30'));
+  const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId(storePresets[0].id));
+  const [activeStoreLabel, setActiveStoreLabel] = useState(() =>
+    getStoredString(STORE_NAME_STORAGE_KEY, storePresets[0].label),
+  );
   const [nowTick, setNowTick] = useState(() => Date.now());
   const selectedCity = useMemo(
     () => cityWeatherOptions.find((c) => c.id === cityWeatherId) ?? cityWeatherOptions[0],
@@ -308,6 +321,19 @@ const Index = () => {
     return () => window.removeEventListener('np:city-weather-changed', onCityChanged as EventListener);
   }, []);
 
+  // React to store changes made from /profile (display label + animations)
+  useEffect(() => {
+    const onStoreChanged = (e: Event) => {
+      const evt = e as CustomEvent<{ id: string }>;
+      const nextId = evt?.detail?.id;
+      if (!nextId) return;
+      setActiveStoreId(nextId);
+      setActiveStoreLabel(getStoredString(STORE_NAME_STORAGE_KEY, storePresets[0].label));
+    };
+    window.addEventListener('np:store-preset-changed', onStoreChanged as EventListener);
+    return () => window.removeEventListener('np:store-preset-changed', onStoreChanged as EventListener);
+  }, []);
+
   // React to role changes made from /profile
   useEffect(() => {
     const onRoleChanged = (e: Event) => {
@@ -356,7 +382,30 @@ const Index = () => {
 
           <div className="flex items-center gap-3 shrink-0">
             <div className="flex flex-col items-end gap-1">
-              <WeatherPill label={headerWeatherLabel} onRefresh={refreshWeather} refreshing={refreshingWeather} />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('/profile')}
+                  className="flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-foreground hover:opacity-90 transition-opacity"
+                  aria-label={`Magasin actif : ${activeStoreLabel}. Ouvrir le profil pour changer.`}
+                >
+                  <Store className="h-4 w-4 text-muted-foreground" />
+                  <span className="max-w-[140px] truncate">{activeStoreLabel}</span>
+                </button>
+
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={cityWeatherId}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: 'easeOut' }}
+                  >
+                    <WeatherPill label={headerWeatherLabel} onRefresh={refreshWeather} refreshing={refreshingWeather} />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
               {weatherUpdatedAt && (
                 <span className="text-[11px] text-muted-foreground">Mis à jour à {formatHHMM(weatherUpdatedAt)}</span>
               )}
@@ -386,23 +435,31 @@ const Index = () => {
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <p className="text-base font-semibold text-foreground">Bonjour {firstName} 👋</p>
-                  <p className="text-sm text-muted-foreground">
-                    {briefLine(role, headerWeatherLabel.kind)}
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                      {role === 'manager' ? 'Manager' : 'Adjoint'}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                      <Clock className="h-3.5 w-3.5" />
-                      Brief {briefTime}
-                    </span>
-                  </div>
-                  {weatherError && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Météo indisponible (fallback). Appuie sur “Actualiser” pour réessayer.
-                    </p>
-                  )}
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={`${activeStoreId}:${cityWeatherId}:${headerWeatherLabel.kind}`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                    >
+                      <p className="text-sm text-muted-foreground">{briefLine(role, headerWeatherLabel.kind)}</p>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                          {role === 'manager' ? 'Manager' : 'Adjoint'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                          <Clock className="h-3.5 w-3.5" />
+                          Brief {briefTime}
+                        </span>
+                      </div>
+                      {weatherError && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Météo indisponible (fallback). Appuie sur “Actualiser” pour réessayer.
+                        </p>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
                 <div className="text-right shrink-0">
                   <p className="text-sm font-semibold text-foreground">{completedCount}/3</p>
