@@ -83,7 +83,7 @@ const Stats = () => {
               <div className="w-8 h-8 rounded-lg bg-success/10 flex items-center justify-center">
                 <TrendingUp className="w-4 h-4 text-success" />
               </div>
-              <span className="text-xs text-muted-foreground font-medium">Terminées</span>
+              <span className="text-xs text-muted-foreground font-medium">Tâches terminées</span>
             </div>
             <p className="text-2xl font-bold text-foreground">{totalCompleted}</p>
             <div className="flex items-center gap-1 mt-1">
