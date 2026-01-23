@@ -4,6 +4,7 @@ export const STORE_NAME_STORAGE_KEY = "np_store_name";
 export const ROLE_STORAGE_KEY = "np_role";
 export const FIRST_NAME_STORAGE_KEY = "np_first_name";
 export const BRIEF_TIME_STORAGE_KEY = "np_brief_time";
+export const STORE_PRESET_STORAGE_KEY = "np_store_preset";
 
 export function getStoredString(key: string, fallback: string) {
   if (typeof window === "undefined") return fallback;
@@ -52,4 +53,13 @@ export function getStoredBriefTime(fallback = "08:30") {
 export function setStoredBriefTime(next: string) {
   setStoredString(BRIEF_TIME_STORAGE_KEY, next);
   window.dispatchEvent(new CustomEvent("np:brief-time-changed", { detail: { briefTime: next } }));
+}
+
+export function getStoredStorePresetId(fallback: string) {
+  return getStoredString(STORE_PRESET_STORAGE_KEY, fallback);
+}
+
+export function setStoredStorePresetId(next: string) {
+  setStoredString(STORE_PRESET_STORAGE_KEY, next);
+  window.dispatchEvent(new CustomEvent("np:store-preset-changed", { detail: { id: next } }));
 }
