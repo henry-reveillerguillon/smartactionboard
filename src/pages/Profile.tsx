@@ -12,6 +12,7 @@ import {
   ClipboardList,
   Trash2,
 } from 'lucide-react';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -148,13 +149,16 @@ const Profile = () => {
         title={authLoading ? 'Chargement…' : displayName}
         subtitle={roleLoading || authLoading ? 'Chargement…' : `${roleLabel} • ${storeName}`}
         left={
-          <button
-            onClick={() => navigate('/')}
-            className="mt-0.5 text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Retour"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
+          <div className="flex items-center gap-2">
+            <SidebarTrigger className="mt-0.5" />
+            <button
+              onClick={() => navigate('/')}
+              className="mt-0.5 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="Retour"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          </div>
         }
         right={null}
       />
