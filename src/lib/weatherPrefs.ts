@@ -27,12 +27,14 @@ export function setStoredCityWeatherId(nextId: string) {
   window.dispatchEvent(new CustomEvent("np:city-weather-changed", { detail: { id: nextId } }));
 }
 
-export function getStoredRole(fallback: "manager" | "adjoint" = "manager") {
+export function getStoredRole(fallback: "manager" | "equipe" = "manager") {
   const v = getStoredString(ROLE_STORAGE_KEY, fallback);
-  return v === "adjoint" ? "adjoint" : "manager";
+  // backward compat: old value "adjoint" becomes "equipe"
+  if (v === "adjoint") return "equipe";
+  return v === "equipe" ? "equipe" : "manager";
 }
 
-export function setStoredRole(next: "manager" | "adjoint") {
+export function setStoredRole(next: "manager" | "equipe") {
   setStoredString(ROLE_STORAGE_KEY, next);
   window.dispatchEvent(new CustomEvent("np:role-changed", { detail: { role: next } }));
 }

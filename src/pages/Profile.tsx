@@ -105,7 +105,7 @@ const Profile = () => {
   const onboarding = useMemo(() => {
     const steps = [
       { key: 'firstName', label: 'Prénom', ok: Boolean(firstNameValue?.trim()) },
-      { key: 'role', label: 'Rôle', ok: role === 'manager' || role === 'adjoint' },
+       { key: 'role', label: 'Rôle', ok: role === 'manager' || role === 'equipe' },
       { key: 'store', label: 'Magasin', ok: Boolean((storeNameValue ?? '').trim()) },
       { key: 'city', label: 'Ville', ok: Boolean(cityWeatherId) },
       { key: 'time', label: 'Heure', ok: /^\d{2}:\d{2}$/.test(briefTimeValue ?? '') },
@@ -185,7 +185,7 @@ const Profile = () => {
     }
   };
 
-  const roleSchema = z.enum(['manager', 'adjoint']);
+  const roleSchema = z.enum(['manager', 'equipe']);
   const onRoleChange = (next: string) => {
     const parsed = roleSchema.safeParse(next);
     if (!parsed.success) return;
@@ -420,7 +420,7 @@ const Profile = () => {
                 aria-label="Rôle"
               >
                 <option value="manager">Manager</option>
-                <option value="adjoint">Adjoint</option>
+                <option value="equipe">Équipe</option>
               </select>
             </div>
           </div>

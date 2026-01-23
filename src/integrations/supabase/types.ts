@@ -216,6 +216,54 @@ export type Database = {
         }
         Relationships: []
       }
+      store_memberships: {
+        Row: {
+          created_at: string
+          id: string
+          manager_user_id: string
+          member_user_id: string
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          manager_user_id: string
+          member_user_id: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          manager_user_id?: string
+          member_user_id?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_directory: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
