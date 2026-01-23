@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Bell, MapPin, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X, Settings, LogOut } from 'lucide-react';
+import { Bell, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X, Settings, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -22,7 +22,6 @@ import { toast } from '@/hooks/use-toast';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type CityWeather, WeatherCitySelect } from '@/components/WeatherCitySelect';
 import {
   BRIEF_TIME_STORAGE_KEY,
   DISPLAY_NAME_STORAGE_KEY,
@@ -87,7 +86,7 @@ const Profile = () => {
   const push = usePushNotifications();
   const { user, signOut } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
-  const { stores, getStore, updateStoreCity, loading: storesLoading } = useStores();
+  const { stores, getStore } = useStores();
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -95,8 +94,8 @@ const Profile = () => {
   const [localDisplayName, setLocalDisplayName] = useState<string | null>(null);
   const [localStoreName, setLocalStoreName] = useState<string | null>(null);
 
-  const cityOptions: CityWeather[] = useMemo(() => cityWeatherOptions, []);
-  const [cityWeatherId, setCityWeatherId] = useState(() => getStoredCityWeatherId(cityOptions[0].id));
+  const fallbackCityId = useMemo(() => cityWeatherOptions[0]?.id ?? 'paris', []);
+  const [cityWeatherId, setCityWeatherId] = useState(() => getStoredCityWeatherId(fallbackCityId));
 
   const [activeStoreId, setActiveStoreId] = useState(() => getStoredStorePresetId('paris_opera'));
 
@@ -159,22 +158,10 @@ const Profile = () => {
     form.setValue('storeName', preset.label, { shouldValidate: true, shouldDirty: true });
 
     setCityWeatherId(preset.city_id);
+    // keep home page weather aligned with the active store
     setStoredCityWeatherId(preset.city_id);
 
     toast({ title: 'Magasin actif', description: `${preset.label} — brief & météo mis à jour.` });
-  };
-
-  const assignCityToActiveStore = async () => {
-    if (role !== 'manager') return;
-    const store = getStore(activeStoreId);
-    if (!store) return;
-    try {
-      await updateStoreCity(store.id, cityWeatherId);
-      toast({ title: 'Ville assignée', description: `${store.label} → ${cityWeatherId}` });
-    } catch (e) {
-      console.error('assign city failed', e);
-      toast({ title: 'Échec', description: 'Impossible de mettre à jour la ville de ce magasin.' });
-    }
   };
 
   const onSubmit = async (values: ProfileFormValues) => {
@@ -483,75 +470,7 @@ const Profile = () => {
           </motion.div>
         )}
 
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.09 }}
-          className="bg-card rounded-2xl p-5 border border-border"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
-                  <MapPin className="w-4 h-4 text-foreground" />
-                </div>
-                <h2 className="font-semibold text-foreground">Ville (météo)</h2>
-              </div>
-              <p className="text-sm text-muted-foreground mt-2">
-                Définit la météo affichée sur la Home et adapte le brief.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <Label>Magasin → Ville</Label>
-            <p className="text-xs text-muted-foreground mt-1">Choisis un magasin pour régler automatiquement la ville météo.</p>
-            <div className="mt-2">
-              <Select value={activeStoreId} onValueChange={applyActiveStore}>
-                <SelectTrigger className="h-10 w-full rounded-xl bg-secondary">
-                  <SelectValue placeholder="Sélectionner un magasin" />
-                </SelectTrigger>
-                <SelectContent>
-                  {stores.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <Label>Ville</Label>
-            <div className="mt-2">
-              <WeatherCitySelect
-                value={cityWeatherId}
-                options={cityOptions}
-                onChange={(id) => {
-                  const valid = z.string().min(1).max(40).safeParse(id);
-                  if (!valid.success) return;
-                  setCityWeatherId(id);
-                  setStoredCityWeatherId(id);
-                  toast({ title: 'Ville mise à jour', description: 'Retourne sur la Home pour voir la météo.' });
-                }}
-              />
-            </div>
-            {role === 'manager' && (
-              <div className="mt-3">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="w-full"
-                  disabled={storesLoading}
-                  onClick={assignCityToActiveStore}
-                >
-                  Assigner cette ville au magasin
-                </Button>
-              </div>
-            )}
-          </div>
-        </motion.section>
+        {/* Section “Ville (météo)” supprimée du Profil. La ville météo est désormais pilotée automatiquement par le magasin actif. */}
 
         <motion.section
           initial={{ opacity: 0, y: 8 }}
