@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Bell, MapPin, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X } from 'lucide-react';
+import { Bell, MapPin, Store, User as UserIcon, ChevronLeft, PencilLine, Save, X, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -225,6 +225,26 @@ const Profile = () => {
       />
 
       <main className="px-5 py-6 space-y-4">
+        {role === 'manager' && (
+          <motion.section
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-card rounded-2xl p-5 border border-border"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
+                    <Settings className="w-4 h-4 text-foreground" />
+                  </div>
+                  <h2 className="font-semibold text-foreground">Magasins</h2>
+                </div>
+                <p className="text-sm text-muted-foreground mt-2">Créer / renommer des magasins et régler leur ville.</p>
+              </div>
+              <Button variant="secondary" size="sm" onClick={() => navigate('/stores')}>Ouvrir</Button>
+            </div>
+          </motion.section>
+        )}
         {!onboarding.complete && (
           <motion.section
             initial={{ opacity: 0, y: 8 }}
