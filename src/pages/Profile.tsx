@@ -85,6 +85,22 @@ const Profile = () => {
     mode: 'onChange',
   });
 
+  const firstNameValue = form.watch('firstName');
+  const storeNameValue = form.watch('storeName');
+  const briefTimeValue = form.watch('briefTime');
+
+  const onboarding = useMemo(() => {
+    const steps = [
+      { key: 'firstName', label: 'Prénom', ok: Boolean(firstNameValue?.trim()) },
+      { key: 'role', label: 'Rôle', ok: role === 'manager' || role === 'adjoint' },
+      { key: 'store', label: 'Magasin', ok: Boolean((storeNameValue ?? '').trim()) },
+      { key: 'city', label: 'Ville', ok: Boolean(cityWeatherId) },
+      { key: 'time', label: 'Heure', ok: /^\d{2}:\d{2}$/.test(briefTimeValue ?? '') },
+    ];
+    const done = steps.filter((s) => s.ok).length;
+    return { steps, done, total: steps.length, complete: done === steps.length };
+  }, [briefTimeValue, cityWeatherId, firstNameValue, role, storeNameValue]);
+
   useEffect(() => {
     form.reset({
       firstName: getStoredFirstName('Julie'),
@@ -166,6 +182,49 @@ const Profile = () => {
       </header>
 
       <main className="px-5 py-6 space-y-4">
+        {!onboarding.complete && (
+          <motion.section
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-card rounded-2xl p-5 border border-border"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h2 className="font-semibold text-foreground">Onboarding (20s)</h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {onboarding.done}/{onboarding.total} réglages pour personnaliser ton brief.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setEditing(true);
+                  toast({ title: 'Onboarding', description: 'Complète les champs ci-dessous.' });
+                }}
+              >
+                Compléter
+              </Button>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              {onboarding.steps.map((s) => (
+                <div
+                  key={s.key}
+                  className={
+                    "rounded-xl border border-border px-3 py-2 text-sm flex items-center justify-between " +
+                    (s.ok ? 'bg-success/10' : 'bg-secondary')
+                  }
+                >
+                  <span className="text-foreground">{s.label}</span>
+                  <span className={"text-xs font-medium " + (s.ok ? 'text-success' : 'text-muted-foreground')}>
+                    {s.ok ? 'OK' : 'À faire'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </motion.section>
+        )}
+
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}

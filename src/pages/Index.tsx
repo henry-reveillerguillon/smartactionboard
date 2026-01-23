@@ -19,6 +19,16 @@ import { cityWeatherOptions } from '@/lib/weatherCities';
 import type { UserRole } from '@/lib/briefTone';
 import { briefLine } from '@/lib/briefTone';
 
+function isAfterBriefTime(briefTime: string, now = new Date()) {
+  const match = /^\d{2}:\d{2}$/.test(briefTime);
+  if (!match) return false;
+  const [hh, mm] = briefTime.split(':').map((n) => Number(n));
+  if (!Number.isFinite(hh) || !Number.isFinite(mm)) return false;
+  const minutesNow = now.getHours() * 60 + now.getMinutes();
+  const minutesBrief = hh * 60 + mm;
+  return minutesNow > minutesBrief;
+}
+
 type DailyActionType = 'stock' | 'clienteling' | 'performance';
 
 type DailyAction = {
@@ -126,6 +136,7 @@ const Index = () => {
   const [role, setRole] = useState<UserRole>(() => getStoredRole('manager'));
   const [firstName, setFirstName] = useState(() => getStoredFirstName('Julie'));
   const [briefTime, setBriefTime] = useState(() => getStoredBriefTime('08:30'));
+  const [nowTick, setNowTick] = useState(() => Date.now());
   const selectedCity = useMemo(
     () => cityWeatherOptions.find((c) => c.id === cityWeatherId) ?? cityWeatherOptions[0],
     [cityWeatherId],
@@ -260,6 +271,14 @@ const Index = () => {
     };
   }, []);
 
+  // minute tick to update "en retard" state
+  useEffect(() => {
+    const id = window.setInterval(() => setNowTick(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const isLate = useMemo(() => isAfterBriefTime(briefTime, new Date(nowTick)), [briefTime, nowTick]);
+
   return (
     <div className="app-container">
       {/* Header */}
@@ -338,6 +357,38 @@ const Index = () => {
                     animate={{ width: `${progressPct}%` }}
                     transition={{ duration: 0.5, ease: 'easeOut' }}
                   />
+                </div>
+              </Card>
+
+              <Card
+                className={
+                  "rounded-2xl p-5 border border-border " +
+                  (isLate ? 'bg-destructive/10' : 'bg-success/10')
+                }
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className={"text-sm font-semibold " + (isLate ? 'text-destructive' : 'text-success')}>
+                        Brief
+                      </h3>
+                      <span
+                        className={
+                          "text-xs font-medium px-2 py-0.5 rounded-full bg-background/60 border border-border " +
+                          (isLate ? 'text-destructive' : 'text-success')
+                        }
+                      >
+                        {isLate ? 'En retard' : 'À l’heure'}
+                      </span>
+                    </div>
+                    <p className={"mt-1 text-sm " + (isLate ? 'text-destructive' : 'text-success')}>
+                      {isLate ? `Brief prévu à ${briefTime} — démarre maintenant.` : `Brief prévu à ${briefTime} — tu es dans le timing.`}
+                    </p>
+                  </div>
+
+                  <div className={"w-10 h-10 rounded-xl flex items-center justify-center shrink-0 " + (isLate ? 'bg-destructive/15' : 'bg-success/15')}>
+                    <Clock className={"h-5 w-5 " + (isLate ? 'text-destructive' : 'text-success')} />
+                  </div>
                 </div>
               </Card>
             </motion.section>
