@@ -1,18 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sparkles, Mail, Lock, User, ArrowRight, Loader2 } from 'lucide-react';
+import { Sparkles, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { z } from 'zod';
-import {
-  DISPLAY_NAME_STORAGE_KEY,
-  FIRST_NAME_STORAGE_KEY,
-  setStoredFirstName,
-  setStoredString,
-} from '@/lib/weatherPrefs';
 
 const emailSchema = z.string().email('Veuillez saisir une adresse e-mail valide');
 const passwordSchema = z.string().min(6, 'Le mot de passe doit contenir au moins 6 caractères');
@@ -27,7 +21,6 @@ const Auth = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
 
   // Redirect if already logged in
   useEffect(() => {
@@ -91,16 +84,7 @@ const Auth = () => {
           }
         }
       } else {
-        // Seed local onboarding from signup input (POC: stored on device)
-        const seeded = displayName.trim();
-        if (seeded) {
-          setStoredString(DISPLAY_NAME_STORAGE_KEY, seeded);
-          // Best-effort first name extraction
-          const first = seeded.split(' ')[0]?.trim();
-          if (first) setStoredFirstName(first);
-        }
-
-        const { error } = await signUp(email, password, displayName || undefined);
+        const { error } = await signUp(email, password);
         if (error) {
           if (error.message.includes('User already registered')) {
               setError('Un compte existe déjà avec cette adresse e-mail. Veuillez vous connecter.');
@@ -169,19 +153,6 @@ const Auth = () => {
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
-              <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                <Input
-                  type="text"
-                  placeholder="Nom d’affichage"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  className="pl-12 h-12"
-                />
-              </div>
-            )}
-
             <div className="relative">
               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
