@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import {
   Sheet,
   SheetContent,
@@ -198,6 +199,7 @@ const Index = () => {
   );
 
   const refreshWeather = useCallback(async () => {
+    if (refreshingWeather) return;
     setRefreshingWeather(true);
     setWeatherError(null);
     try {
@@ -254,7 +256,7 @@ const Index = () => {
     } finally {
       setRefreshingWeather(false);
     }
-  }, [selectedCity.latitude, selectedCity.longitude]);
+  }, [refreshingWeather, selectedCity.id, selectedCity.latitude, selectedCity.longitude]);
 
   // Auto-refresh weather when the user returns to the app (only if cache expired)
   useEffect(() => {
@@ -425,6 +427,14 @@ const Index = () => {
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
               <div className="flex items-center gap-2">
+                {refreshingWeather ? (
+                  <Badge variant="secondary" className="gap-1">
+                    <Clock className="h-3.5 w-3.5 animate-spin" />
+                    Actualisation…
+                  </Badge>
+                ) : weatherUpdatedAt ? (
+                  <Badge variant="outline">MAJ {formatHHMM(weatherUpdatedAt)}</Badge>
+                ) : null}
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={cityWeatherId}
