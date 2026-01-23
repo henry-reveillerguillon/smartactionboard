@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import {
   Store,
   User as UserIcon,
-  ChevronLeft,
   PencilLine,
   Save,
   X,
@@ -145,21 +144,9 @@ const Profile = () => {
   return (
     <div className="app-container">
       <AppHeader
-        eyebrow="Profil"
-        title={authLoading ? 'Chargement…' : displayName}
+        title="Profil"
         subtitle={roleLoading || authLoading ? 'Chargement…' : `${roleLabel} • ${storeName}`}
-        left={
-          <div className="flex items-center gap-2">
-            <SidebarTrigger className="mt-0.5" />
-            <button
-              onClick={() => navigate('/')}
-              className="mt-0.5 text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Retour"
-            >
-              <ChevronLeft className="w-6 h-6" />
-            </button>
-          </div>
-        }
+        left={<SidebarTrigger className="mt-0.5" />}
         right={null}
       />
 

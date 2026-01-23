@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import {
   Sheet,
   SheetContent,
@@ -14,7 +13,6 @@ import {
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { UserRound, ChevronRight, Clock, Sparkles } from 'lucide-react';
 import { type WeatherKind } from '@/components/WeatherCitySelect';
-import { WeatherPill } from '@/components/WeatherPill';
 import {
   getStoredBriefTime,
 } from '@/lib/weatherPrefs';
@@ -420,49 +418,9 @@ const Index = () => {
     <div className="app-container">
       {/* Header */}
       <AppHeader
-        eyebrow="NovaRetail"
-        title="Smart Action Board"
+        title="Accueil"
+        subtitle={activeStoreLabel}
         left={<SidebarTrigger className="mt-0.5" />}
-        right={
-          <div className="flex w-full items-start justify-end gap-3">
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
-                {refreshingWeather ? (
-                  <Badge variant="secondary" className="gap-1 whitespace-nowrap">
-                    <Clock className="h-3.5 w-3.5 animate-spin" />
-                    Actualisation…
-                  </Badge>
-                ) : weatherUpdatedAt ? (
-                  <Badge variant="outline" className="whitespace-nowrap hidden sm:inline-flex">
-                    MAJ {formatHHMM(weatherUpdatedAt)}
-                  </Badge>
-                ) : null}
-
-                <div className="min-w-0 flex justify-end">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={cityWeatherId}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18, ease: 'easeOut' }}
-                      className="min-w-0"
-                    >
-                      <WeatherPill
-                        storeLabel={activeStoreLabel}
-                        label={headerWeatherLabel}
-                        onRefresh={refreshWeather}
-                        onOpenDetails={openWeatherDetails}
-                        refreshing={refreshingWeather}
-                        className="w-full justify-end"
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              </div>
-            </div>
-          </div>
-        }
       />
 
       <main className="px-5 py-6">
