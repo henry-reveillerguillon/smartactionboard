@@ -576,7 +576,7 @@ const Index = () => {
             <section className="space-y-3 lg:col-span-7">
               <Card className="rounded-2xl p-5 border border-border bg-card">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-foreground">Tâches du jour</h2>
+                  <h2 className="text-lg font-semibold text-foreground">Actions du jour</h2>
                   <Button
                     type="button"
                     size="sm"
