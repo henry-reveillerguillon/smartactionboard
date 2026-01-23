@@ -1,0 +1,19 @@
+import type { WeatherKind } from "@/components/WeatherCitySelect";
+
+export type UserRole = "manager" | "adjoint";
+
+export function briefSubtitle(kind: WeatherKind) {
+  if (kind === "rain") return "Pluie prévue : parfait pour activer les essentiels météo.";
+  if (kind === "sun") return "Grand soleil : mise en avant des pièces légères et accessoires.";
+  if (kind === "snow") return "Froid marqué : pousse les couches chaudes et les essentiels hiver.";
+  return "Ciel couvert : optimise les zones clés et garde le rythme.";
+}
+
+export function briefIntro(role: UserRole) {
+  if (role === "adjoint") return "Voici les 3 missions du moment pour faire décoller la matinée.";
+  return "Voici tes 3 priorités pour booster ta matinée.";
+}
+
+export function briefLine(role: UserRole, kind: WeatherKind) {
+  return `${briefIntro(role)} ${briefSubtitle(kind)}`;
+}

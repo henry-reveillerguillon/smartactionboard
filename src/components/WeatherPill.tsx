@@ -15,11 +15,13 @@ export function WeatherPill({
   label,
   onRefresh,
   refreshing,
+  buttonLabel,
   className,
 }: {
   label: { city: string; tempC: number; kind: WeatherKind };
   onRefresh: () => void;
   refreshing?: boolean;
+  buttonLabel?: string;
   className?: string;
 }) {
   const Icon = weatherIcon[label.kind];
@@ -41,7 +43,7 @@ export function WeatherPill({
         onClick={onRefresh}
         disabled={refreshing}
       >
-        {refreshing ? '…' : 'Actualiser'}
+        {refreshing ? '…' : (buttonLabel ?? 'Actualiser')}
       </Button>
     </div>
   );
