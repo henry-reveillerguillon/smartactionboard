@@ -38,6 +38,7 @@ import type { UserRole } from '@/lib/briefTone';
 import { briefLine } from '@/lib/briefTone';
 import { toast } from '@/hooks/use-toast';
 import { storePresets } from '@/lib/stores';
+import { AppHeader } from '@/components/AppHeader';
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -402,21 +403,15 @@ const Index = () => {
   return (
     <div className="app-container">
       {/* Header */}
-      <header className="safe-top px-5 pb-4 bg-card border-b border-border">
-        <div className="mx-auto w-full max-w-5xl flex items-start sm:items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold tracking-wide text-muted-foreground">NovaPulse</p>
-            <h1 className="text-xl font-bold text-foreground truncate">Smart Action Board</h1>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
+      <AppHeader
+        eyebrow="NovaPulse"
+        title="Smart Action Board"
+        right={
+          <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
               <div className="flex items-center gap-2">
                 <Select value={activeStoreId} onValueChange={applyActiveStore}>
-                  <SelectTrigger
-                    className="h-9 rounded-full bg-secondary px-3"
-                    aria-label={`Magasin actif : ${activeStoreLabel}.`}
-                  >
+                  <SelectTrigger className="h-9 rounded-full bg-secondary px-3" aria-label={`Magasin actif : ${activeStoreLabel}.`}>
                     <span className="flex items-center gap-1">
                       <Store className="h-4 w-4 text-muted-foreground" />
                       <span className="max-w-[140px] truncate">
@@ -460,8 +455,8 @@ const Index = () => {
               <UserRound className="w-5 h-5" />
             </button>
           </div>
-        </div>
-      </header>
+        }
+      />
 
       <main className="px-5 py-6">
         <div className="mx-auto w-full max-w-5xl space-y-5">

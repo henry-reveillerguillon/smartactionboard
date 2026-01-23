@@ -4,6 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell, 
 import BottomNav from '@/components/BottomNav';
 import { useNavigate } from 'react-router-dom';
 import { useActions } from '@/hooks/useActions';
+import { AppHeader } from '@/components/AppHeader';
 
 const Stats = () => {
   const navigate = useNavigate();
@@ -55,13 +56,10 @@ const Stats = () => {
 
   return (
     <div className="app-container">
-      {/* Header */}
-      <header className="safe-top px-5 pb-4 bg-card border-b border-border">
-        <div className="flex items-start justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Performance</h1>
-            <p className="text-muted-foreground text-sm mt-0.5">Vos statistiques hebdomadaires</p>
-          </div>
+      <AppHeader
+        title="Performance"
+        subtitle="Vos statistiques hebdomadaires"
+        right={
           <button
             onClick={() => navigate('/profile')}
             className="mt-0.5 text-muted-foreground hover:text-foreground transition-colors"
@@ -69,8 +67,8 @@ const Stats = () => {
           >
             <CircleUserRound className="w-6 h-6" />
           </button>
-        </div>
-      </header>
+        }
+      />
 
       {/* Main Content */}
       <main className="px-5 py-6 space-y-6">

@@ -41,6 +41,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { storePresets } from '@/lib/stores';
+import { AppHeader } from '@/components/AppHeader';
 
 const profileSchema = z.object({
   firstName: z
@@ -196,36 +197,35 @@ const Profile = () => {
 
   return (
     <div className="app-container">
-      <header className="safe-top px-5 pb-4 bg-card border-b border-border">
-        <div className="flex items-start justify-between">
-          <div>
-            <button
-              onClick={() => navigate(-1)}
-              className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors py-2 -ml-2"
-            >
-              <ChevronLeft className="w-5 h-5" />
-              <span className="font-medium">Retour</span>
-            </button>
-            <h1 className="text-2xl font-bold text-foreground">Mon profil</h1>
-            <p className="text-muted-foreground text-sm mt-0.5">Compte & préférences</p>
-
-            <div className="mt-3 max-w-xs">
-              <Select value={activeStoreId} onValueChange={applyActiveStore}>
-                <SelectTrigger className="h-10 w-full rounded-xl bg-secondary">
-                  <SelectValue placeholder="Magasin actif" />
-                </SelectTrigger>
-                <SelectContent>
-                  {storePresets.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+      <AppHeader
+        title="Mon profil"
+        subtitle="Compte & préférences"
+        left={
+          <button
+            onClick={() => navigate(-1)}
+            className="mt-0.5 text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="Retour"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+        }
+        right={
+          <div className="w-[220px] max-w-[55vw]">
+            <Select value={activeStoreId} onValueChange={applyActiveStore}>
+              <SelectTrigger className="h-9 w-full rounded-full bg-secondary">
+                <SelectValue placeholder="Magasin actif" />
+              </SelectTrigger>
+              <SelectContent>
+                {storePresets.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-        </div>
-      </header>
+        }
+      />
 
       <main className="px-5 py-6 space-y-4">
         {!onboarding.complete && (

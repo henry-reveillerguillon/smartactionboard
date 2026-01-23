@@ -7,6 +7,7 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { NotificationType, NotificationPriority } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { AppHeader } from '@/components/AppHeader';
 
 const typeConfig: Record<NotificationType, { icon: typeof Bell; className: string }> = {
   stockout: { icon: AlertTriangle, className: 'bg-destructive/10 text-destructive' },
@@ -36,15 +37,10 @@ const Notifications = () => {
 
   return (
     <div className="app-container">
-      {/* Header */}
-      <header className="safe-top px-5 pb-4 bg-card border-b border-border">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Notifications</h1>
-            <p className="text-muted-foreground text-sm mt-0.5">
-              {unreadCount > 0 ? `${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : 'Rien à signaler'}
-            </p>
-          </div>
+      <AppHeader
+        title="Notifications"
+        subtitle={unreadCount > 0 ? `${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : 'Rien à signaler'}
+        right={
           <div className="flex items-center gap-2">
             <Button
               variant="ghost"
@@ -57,20 +53,17 @@ const Notifications = () => {
             </Button>
 
             {unreadCount > 0 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={markAllAsRead}
-                className="text-primary"
-              >
+              <Button variant="ghost" size="sm" onClick={markAllAsRead} className="text-primary">
                 <Check className="w-4 h-4 mr-1" />
                 Tout marquer comme lu
               </Button>
             )}
           </div>
-        </div>
+        }
+      />
 
-        <div className="mt-3 flex items-center justify-between gap-3">
+      <div className="px-5 pt-3">
+        <div className="mx-auto w-full max-w-5xl flex items-center justify-between gap-3">
           <div className="text-sm text-muted-foreground">
             Les ruptures urgentes peuvent vous alerter même lorsque l’app est fermée.
           </div>
@@ -83,7 +76,7 @@ const Notifications = () => {
             {push.subscribed ? 'Notifications activées' : push.permission === 'denied' ? 'Bloqué' : 'Activer'}
           </Button>
         </div>
-      </header>
+      </div>
 
       {/* Main Content */}
       <main className="px-5 py-4">
