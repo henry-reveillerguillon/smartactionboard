@@ -16,8 +16,8 @@ const BottomNav = ({ active, onNavigate }: BottomNavProps) => {
   ];
 
   return (
-    <nav className="bottom-nav max-w-md mx-auto">
-      <div className="flex justify-around items-center">
+    <nav className="bottom-nav">
+      <div className="mx-auto flex justify-around items-center max-w-md md:max-w-2xl lg:max-w-4xl">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = active === item.id;
