@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Button } from '@/components/ui/button';
@@ -52,11 +52,20 @@ const dailyActionsSeed: DailyAction[] = [
 ];
 
 const cityWeatherOptions: CityWeather[] = [
-  { id: 'nantes_rain', city: 'Nantes', tempC: 12, kind: 'rain' },
-  { id: 'marseille_sun', city: 'Marseille', tempC: 24, kind: 'sun' },
-  { id: 'lille_cloud', city: 'Lille', tempC: 9, kind: 'cloud' },
-  { id: 'lyon_snow', city: 'Lyon', tempC: 2, kind: 'snow' },
+  { id: 'nantes_rain', city: 'Nantes', latitude: 47.2184, longitude: -1.5536, tempC: 12, kind: 'rain' },
+  { id: 'marseille_sun', city: 'Marseille', latitude: 43.2965, longitude: 5.3698, tempC: 24, kind: 'sun' },
+  { id: 'lille_cloud', city: 'Lille', latitude: 50.6292, longitude: 3.0573, tempC: 9, kind: 'cloud' },
+  { id: 'lyon_snow', city: 'Lyon', latitude: 45.764, longitude: 4.8357, tempC: 2, kind: 'snow' },
 ];
+
+function weatherKindFromCode(code: number): WeatherKind {
+  // Open-Meteo weather codes: https://open-meteo.com/en/docs
+  if (code === 0) return 'sun';
+  if (code === 1 || code === 2 || code === 3 || code === 45 || code === 48) return 'cloud';
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code)) return 'rain';
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snow';
+  return 'cloud';
+}
 
 function briefSubtitle(kind: WeatherKind) {
   if (kind === 'rain') return 'Pluie prévue : parfait pour activer les essentiels météo.';
@@ -126,13 +135,26 @@ const Index = () => {
     [cityWeatherId],
   );
 
+  const [liveWeather, setLiveWeather] = useState<{ tempC: number; kind: WeatherKind } | null>(null);
+  const [refreshingWeather, setRefreshingWeather] = useState(false);
+  const [weatherError, setWeatherError] = useState<string | null>(null);
+
+  const headerWeatherLabel = useMemo(
+    () => ({
+      city: selectedCity.city,
+      tempC: liveWeather?.tempC ?? selectedCity.tempC,
+      kind: liveWeather?.kind ?? selectedCity.kind,
+    }),
+    [selectedCity.city, selectedCity.kind, selectedCity.tempC, liveWeather],
+  );
+
   const [actions, setActions] = useState<DailyAction[]>(dailyActionsSeed);
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const actionsWithWeather = useMemo(() => {
-    const weatherPatch = stockWeatherActionFor(selectedCity.kind);
+    const weatherPatch = stockWeatherActionFor(headerWeatherLabel.kind);
     return actions.map((a) => (a.id === 'stock-weather' ? { ...a, ...weatherPatch } : a));
-  }, [actions, selectedCity.kind]);
+  }, [actions, headerWeatherLabel.kind]);
 
   const completedCount = useMemo(
     () => actionsWithWeather.filter((a) => a.done).length,
@@ -169,6 +191,41 @@ const Index = () => {
     [triggerConfetti],
   );
 
+  const refreshWeather = useCallback(async () => {
+    setRefreshingWeather(true);
+    setWeatherError(null);
+    try {
+      const url = new URL('https://api.open-meteo.com/v1/forecast');
+      url.searchParams.set('latitude', String(selectedCity.latitude));
+      url.searchParams.set('longitude', String(selectedCity.longitude));
+      url.searchParams.set('current', 'temperature_2m,weather_code');
+      url.searchParams.set('timezone', 'auto');
+
+      const res = await fetch(url.toString());
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = (await res.json()) as {
+        current?: { temperature_2m?: number; weather_code?: number };
+      };
+
+      const temp = json.current?.temperature_2m;
+      const code = json.current?.weather_code;
+      if (typeof temp !== 'number' || typeof code !== 'number') throw new Error('Réponse météo invalide');
+
+      setLiveWeather({ tempC: Math.round(temp), kind: weatherKindFromCode(code) });
+    } catch (e) {
+      setWeatherError(e instanceof Error ? e.message : 'Erreur météo');
+      setLiveWeather(null); // fallback to mock
+    } finally {
+      setRefreshingWeather(false);
+    }
+  }, [selectedCity.latitude, selectedCity.longitude]);
+
+  // Reset live weather when switching cities; user refreshes manually (per UX choice)
+  useEffect(() => {
+    setLiveWeather(null);
+    setWeatherError(null);
+  }, [cityWeatherId]);
+
   return (
     <div className="app-container">
       {/* Header */}
@@ -180,7 +237,14 @@ const Index = () => {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <WeatherCitySelect value={cityWeatherId} onChange={setCityWeatherId} options={cityWeatherOptions} />
+            <WeatherCitySelect
+              value={cityWeatherId}
+              onChange={setCityWeatherId}
+              options={cityWeatherOptions}
+              label={headerWeatherLabel}
+              onRefresh={refreshWeather}
+              refreshing={refreshingWeather}
+            />
 
             <button
               type="button"
@@ -206,8 +270,13 @@ const Index = () => {
                 <div className="min-w-0">
                   <p className="text-base font-semibold text-foreground">Bonjour Julie 👋</p>
                   <p className="text-sm text-muted-foreground">
-                    Voici tes 3 priorités pour booster ton mardi. {briefSubtitle(selectedCity.kind)}
+                    Voici tes 3 priorités pour booster ton mardi. {briefSubtitle(headerWeatherLabel.kind)}
                   </p>
+                  {weatherError && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Météo indisponible (fallback). Appuie sur “Actualiser” pour réessayer.
+                    </p>
+                  )}
                 </div>
                 <div className="text-right shrink-0">
                   <p className="text-sm font-semibold text-foreground">{completedCount}/3</p>
