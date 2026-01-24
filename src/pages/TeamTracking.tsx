@@ -16,7 +16,7 @@ export default function TeamTracking() {
   if (!roleLoading && role !== "manager") return <Navigate to="/" replace />;
 
   return (
-    <div className="app-container">
+    <div className="min-h-dvh bg-background text-foreground">
       <AppHeader
         title="Équipe"
         subtitle="Gestion des membres et assignations"

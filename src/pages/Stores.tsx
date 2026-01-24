@@ -1,22 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Search, Store as StoreIcon, Users } from 'lucide-react';
-import { z } from 'zod';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Search, Store as StoreIcon, Users } from "lucide-react";
+import { z } from "zod";
 
-import { AppHeader } from '@/components/AppHeader';
-import { SidebarTrigger } from '@/components/ui/sidebar';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card } from '@/components/ui/card';
-import { useAuth } from '@/hooks/useAuth';
-import { useStores } from '@/hooks/useStores';
-import { useUserRole } from '@/hooks/useUserRole';
-import { toast } from '@/hooks/use-toast';
-import { cityWeatherOptions } from '@/lib/weatherCities';
-import type { CityWeather } from '@/components/WeatherCitySelect';
-import { WeatherCitySelect } from '@/components/WeatherCitySelect';
-import { supabase } from '@/integrations/supabase/client';
+import { AppHeader } from "@/components/AppHeader";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card } from "@/components/ui/card";
+import { useAuth } from "@/hooks/useAuth";
+import { useStores } from "@/hooks/useStores";
+import { useUserRole } from "@/hooks/useUserRole";
+import { toast } from "@/hooks/use-toast";
+import { cityWeatherOptions } from "@/lib/weatherCities";
+import type { CityWeather } from "@/components/WeatherCitySelect";
+import { WeatherCitySelect } from "@/components/WeatherCitySelect";
+import { supabase } from "@/integrations/supabase/client";
 
 type MembershipRow = {
   member_user_id: string;
@@ -38,7 +38,7 @@ type ActionRow = {
   created_at: string;
 };
 
-const storeLabelSchema = z.string().trim().min(1, 'Nom requis').max(80, '80 caractères max');
+const storeLabelSchema = z.string().trim().min(1, "Nom requis").max(80, "80 caractères max");
 const cityIdSchema = z.string().trim().min(1).max(40);
 
 function todayISODate() {
@@ -52,13 +52,13 @@ export default function Stores() {
   const { stores, loading: storesLoading, getStore, updateStore } = useStores();
 
   const cityOptions: CityWeather[] = useMemo(() => cityWeatherOptions, []);
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState("");
 
-  const storeId = (profile?.store_id ?? '').trim();
+  const storeId = (profile?.store_id ?? "").trim();
   const store = useMemo(() => (storeId ? getStore(storeId) : null), [getStore, storeId]);
 
-  const [draftLabel, setDraftLabel] = useState('');
-  const [draftCityId, setDraftCityId] = useState(cityOptions[0]?.id ?? '');
+  const [draftLabel, setDraftLabel] = useState("");
+  const [draftCityId, setDraftCityId] = useState(cityOptions[0]?.id ?? "");
   const [saving, setSaving] = useState(false);
 
   const [loadingDetail, setLoadingDetail] = useState(false);
@@ -68,10 +68,10 @@ export default function Stores() {
 
   // Auth gate
   useEffect(() => {
-    if (!authLoading && !user) navigate('/auth');
+    if (!authLoading && !user) navigate("/auth");
   }, [authLoading, navigate, user]);
 
-  const isManager = role === 'manager';
+  const isManager = role === "manager";
 
   // Hydrate drafts from current store
   useEffect(() => {
@@ -93,7 +93,7 @@ export default function Stores() {
     const labelParsed = storeLabelSchema.safeParse(draftLabel);
     const cityParsed = cityIdSchema.safeParse(draftCityId);
     if (!labelParsed.success || !cityParsed.success) {
-      toast({ title: 'Champs invalides', description: 'Vérifie le nom et la ville.' });
+      toast({ title: "Champs invalides", description: "Vérifie le nom et la ville." });
       return;
     }
 
@@ -102,10 +102,10 @@ export default function Stores() {
       await updateStore(storeId, { label: labelParsed.data, city_id: cityParsed.data });
       // for users relying on profile store-driven weather, keep profile fresh
       await refreshProfile();
-      toast({ title: 'Magasin mis à jour', description: 'Réglages enregistrés.' });
+      toast({ title: "Magasin mis à jour", description: "Réglages enregistrés." });
     } catch (e) {
-      console.error('store settings update failed', e);
-      toast({ title: 'Échec', description: 'Impossible d’enregistrer les réglages.' });
+      console.error("store settings update failed", e);
+      toast({ title: "Échec", description: "Impossible d’enregistrer les réglages." });
     } finally {
       setSaving(false);
     }
@@ -118,11 +118,11 @@ export default function Stores() {
     setLoadingDetail(true);
     try {
       const teamRes = await supabase
-        .from('store_memberships')
-        .select('member_user_id,store_id')
-        .eq('manager_user_id', user.id)
-        .eq('store_id', storeId)
-        .order('created_at', { ascending: false });
+        .from("store_memberships")
+        .select("member_user_id,store_id")
+        .eq("manager_user_id", user.id)
+        .eq("store_id", storeId)
+        .order("created_at", { ascending: false });
       if (teamRes.error) throw teamRes.error;
 
       const teamRows = (teamRes.data ?? []) as MembershipRow[];
@@ -136,15 +136,15 @@ export default function Stores() {
       }
 
       const [dirRes, actionsRes] = await Promise.all([
-        supabase.from('user_directory').select('user_id,display_name').in('user_id', memberIds).limit(500),
+        supabase.from("user_directory").select("user_id,display_name").in("user_id", memberIds).limit(500),
         supabase
-          .from('actions')
-          .select('id,user_id,title,subtitle,status,day,created_at')
-          .eq('scope', 'team')
-          .eq('manager_user_id', user.id)
-          .eq('store_id', storeId)
-          .eq('day', todayISODate())
-          .order('created_at', { ascending: true }),
+          .from("actions")
+          .select("id,user_id,title,subtitle,status,day,created_at")
+          .eq("scope", "team")
+          .eq("manager_user_id", user.id)
+          .eq("store_id", storeId)
+          .eq("day", todayISODate())
+          .order("created_at", { ascending: true }),
       ]);
 
       if (dirRes.error) throw dirRes.error;
@@ -156,8 +156,8 @@ export default function Stores() {
 
       setActions((actionsRes.data ?? []) as ActionRow[]);
     } catch (e) {
-      console.error('store detail refresh failed', e);
-      toast({ title: 'Échec', description: 'Impossible de charger le détail du magasin.' });
+      console.error("store detail refresh failed", e);
+      toast({ title: "Échec", description: "Impossible de charger le détail du magasin." });
     } finally {
       setLoadingDetail(false);
     }
@@ -188,7 +188,7 @@ export default function Stores() {
     for (const a of actions) {
       if (term) {
         const hay = `${a.title} ${a.subtitle} ${a.status}`.toLowerCase();
-        const userName = directoryById.get(a.user_id)?.display_name ?? '';
+        const userName = directoryById.get(a.user_id)?.display_name ?? "";
         if (!hay.includes(term) && !userName.toLowerCase().includes(term) && !a.user_id.toLowerCase().includes(term)) {
           continue;
         }
@@ -201,12 +201,18 @@ export default function Stores() {
   }, [actions, directoryById, q]);
 
   return (
-    <div className="app-container">
+    <div className="min-h-dvh bg-background text-foreground">
       <AppHeader
         title="Gestion magasin"
-        subtitle={store ? store.label : storesLoading ? 'Chargement…' : 'Magasin non défini'}
+        subtitle={store ? store.label : storesLoading ? "Chargement…" : "Magasin non défini"}
         left={<SidebarTrigger className="mt-0.5" />}
-        right={isManager ? <Button size="sm" variant="secondary" onClick={refreshDetail} disabled={loadingDetail}>Actualiser</Button> : null}
+        right={
+          isManager ? (
+            <Button size="sm" variant="secondary" onClick={refreshDetail} disabled={loadingDetail}>
+              Actualiser
+            </Button>
+          ) : null
+        }
       />
 
       <main className="px-5 py-6 space-y-4">
@@ -218,9 +224,7 @@ export default function Stores() {
               </div>
               <div>
                 <h2 className="font-semibold text-foreground">Accès restreint</h2>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Cette page est réservée aux Managers.
-                </p>
+                <p className="text-sm text-muted-foreground mt-1">Cette page est réservée aux Managers.</p>
               </div>
             </div>
           </section>
@@ -244,12 +248,16 @@ export default function Stores() {
             <div className="mt-4 grid gap-4">
               <div className="grid gap-2">
                 <Label>Nom du magasin</Label>
-                <Input value={draftLabel} onChange={(e) => setDraftLabel(e.target.value)} disabled={!isManager || saving} />
+                <Input
+                  value={draftLabel}
+                  onChange={(e) => setDraftLabel(e.target.value)}
+                  disabled={!isManager || saving}
+                />
               </div>
 
               <div className="grid gap-2">
                 <Label>Ville (météo)</Label>
-                <div className={!isManager ? 'opacity-60 pointer-events-none' : undefined}>
+                <div className={!isManager ? "opacity-60 pointer-events-none" : undefined}>
                   <WeatherCitySelect value={draftCityId} options={cityOptions} onChange={setDraftCityId} />
                 </div>
               </div>
@@ -316,7 +324,9 @@ export default function Stores() {
                                 <p className="text-sm font-medium text-foreground truncate">{a.title}</p>
                                 <p className="text-xs text-muted-foreground truncate">{a.subtitle}</p>
                               </div>
-                              <span className="text-xs text-muted-foreground shrink-0">{a.status === 'done' ? 'Fait' : 'À faire'}</span>
+                              <span className="text-xs text-muted-foreground shrink-0">
+                                {a.status === "done" ? "Fait" : "À faire"}
+                              </span>
                             </div>
                           </li>
                         ))}
