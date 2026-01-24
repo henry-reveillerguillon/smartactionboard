@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Store as StoreIcon } from 'lucide-react';
+import { Search, Store as StoreIcon, Users } from 'lucide-react';
 import { z } from 'zod';
 
 import { AppHeader } from '@/components/AppHeader';
@@ -8,6 +8,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Card } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { useStores } from '@/hooks/useStores';
 import { useUserRole } from '@/hooks/useUserRole';
@@ -15,71 +16,55 @@ import { toast } from '@/hooks/use-toast';
 import { cityWeatherOptions } from '@/lib/weatherCities';
 import type { CityWeather } from '@/components/WeatherCitySelect';
 import { WeatherCitySelect } from '@/components/WeatherCitySelect';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { supabase } from '@/integrations/supabase/client';
 
-const storeIdSchema = z
-  .string()
-  .trim()
-  .min(1, 'ID requis')
-  .max(60, '60 caractères max')
-  .regex(/^[a-z0-9][a-z0-9_-]*$/i, 'Format: lettres/chiffres + - ou _');
+type MembershipRow = {
+  member_user_id: string;
+  store_id: string;
+};
+
+type DirectoryUser = {
+  user_id: string;
+  display_name: string | null;
+};
+
+type ActionRow = {
+  id: string;
+  user_id: string;
+  title: string;
+  subtitle: string;
+  status: string;
+  day: string;
+  created_at: string;
+};
 
 const storeLabelSchema = z.string().trim().min(1, 'Nom requis').max(80, '80 caractères max');
 const cityIdSchema = z.string().trim().min(1).max(40);
 
-function slugifyId(label: string) {
-  const base = label
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  const candidate = base || 'magasin';
-  return candidate.slice(0, 60);
+function todayISODate() {
+  return new Date().toISOString().slice(0, 10);
 }
-
-type Draft = {
-  label: string;
-  city_id: string;
-};
 
 export default function Stores() {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, refreshProfile } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
-  const { stores, loading: storesLoading, createStore, updateStore } = useStores();
+  const { stores, loading: storesLoading, getStore, updateStore } = useStores();
 
   const cityOptions: CityWeather[] = useMemo(() => cityWeatherOptions, []);
   const [q, setQ] = useState('');
 
-  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
-  const [pendingId, setPendingId] = useState<string | null>(null);
+  const storeId = (profile?.store_id ?? '').trim();
+  const store = useMemo(() => (storeId ? getStore(storeId) : null), [getStore, storeId]);
+
+  const [draftLabel, setDraftLabel] = useState('');
+  const [draftCityId, setDraftCityId] = useState(cityOptions[0]?.id ?? '');
   const [saving, setSaving] = useState(false);
 
-  // Create dialog state
-  const [createOpen, setCreateOpen] = useState(false);
-  const [newLabel, setNewLabel] = useState('');
-  const [newId, setNewId] = useState('');
-  const [newCityId, setNewCityId] = useState(cityOptions[0]?.id ?? '');
+  const [loadingDetail, setLoadingDetail] = useState(false);
+  const [memberships, setMemberships] = useState<MembershipRow[]>([]);
+  const [directoryById, setDirectoryById] = useState<Map<string, DirectoryUser>>(new Map());
+  const [actions, setActions] = useState<ActionRow[]>([]);
 
   // Auth gate
   useEffect(() => {
@@ -88,59 +73,25 @@ export default function Stores() {
 
   const isManager = role === 'manager';
 
-  const filtered = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    if (!term) return stores;
-    return stores.filter((s) => {
-      const hay = `${s.id} ${s.label} ${s.city_id}`.toLowerCase();
-      return hay.includes(term);
-    });
-  }, [q, stores]);
-
-  const getDraft = (id: string) => drafts[id];
-  const isDirty = (id: string) => {
-    const store = stores.find((s) => s.id === id);
-    const d = drafts[id];
-    if (!store || !d) return false;
-    return store.label !== d.label || store.city_id !== d.city_id;
-  };
-
-  const setDraft = (id: string, patch: Partial<Draft>) => {
-    const store = stores.find((s) => s.id === id);
+  // Hydrate drafts from current store
+  useEffect(() => {
     if (!store) return;
-    setDrafts((prev) => ({
-      ...prev,
-      [id]: {
-        label: prev[id]?.label ?? store.label,
-        city_id: prev[id]?.city_id ?? store.city_id,
-        ...patch,
-      },
-    }));
-  };
+    setDraftLabel(store.label);
+    setDraftCityId(store.city_id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store?.id]);
 
-  const resetDraft = (id: string) => {
-    setDrafts((prev) => {
-      const next = { ...prev };
-      delete next[id];
-      return next;
-    });
-  };
+  const isDirty = useMemo(() => {
+    if (!store) return false;
+    return store.label !== draftLabel.trim() || store.city_id !== draftCityId.trim();
+  }, [draftCityId, draftLabel, store]);
 
-  const openConfirmSave = (id: string) => {
+  const saveStore = useCallback(async () => {
     if (!isManager) return;
-    if (!isDirty(id)) return;
-    setPendingId(id);
-  };
+    if (!storeId) return;
 
-  const doSave = async () => {
-    if (!pendingId) return;
-    const store = stores.find((s) => s.id === pendingId);
-    const draft = getDraft(pendingId);
-    if (!store || !draft) return;
-
-    // Validate before sending
-    const labelParsed = storeLabelSchema.safeParse(draft.label);
-    const cityParsed = cityIdSchema.safeParse(draft.city_id);
+    const labelParsed = storeLabelSchema.safeParse(draftLabel);
+    const cityParsed = cityIdSchema.safeParse(draftCityId);
     if (!labelParsed.success || !cityParsed.success) {
       toast({ title: 'Champs invalides', description: 'Vérifie le nom et la ville.' });
       return;
@@ -148,124 +99,114 @@ export default function Stores() {
 
     setSaving(true);
     try {
-      await updateStore(store.id, {
-        label: labelParsed.data,
-        city_id: cityParsed.data,
-      });
-      resetDraft(store.id);
-      toast({ title: 'Magasin mis à jour', description: store.label });
+      await updateStore(storeId, { label: labelParsed.data, city_id: cityParsed.data });
+      // for users relying on profile store-driven weather, keep profile fresh
+      await refreshProfile();
+      toast({ title: 'Magasin mis à jour', description: 'Réglages enregistrés.' });
     } catch (e) {
-      console.error('store update failed', e);
-      toast({ title: 'Échec', description: 'Impossible d’enregistrer les changements.' });
+      console.error('store settings update failed', e);
+      toast({ title: 'Échec', description: 'Impossible d’enregistrer les réglages.' });
     } finally {
       setSaving(false);
-      setPendingId(null);
     }
-  };
+  }, [draftCityId, draftLabel, isManager, refreshProfile, storeId, updateStore]);
 
-  const startCreate = () => {
-    if (!isManager) return;
-    setNewLabel('');
-    setNewId('');
-    setNewCityId(cityOptions[0]?.id ?? '');
-    setCreateOpen(true);
-  };
+  const refreshDetail = useCallback(async () => {
+    if (!user || !isManager) return;
+    if (!storeId) return;
 
-  const onNewLabelChange = (v: string) => {
-    setNewLabel(v);
-    if (!newId) setNewId(slugifyId(v));
-  };
-
-  const submitCreate = async () => {
-    if (!isManager) return;
-    const idParsed = storeIdSchema.safeParse(newId);
-    const labelParsed = storeLabelSchema.safeParse(newLabel);
-    const cityParsed = cityIdSchema.safeParse(newCityId);
-    if (!idParsed.success || !labelParsed.success || !cityParsed.success) {
-      toast({ title: 'Champs invalides', description: 'Vérifie ID, nom et ville.' });
-      return;
-    }
-
-    setSaving(true);
+    setLoadingDetail(true);
     try {
-      await createStore({ id: idParsed.data, label: labelParsed.data, city_id: cityParsed.data });
-      toast({ title: 'Magasin créé', description: labelParsed.data });
-      setCreateOpen(false);
+      const teamRes = await supabase
+        .from('store_memberships')
+        .select('member_user_id,store_id')
+        .eq('manager_user_id', user.id)
+        .eq('store_id', storeId)
+        .order('created_at', { ascending: false });
+      if (teamRes.error) throw teamRes.error;
+
+      const teamRows = (teamRes.data ?? []) as MembershipRow[];
+      setMemberships(teamRows);
+
+      const memberIds = Array.from(new Set(teamRows.map((m) => m.member_user_id)));
+      if (memberIds.length === 0) {
+        setDirectoryById(new Map());
+        setActions([]);
+        return;
+      }
+
+      const [dirRes, actionsRes] = await Promise.all([
+        supabase.from('user_directory').select('user_id,display_name').in('user_id', memberIds).limit(500),
+        supabase
+          .from('actions')
+          .select('id,user_id,title,subtitle,status,day,created_at')
+          .eq('scope', 'team')
+          .eq('manager_user_id', user.id)
+          .eq('store_id', storeId)
+          .eq('day', todayISODate())
+          .order('created_at', { ascending: true }),
+      ]);
+
+      if (dirRes.error) throw dirRes.error;
+      if (actionsRes.error) throw actionsRes.error;
+
+      const map = new Map<string, DirectoryUser>();
+      for (const u of (dirRes.data ?? []) as DirectoryUser[]) map.set(u.user_id, u);
+      setDirectoryById(map);
+
+      setActions((actionsRes.data ?? []) as ActionRow[]);
     } catch (e) {
-      console.error('create store failed', e);
-      toast({ title: 'Échec', description: 'Impossible de créer ce magasin (ID déjà pris ?).' });
+      console.error('store detail refresh failed', e);
+      toast({ title: 'Échec', description: 'Impossible de charger le détail du magasin.' });
     } finally {
-      setSaving(false);
+      setLoadingDetail(false);
     }
-  };
+  }, [isManager, storeId, user]);
+
+  useEffect(() => {
+    void refreshDetail();
+  }, [refreshDetail]);
+
+  const members = useMemo(() => {
+    const uniq = new Map<string, { user_id: string; display_name: string }>();
+    for (const m of memberships) {
+      const name = directoryById.get(m.member_user_id)?.display_name || m.member_user_id.slice(0, 8);
+      uniq.set(m.member_user_id, { user_id: m.member_user_id, display_name: name });
+    }
+    return Array.from(uniq.values()).sort((a, b) => a.display_name.localeCompare(b.display_name));
+  }, [directoryById, memberships]);
+
+  const filteredMembers = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!term) return members;
+    return members.filter((m) => m.display_name.toLowerCase().includes(term) || m.user_id.toLowerCase().includes(term));
+  }, [members, q]);
+
+  const actionsByUser = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    const map = new Map<string, ActionRow[]>();
+    for (const a of actions) {
+      if (term) {
+        const hay = `${a.title} ${a.subtitle} ${a.status}`.toLowerCase();
+        const userName = directoryById.get(a.user_id)?.display_name ?? '';
+        if (!hay.includes(term) && !userName.toLowerCase().includes(term) && !a.user_id.toLowerCase().includes(term)) {
+          continue;
+        }
+      }
+      const prev = map.get(a.user_id) ?? [];
+      prev.push(a);
+      map.set(a.user_id, prev);
+    }
+    return map;
+  }, [actions, directoryById, q]);
 
   return (
     <div className="app-container">
       <AppHeader
-        title="Magasins"
-        subtitle={storesLoading ? 'Chargement…' : `${filtered.length} magasin${filtered.length > 1 ? 's' : ''}`}
+        title="Gestion magasin"
+        subtitle={store ? store.label : storesLoading ? 'Chargement…' : 'Magasin non défini'}
         left={<SidebarTrigger className="mt-0.5" />}
-        right={
-          <div className="flex w-full items-center justify-end gap-2">
-            {isManager && (
-              <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-                <DialogTrigger asChild>
-                  <Button size="sm" onClick={startCreate}>
-                    <Plus className="w-4 h-4 mr-2" />
-                    Nouveau
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Créer un magasin</DialogTitle>
-                    <DialogDescription>
-                      Crée un magasin et assigne sa ville (météo) utilisée dans l’app.
-                    </DialogDescription>
-                  </DialogHeader>
-
-                  <div className="grid gap-4">
-                    <div className="grid gap-2">
-                      <Label>Nom</Label>
-                      <Input
-                        value={newLabel}
-                        onChange={(e) => onNewLabelChange(e.target.value)}
-                        placeholder="Ex : Paris-Opéra"
-                        autoComplete="off"
-                      />
-                    </div>
-
-                    <div className="grid gap-2">
-                      <Label>ID (technique)</Label>
-                      <Input
-                        value={newId}
-                        onChange={(e) => setNewId(e.target.value)}
-                        placeholder="Ex : paris_opera"
-                        autoComplete="off"
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        Lettres/chiffres, tiret ou underscore (utilisé pour les assignations d’équipe).
-                      </p>
-                    </div>
-
-                    <div className="grid gap-2">
-                      <Label>Ville</Label>
-                      <WeatherCitySelect value={newCityId} options={cityOptions} onChange={setNewCityId} />
-                    </div>
-                  </div>
-
-                  <DialogFooter>
-                    <Button variant="secondary" onClick={() => setCreateOpen(false)} disabled={saving}>
-                      Annuler
-                    </Button>
-                    <Button onClick={submitCreate} disabled={saving}>
-                      Créer
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            )}
-          </div>
-        }
+        right={isManager ? <Button size="sm" variant="secondary" onClick={refreshDetail} disabled={loadingDetail}>Actualiser</Button> : null}
       />
 
       <main className="px-5 py-6 space-y-4">
@@ -285,106 +226,109 @@ export default function Stores() {
           </section>
         )}
 
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input
-            className="pl-9"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Rechercher (id, nom, ville)"
-            autoComplete="off"
-          />
-        </div>
+        <Card className="rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <StoreIcon className="w-4 h-4 text-primary" />
+            </div>
+            <h2 className="font-semibold text-foreground">Réglages</h2>
+          </div>
 
-        <section className="space-y-3">
-          {storesLoading ? (
-            <div className="text-center py-8 text-muted-foreground">Chargement…</div>
-          ) : filtered.length === 0 ? (
-            <div className="text-center py-10 text-muted-foreground">Aucun magasin.</div>
+          {!storeId ? (
+            <p className="mt-3 text-sm text-muted-foreground">Aucun magasin n’est associé à ton profil.</p>
+          ) : storesLoading ? (
+            <p className="mt-3 text-sm text-muted-foreground">Chargement…</p>
+          ) : !store ? (
+            <p className="mt-3 text-sm text-muted-foreground">Magasin introuvable (id: {storeId}).</p>
           ) : (
-            filtered.map((s) => {
-              const d = drafts[s.id] ?? { label: s.label, city_id: s.city_id };
-              const dirty = isDirty(s.id);
-              return (
-                <div key={s.id} className="bg-card rounded-2xl p-5 border border-border">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold tracking-wide text-muted-foreground">ID</p>
-                      <p className="font-semibold text-foreground truncate">{s.id}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={!isManager}
-                        onClick={() => navigate(`/stores/${s.id}`)}
-                      >
-                        Détail
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={!dirty || !isManager || saving}
-                        onClick={() => openConfirmSave(s.id)}
-                      >
-                        Enregistrer
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={!dirty || saving}
-                        onClick={() => resetDraft(s.id)}
-                        className="text-muted-foreground"
-                      >
-                        Annuler
-                      </Button>
-                    </div>
-                  </div>
+            <div className="mt-4 grid gap-4">
+              <div className="grid gap-2">
+                <Label>Nom du magasin</Label>
+                <Input value={draftLabel} onChange={(e) => setDraftLabel(e.target.value)} disabled={!isManager || saving} />
+              </div>
 
-                  <div className="mt-4 grid gap-4">
-                    <div className="grid gap-2">
-                      <Label>Nom</Label>
-                      <Input
-                        value={d.label}
-                        onChange={(e) => setDraft(s.id, { label: e.target.value })}
-                        disabled={!isManager}
-                      />
-                    </div>
-
-                    <div className="grid gap-2">
-                      <Label>Ville</Label>
-                      <div className={!isManager ? 'opacity-60 pointer-events-none' : undefined}>
-                        <WeatherCitySelect
-                          value={d.city_id}
-                          options={cityOptions}
-                          onChange={(id) => setDraft(s.id, { city_id: id })}
-                        />
-                      </div>
-                    </div>
-                  </div>
+              <div className="grid gap-2">
+                <Label>Ville (météo)</Label>
+                <div className={!isManager ? 'opacity-60 pointer-events-none' : undefined}>
+                  <WeatherCitySelect value={draftCityId} options={cityOptions} onChange={setDraftCityId} />
                 </div>
-              );
-            })
-          )}
-        </section>
-      </main>
+              </div>
 
-      <AlertDialog open={pendingId !== null} onOpenChange={(open) => !open && setPendingId(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirmer les changements</AlertDialogTitle>
-            <AlertDialogDescription>
-              Voulez-vous enregistrer les modifications pour ce magasin ?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={saving}>Annuler</AlertDialogCancel>
-            <AlertDialogAction disabled={saving} onClick={doSave}>
-              Confirmer
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+              <div className="flex items-center justify-end gap-2">
+                <Button
+                  variant="secondary"
+                  disabled={!isDirty || saving || !isManager}
+                  onClick={() => {
+                    setDraftLabel(store.label);
+                    setDraftCityId(store.city_id);
+                  }}
+                >
+                  Annuler
+                </Button>
+                <Button disabled={!isDirty || saving || !isManager} onClick={saveStore}>
+                  Enregistrer
+                </Button>
+              </div>
+            </div>
+          )}
+        </Card>
+
+        <Card className="rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Users className="w-4 h-4 text-primary" />
+            </div>
+            <h2 className="font-semibold text-foreground">Détail magasin</h2>
+            <span className="ml-auto text-xs text-muted-foreground">Actions du jour: {todayISODate()}</span>
+          </div>
+
+          <div className="mt-4 relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              className="pl-9"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Rechercher (membre, action, statut)"
+              autoComplete="off"
+            />
+          </div>
+
+          {loadingDetail ? (
+            <p className="mt-4 text-sm text-muted-foreground">Chargement…</p>
+          ) : filteredMembers.length === 0 ? (
+            <p className="mt-4 text-sm text-muted-foreground">Aucun membre.</p>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {filteredMembers.map((m) => {
+                const list = actionsByUser.get(m.user_id) ?? [];
+                if (q.trim() && list.length === 0) return null;
+                return (
+                  <div key={m.user_id} className="rounded-xl border border-border p-4">
+                    <p className="text-sm font-semibold text-foreground">{m.display_name}</p>
+                    {list.length === 0 ? (
+                      <p className="mt-2 text-sm text-muted-foreground">Aucune action pour aujourd’hui.</p>
+                    ) : (
+                      <ul className="mt-3 space-y-2">
+                        {list.map((a) => (
+                          <li key={a.id} className="rounded-lg bg-secondary px-3 py-2">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="text-sm font-medium text-foreground truncate">{a.title}</p>
+                                <p className="text-xs text-muted-foreground truncate">{a.subtitle}</p>
+                              </div>
+                              <span className="text-xs text-muted-foreground shrink-0">{a.status === 'done' ? 'Fait' : 'À faire'}</span>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+      </main>
     </div>
   );
 }
