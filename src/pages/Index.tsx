@@ -166,6 +166,8 @@ const Index = () => {
 
   const [generating, setGenerating] = useState(false);
 
+  const isManager = !roleLoading && role === 'manager';
+
   const triggerConfetti = useCallback(() => {
     const defaults = { origin: { y: 0.72 }, zIndex: 1000 };
     const colors = [tokenColor('--success'), tokenColor('--info'), tokenColor('--primary')];
@@ -535,28 +537,30 @@ const Index = () => {
               <Card className="rounded-2xl p-5 border border-border bg-card">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-lg font-semibold text-foreground">Actions du jour</h2>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={async () => {
-                      if (generating) return;
-                      setGenerating(true);
-                      try {
-                        const { error } = await supabase.functions.invoke('generate-daily-actions', { body: {} });
-                        if (error) throw error;
-                        await refetchActions();
-                        toast({ title: 'Brief généré', description: '3 tâches du jour ont été mises à jour.' });
-                      } catch (e) {
-                        console.error('generate daily actions failed', e);
-                        toast({ title: 'Erreur', description: 'Impossible de générer les tâches.', variant: 'destructive' });
-                      } finally {
-                        setGenerating(false);
-                      }
-                    }}
-                  >
-                    <Sparkles className="w-4 h-4 mr-2" />
-                    {generating ? 'Génération…' : 'Générer (IA)'}
-                  </Button>
+                  {isManager ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={async () => {
+                        if (generating) return;
+                        setGenerating(true);
+                        try {
+                          const { error } = await supabase.functions.invoke('generate-daily-actions', { body: {} });
+                          if (error) throw error;
+                          await refetchActions();
+                          toast({ title: 'Brief généré', description: '3 tâches du jour ont été mises à jour.' });
+                        } catch (e) {
+                          console.error('generate daily actions failed', e);
+                          toast({ title: 'Erreur', description: 'Impossible de générer les tâches.', variant: 'destructive' });
+                        } finally {
+                          setGenerating(false);
+                        }
+                      }}
+                    >
+                      <Sparkles className="w-4 h-4 mr-2" />
+                      {generating ? 'Génération…' : 'Générer (IA)'}
+                    </Button>
+                  ) : null}
                 </div>
 
                 <div className="mt-4 space-y-3">
@@ -569,7 +573,11 @@ const Index = () => {
                   ) : todaysActions.length === 0 ? (
                     <div>
                       <p className="text-sm font-semibold text-foreground">Aucune tâche pour aujourd’hui</p>
-                      <p className="mt-1 text-sm text-muted-foreground">Clique sur “Générer (IA)” pour créer ton brief.</p>
+                      {isManager ? (
+                        <p className="mt-1 text-sm text-muted-foreground">Clique sur “Générer (IA)” pour créer ton brief.</p>
+                      ) : (
+                        <p className="mt-1 text-sm text-muted-foreground">Ton manager mettra à disposition les tâches.</p>
+                      )}
                     </div>
                   ) : (
                     todaysActions.map((action, idx) => (
@@ -585,6 +593,13 @@ const Index = () => {
                           onClick={() => setActiveActionId(action.id)}
                           sourceText={sourceLabel(action.source)}
                           onUndo={action.status === 'done' ? () => undoDone(action.id) : undefined}
+                          onComplete={action.status === 'pending' ? () => void markDone(action.id) : undefined}
+                          onDelegate={
+                            isManager && action.status === 'pending'
+                              ? () => void updateActionStatus(action.id, 'delegated')
+                              : undefined
+                          }
+                          canDelegate={isManager}
                         />
                       </motion.div>
                     ))
@@ -623,10 +638,15 @@ const Index = () => {
             await markDone(activeAction.id);
             setActiveActionId(null);
           }}
-          onDelegate={async () => {
-            await updateActionStatus(activeAction.id, 'delegated');
-            setActiveActionId(null);
-          }}
+          canDelegate={isManager}
+          onDelegate={
+            isManager
+              ? async () => {
+                  await updateActionStatus(activeAction.id, 'delegated');
+                  setActiveActionId(null);
+                }
+              : undefined
+          }
         />
       )}
 

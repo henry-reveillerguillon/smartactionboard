@@ -9,6 +9,9 @@ interface ActionCardProps {
   index: number;
   sourceText?: string;
   onUndo?: () => void;
+  onComplete?: () => void;
+  onDelegate?: () => void;
+  canDelegate?: boolean;
 }
 
 const categoryConfig: Record<ActionCategory, { 
@@ -33,10 +36,20 @@ const categoryConfig: Record<ActionCategory, {
   },
 };
 
-const ActionCard = ({ action, onClick, index, sourceText, onUndo }: ActionCardProps) => {
+const ActionCard = ({
+  action,
+  onClick,
+  index,
+  sourceText,
+  onUndo,
+  onComplete,
+  onDelegate,
+  canDelegate = true,
+}: ActionCardProps) => {
   const config = categoryConfig[action.category];
   const Icon = config.icon;
   const isDone = action.status === 'done';
+  const showQuickActions = !isDone && (typeof onComplete === 'function' || (canDelegate && typeof onDelegate === 'function'));
 
   return (
     <motion.div
@@ -122,6 +135,38 @@ const ActionCard = ({ action, onClick, index, sourceText, onUndo }: ActionCardPr
           <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0 mt-2" />
         )}
       </div>
+
+      {showQuickActions ? (
+        <div className="mt-3 flex flex-wrap gap-2 justify-end">
+          {canDelegate && typeof onDelegate === 'function' ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelegate();
+              }}
+            >
+              Déléguer
+            </Button>
+          ) : null}
+
+          {typeof onComplete === 'function' ? (
+            <Button
+              type="button"
+              variant="success"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                onComplete();
+              }}
+            >
+              Fait
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </motion.div>
   );
 };
