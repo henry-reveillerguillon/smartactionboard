@@ -1,11 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Store, User as UserIcon, PencilLine, Save, X, LogOut, Trash2 } from "lucide-react";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import {
+  Store,
+  User as UserIcon,
+  PencilLine,
+  Save,
+  X,
+  LogOut,
+  Trash2,
+} from 'lucide-react';
+import { SidebarTrigger } from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,19 +24,23 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { toast } from "@/hooks/use-toast";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { AppHeader } from "@/components/AppHeader";
-import { useAuth } from "@/hooks/useAuth";
-import { useUserRole } from "@/hooks/useUserRole";
-import { useStores } from "@/hooks/useStores";
-import { supabase } from "@/integrations/supabase/client";
+} from '@/components/ui/alert-dialog';
+import { toast } from '@/hooks/use-toast';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { AppHeader } from '@/components/AppHeader';
+import { useAuth } from '@/hooks/useAuth';
+import { useUserRole } from '@/hooks/useUserRole';
+import { useStores } from '@/hooks/useStores';
+import { supabase } from '@/integrations/supabase/client';
 
 const profileSchema = z.object({
-  firstName: z.string().trim().min(1, "Le prénom est requis").max(30, "30 caractères maximum"),
+  firstName: z
+    .string()
+    .trim()
+    .min(1, 'Le prénom est requis')
+    .max(30, '30 caractères maximum'),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -47,19 +59,19 @@ const Profile = () => {
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      firstName: "",
+      firstName: '',
     },
-    mode: "onChange",
+    mode: 'onChange',
   });
 
-  const firstNameValue = form.watch("firstName");
+  const firstNameValue = form.watch('firstName');
 
   useEffect(() => {
-    form.reset({ firstName: (profile?.first_name ?? "").trim() });
+    form.reset({ firstName: (profile?.first_name ?? '').trim() });
   }, [form]);
 
   useEffect(() => {
-    form.reset({ firstName: (profile?.first_name ?? "").trim() });
+    form.reset({ firstName: (profile?.first_name ?? '').trim() });
   }, [form, profile?.first_name]);
 
   const onSubmit = async (values: ProfileFormValues) => {
@@ -68,45 +80,48 @@ const Profile = () => {
       const nextFirstName = values.firstName.trim();
 
       if (!user) return;
-      const { error } = await supabase.from("profiles").update({ first_name: nextFirstName }).eq("user_id", user.id);
+      const { error } = await supabase
+        .from('profiles')
+        .update({ first_name: nextFirstName })
+        .eq('user_id', user.id);
       if (error) throw error;
 
       await refreshProfile();
-      toast({ title: "Profil mis à jour", description: "Prénom synchronisé." });
+      toast({ title: 'Profil mis à jour', description: 'Prénom synchronisé.' });
       setEditing(false);
     } catch (e: any) {
-      console.error("profile update failed", e);
-      toast({ title: "Échec de la mise à jour", description: "Veuillez réessayer." });
+      console.error('profile update failed', e);
+      toast({ title: 'Échec de la mise à jour', description: 'Veuillez réessayer.' });
     } finally {
       setSaving(false);
     }
   };
 
-  const roleLabel = role === "manager" ? "Manager" : "Équipe";
+  const roleLabel = role === 'manager' ? 'Manager' : 'Équipe';
 
   const store = useMemo(() => {
-    const storeId = (profile?.store_id ?? "").trim();
+    const storeId = (profile?.store_id ?? '').trim();
     if (!storeId) return null;
     return getStore(storeId);
   }, [getStore, profile?.store_id]);
 
-  const storeName = store?.label ?? "—";
+  const storeName = store?.label ?? '—';
   const displayName = useMemo(() => {
-    const fn = (profile?.first_name ?? "").trim();
+    const fn = (profile?.first_name ?? '').trim();
     if (fn) return fn;
-    const dn = (profile?.display_name ?? "").trim();
+    const dn = (profile?.display_name ?? '').trim();
     if (dn) return dn;
-    return user?.email?.split("@")[0] ?? "Profil";
+    return user?.email?.split('@')[0] ?? 'Profil';
   }, [profile?.display_name, profile?.first_name, user?.email]);
 
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
       await signOut();
-      navigate("/auth", { replace: true });
+      navigate('/auth', { replace: true });
     } catch (e) {
-      console.error("signOut failed", e);
-      toast({ title: "Déconnexion impossible", description: "Veuillez réessayer." });
+      console.error('signOut failed', e);
+      toast({ title: 'Déconnexion impossible', description: 'Veuillez réessayer.' });
     } finally {
       setSigningOut(false);
     }
@@ -114,14 +129,12 @@ const Profile = () => {
 
   return (
     <div className="app-container">
-            <AppHeader title="Profil" subtitle={roleLoading || authLoading ? "Chargement…" : `${roleLabel} • ${storeName}`} left={<SidebarTrigger className="mt-0.5" />} />
-      <main className="mx-auto w-full max-w-3xl px-4 py-6">
-        <header className="mb-4">
-          <h1 className="text-xl font-semibold">Historique</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Suivi des gains et des actions terminées (agrégé par jour).
-          </p>
-        </header>
+      <AppHeader
+        title="Profil"
+        subtitle={roleLoading || authLoading ? 'Chargement…' : `${roleLabel} • ${storeName}`}
+        left={<SidebarTrigger className="mt-0.5" />}
+        right={null}
+      />
 
       <main className="px-5 py-6 space-y-4">
         <motion.section
@@ -159,7 +172,7 @@ const Profile = () => {
                   variant="ghost"
                   size="icon"
                   onClick={() => setEditing((v) => !v)}
-                  aria-label={editing ? "Fermer l’édition" : "Modifier le profil"}
+                  aria-label={editing ? 'Fermer l’édition' : 'Modifier le profil'}
                   className="text-muted-foreground"
                 >
                   {editing ? <X className="w-5 h-5" /> : <PencilLine className="w-5 h-5" />}
@@ -190,7 +203,7 @@ const Profile = () => {
                           variant="secondary"
                           onClick={() => {
                             form.reset({
-                              firstName: (profile?.first_name ?? "").trim(),
+                              firstName: (profile?.first_name ?? '').trim(),
                             });
                             setEditing(false);
                           }}
@@ -200,7 +213,7 @@ const Profile = () => {
                         </Button>
                         <Button type="submit" disabled={saving || !form.formState.isValid}>
                           <Save className="w-4 h-4 mr-2" />
-                          {saving ? "Enregistrement…" : "Enregistrer"}
+                          {saving ? 'Enregistrement…' : 'Enregistrer'}
                         </Button>
                       </div>
                     </form>
@@ -222,7 +235,9 @@ const Profile = () => {
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-semibold text-foreground">Compte</h2>
-              <p className="text-sm text-muted-foreground mt-1 truncate">{user?.email ?? "—"}</p>
+              <p className="text-sm text-muted-foreground mt-1 truncate">
+                {user?.email ?? '—'}
+              </p>
             </div>
 
             <div className="flex items-center gap-2">
@@ -242,7 +257,9 @@ const Profile = () => {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Annuler</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleSignOut}>Déconnexion</AlertDialogAction>
+                    <AlertDialogAction onClick={handleSignOut}>
+                      Déconnexion
+                    </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
@@ -268,18 +285,18 @@ const Profile = () => {
                         if (!user) return;
                         setDeleting(true);
                         try {
-                          const { error } = await supabase.functions.invoke("delete-account", {
+                          const { error } = await supabase.functions.invoke('delete-account', {
                             body: {},
                           });
                           if (error) throw error;
                           await signOut();
-                          navigate("/auth", { replace: true });
+                          navigate('/auth', { replace: true });
                         } catch (e) {
-                          console.error("delete account failed", e);
+                          console.error('delete account failed', e);
                           toast({
-                            title: "Suppression impossible",
-                            description: "Veuillez réessayer.",
-                            variant: "destructive",
+                            title: 'Suppression impossible',
+                            description: 'Veuillez réessayer.',
+                            variant: 'destructive',
                           });
                         } finally {
                           setDeleting(false);
