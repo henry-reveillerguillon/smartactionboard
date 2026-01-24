@@ -281,6 +281,10 @@ export type Database = {
     Functions: {
       ensure_user_role_row: { Args: { _user_id: string }; Returns: undefined }
       is_manager: { Args: { _user_id: string }; Returns: boolean }
+      is_store_member: {
+        Args: { _manager_user_id: string; _store_id: string; _user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "manager" | "equipe"
