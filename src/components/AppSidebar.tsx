@@ -94,10 +94,6 @@ export function AppSidebar() {
           <>
             <Separator className="my-2" />
             <SidebarGroup>
-              <SidebarGroupLabel className="flex items-center justify-between">
-                <span>Manager</span>
-                <Badge variant="secondary">Manager</Badge>
-              </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {managerItems
