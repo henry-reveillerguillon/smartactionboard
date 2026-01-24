@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,7 +39,20 @@ const onboardingSchema = z.object({
     .min(1, "Le nom est requis")
     .max(30, "30 caractères max"),
   storeId: z.string().trim().min(1, "Choisis un magasin"),
+  role: z.enum(["manager", "equipe"]).default("equipe"),
+  managerInviteCode: z.string().trim().max(80).optional(),
   briefRole: z.enum(["manager", "equipe"]).default("equipe"),
+}).superRefine((val, ctx) => {
+  if (val.role === "manager") {
+    const code = (val.managerInviteCode ?? "").trim();
+    if (!code) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Code manager requis",
+        path: ["managerInviteCode"],
+      });
+    }
+  }
 });
 
 type OnboardingValues = z.infer<typeof onboardingSchema>;
@@ -59,6 +71,8 @@ export default function Onboarding() {
       firstName: "",
       lastName: "",
       storeId: "",
+      role: "equipe",
+      managerInviteCode: "",
       briefRole: "equipe",
     },
     mode: "onSubmit",
@@ -83,6 +97,8 @@ export default function Onboarding() {
         firstName: (profile.first_name ?? "").trim(),
         lastName: (profile.last_name ?? "").trim(),
         storeId: (profile.store_id ?? "").trim(),
+        role: "equipe",
+        managerInviteCode: "",
         briefRole: "equipe",
       });
     }
@@ -120,7 +136,6 @@ export default function Onboarding() {
       first_name: values.firstName.trim(),
       last_name: values.lastName.trim(),
       store_id: values.storeId.trim(),
-      onboarding_completed_at: new Date().toISOString(),
     };
 
     const write = existingProfile
@@ -137,10 +152,31 @@ export default function Onboarding() {
       return;
     }
 
-    // Ensure auth context sees the updated onboarding_completed_at (prevents redirect loops).
-    await refreshProfile();
+    // 2) Apply role selection.
+    // NOTE: direct role writes are blocked by RLS. We must go through a backend function.
+    const { error: roleErr } = await supabase.functions.invoke("set-role-with-invite", {
+      body: {
+        role: values.role,
+        inviteCode: values.role === "manager" ? (values.managerInviteCode ?? "").trim() : undefined,
+      },
+    });
+    if (roleErr) {
+      let msg = "Impossible d’appliquer le rôle. Réessaie.";
+      // Try to extract the JSON error returned by the function.
+      const anyErr = roleErr as any;
+      if (anyErr?.context && typeof anyErr.context.json === 'function') {
+        try {
+          const body = await anyErr.context.json();
+          if (body?.error === 'Invalid invite code') msg = 'Code manager invalide';
+        } catch {
+          // ignore
+        }
+      }
+      toast({ title: "Erreur", description: msg, variant: "destructive" });
+      return;
+    }
 
-    // 2) Brief tone preference (non-privileged) stored in user_preferences.
+    // 3) Brief tone preference (non-privileged) stored in user_preferences.
     await supabase.from("user_preferences").upsert(
       {
         user_id: user.id,
@@ -148,6 +184,15 @@ export default function Onboarding() {
       },
       { onConflict: "user_id" },
     );
+
+    // 4) Mark onboarding complete last (prevents being considered onboarded if role failed).
+    await supabase
+      .from("profiles")
+      .update({ onboarding_completed_at: new Date().toISOString() })
+      .eq("user_id", user.id);
+
+    // Ensure auth context sees the updated onboarding_completed_at (prevents redirect loops).
+    await refreshProfile();
 
     toast({
       title: "C’est bon",
@@ -254,6 +299,63 @@ export default function Onboarding() {
                     </FormItem>
                   )}
                 />
+
+                <FormField
+                  control={form.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem className="rounded-xl border border-border bg-background/40 p-4">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="min-w-0">
+                          <FormLabel>Ton rôle</FormLabel>
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            “Manager” nécessite un code d’invitation.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <Button
+                          type="button"
+                          variant={field.value === "manager" ? "default" : "secondary"}
+                          onClick={() => field.onChange("manager")}
+                        >
+                          Manager
+                        </Button>
+                        <Button
+                          type="button"
+                          variant={field.value === "equipe" ? "default" : "secondary"}
+                          onClick={() => field.onChange("equipe")}
+                        >
+                          Équipe
+                        </Button>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {form.watch("role") === "manager" ? (
+                  <FormField
+                    control={form.control}
+                    name="managerInviteCode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Code manager</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Code d’invitation"
+                            autoComplete="one-time-code"
+                            inputMode="text"
+                            maxLength={80}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ) : null}
 
                 <FormField
                   control={form.control}
