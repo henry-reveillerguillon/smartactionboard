@@ -22,7 +22,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -62,6 +62,7 @@ export default function Onboarding() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const from = (location.state as any)?.from?.pathname as string | undefined;
   const prefRoleRaw = (location.state as any)?.prefRole;
@@ -217,7 +218,7 @@ export default function Onboarding() {
             Finalise ton compte
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Renseigne ton nom, ton magasin de référence, et choisis le ton du brief.
+            Renseigne ton nom et ton magasin de référence.
           </p>
 
           <div className="mt-5">
@@ -359,40 +360,53 @@ export default function Onboarding() {
                   />
                 ) : null}
 
-                <FormField
-                  control={form.control}
-                  name="briefRole"
-                  render={({ field }) => (
-                    <FormItem className="rounded-xl border border-border bg-background/40 p-4">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="min-w-0">
-                          <FormLabel>Ton du brief</FormLabel>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            Change uniquement le style du brief (pas les droits).
-                          </p>
-                        </div>
-                      </div>
+                <div className="pt-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="h-auto px-0 py-1 text-muted-foreground"
+                    onClick={() => setShowAdvanced((v) => !v)}
+                  >
+                    {showAdvanced ? "Masquer les options avancées" : "Options avancées"}
+                  </Button>
+                </div>
 
-                      <div className="mt-3 grid grid-cols-2 gap-2">
-                        <Button
-                          type="button"
-                          variant={field.value === "manager" ? "default" : "secondary"}
-                          onClick={() => field.onChange("manager")}
-                        >
-                          Manager
-                        </Button>
-                        <Button
-                          type="button"
-                          variant={field.value === "equipe" ? "default" : "secondary"}
-                          onClick={() => field.onChange("equipe")}
-                        >
-                          Équipe
-                        </Button>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {showAdvanced ? (
+                  <FormField
+                    control={form.control}
+                    name="briefRole"
+                    render={({ field }) => (
+                      <FormItem className="rounded-xl border border-border bg-background/40 p-4">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="min-w-0">
+                            <FormLabel>Ton du brief</FormLabel>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              Change uniquement le style du brief (pas les droits).
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 grid grid-cols-2 gap-2">
+                          <Button
+                            type="button"
+                            variant={field.value === "manager" ? "default" : "secondary"}
+                            onClick={() => field.onChange("manager")}
+                          >
+                            Manager
+                          </Button>
+                          <Button
+                            type="button"
+                            variant={field.value === "equipe" ? "default" : "secondary"}
+                            onClick={() => field.onChange("equipe")}
+                          >
+                            Équipe
+                          </Button>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ) : null}
 
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
                   {isSubmitting ? "Enregistrement…" : "Terminer"}
