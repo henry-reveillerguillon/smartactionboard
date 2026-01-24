@@ -322,54 +322,6 @@ export default function Onboarding() {
                   />
                 ) : null}
 
-                <div className="pt-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="h-auto px-0 py-1 text-muted-foreground"
-                    onClick={() => setShowAdvanced((v) => !v)}
-                  >
-                    {showAdvanced ? "Masquer les options avancées" : "Options avancées"}
-                  </Button>
-                </div>
-
-                {showAdvanced ? (
-                  <FormField
-                    control={form.control}
-                    name="briefRole"
-                    render={({ field }) => (
-                      <FormItem className="rounded-xl border border-border bg-background/40 p-4">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="min-w-0">
-                            <FormLabel>Ton du brief</FormLabel>
-                            <p className="mt-1 text-sm text-muted-foreground">
-                              Change uniquement le style du brief (pas les droits).
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="mt-3 grid grid-cols-2 gap-2">
-                          <Button
-                            type="button"
-                            variant={field.value === "manager" ? "default" : "secondary"}
-                            onClick={() => field.onChange("manager")}
-                          >
-                            Manager
-                          </Button>
-                          <Button
-                            type="button"
-                            variant={field.value === "equipe" ? "default" : "secondary"}
-                            onClick={() => field.onChange("equipe")}
-                          >
-                            Équipe
-                          </Button>
-                        </div>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                ) : null}
-
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
                   {isSubmitting ? "Enregistrement…" : "Terminer"}
                 </Button>
