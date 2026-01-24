@@ -11,7 +11,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { UserRound, ChevronRight, Clock, Sparkles, RefreshCw } from 'lucide-react';
+import { UserRound, ChevronRight, Clock, Sparkles } from 'lucide-react';
 import { type WeatherKind } from '@/components/WeatherCitySelect';
 import { WeatherPill } from '@/components/WeatherPill';
 import {
@@ -424,6 +424,28 @@ const Index = () => {
         title="Accueil"
         subtitle={activeStoreLabel}
         left={<SidebarTrigger className="mt-0.5" />}
+        chips={
+          <>
+            <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
+              {briefRole === 'manager' ? 'Manager' : 'Équipe'}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
+              <Clock className="h-3.5 w-3.5" />
+              Brief {briefTime}
+            </span>
+          </>
+        }
+        right={
+          <WeatherPill
+            storeLabel={activeStoreLabel}
+            label={headerWeatherLabel}
+            onRefresh={refreshWeather}
+            onOpenDetails={openWeatherDetails}
+            refreshing={refreshingWeather}
+            meta={weatherUpdatedAt ? `MAJ ${formatHHMM(weatherUpdatedAt)}` : undefined}
+            className="w-full sm:w-[320px]"
+          />
+        }
       />
 
       <main className="px-5 py-6">
@@ -455,37 +477,6 @@ const Index = () => {
                       <p className="text-sm text-muted-foreground">
                         {briefLine(briefRole as UserRole, headerWeatherLabel.kind)}
                       </p>
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                          {briefRole === 'manager' ? 'Manager' : 'Équipe'}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                          <Clock className="h-3.5 w-3.5" />
-                          Brief {briefTime}
-                        </span>
-                      </div>
-
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <WeatherPill
-                          storeLabel={activeStoreLabel}
-                          label={headerWeatherLabel}
-                          onRefresh={refreshWeather}
-                          onOpenDetails={openWeatherDetails}
-                          refreshing={refreshingWeather}
-                          className="max-w-full"
-                        />
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => refreshWeather()}
-                          disabled={refreshingWeather}
-                        >
-                          <RefreshCw className={"mr-2 h-4 w-4 " + (refreshingWeather ? 'animate-spin' : '')} />
-                          Actualiser
-                        </Button>
-                      </div>
-
                       {weatherError && (
                         <p className="mt-1 text-xs text-muted-foreground">
                           Météo indisponible (fallback). Appuie sur “Actualiser” pour réessayer.
