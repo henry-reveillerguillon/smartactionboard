@@ -17,7 +17,7 @@ import { WeatherPill } from '@/components/WeatherPill';
 import {
   getStoredBriefTime,
 } from '@/lib/weatherPrefs';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { cityWeatherOptions } from '@/lib/weatherCities';
 import type { UserRole } from '@/lib/briefTone';
 import { briefLine } from '@/lib/briefTone';
@@ -199,25 +199,28 @@ const Index = () => {
     [updateActionStatus],
   );
 
-  const refreshWeather = useCallback(async () => {
+  const refreshWeather = useCallback(async (opts?: { force?: boolean }) => {
     if (refreshingWeather) return;
+    const force = opts?.force === true;
     setRefreshingWeather(true);
     setWeatherError(null);
     try {
-      // 1) Use cache if still fresh (10 min)
-      const cacheRaw = typeof window !== 'undefined' ? window.localStorage.getItem(weatherCacheKey(selectedCity.id)) : null;
-      if (cacheRaw) {
-        const parsed = JSON.parse(cacheRaw) as {
-          tempC?: number;
-          kind?: WeatherKind;
-          fetchedAt?: string;
-        };
-        const fetchedAtMs = parsed.fetchedAt ? Date.parse(parsed.fetchedAt) : NaN;
-        const fresh = Number.isFinite(fetchedAtMs) && Date.now() - fetchedAtMs < WEATHER_CACHE_TTL_MS;
-        if (fresh && typeof parsed.tempC === 'number' && typeof parsed.kind === 'string') {
-          setLiveWeather({ tempC: parsed.tempC, kind: parsed.kind });
-          setWeatherUpdatedAt(new Date(fetchedAtMs));
-          return;
+      if (!force) {
+        // 1) Use cache if still fresh (10 min)
+        const cacheRaw = typeof window !== 'undefined' ? window.localStorage.getItem(weatherCacheKey(selectedCity.id)) : null;
+        if (cacheRaw) {
+          const parsed = JSON.parse(cacheRaw) as {
+            tempC?: number;
+            kind?: WeatherKind;
+            fetchedAt?: string;
+          };
+          const fetchedAtMs = parsed.fetchedAt ? Date.parse(parsed.fetchedAt) : NaN;
+          const fresh = Number.isFinite(fetchedAtMs) && Date.now() - fetchedAtMs < WEATHER_CACHE_TTL_MS;
+          if (fresh && typeof parsed.tempC === 'number' && typeof parsed.kind === 'string') {
+            setLiveWeather({ tempC: parsed.tempC, kind: parsed.kind });
+            setWeatherUpdatedAt(new Date(fetchedAtMs));
+            return;
+          }
         }
       }
 
@@ -258,6 +261,14 @@ const Index = () => {
       setRefreshingWeather(false);
     }
   }, [refreshingWeather, selectedCity.id, selectedCity.latitude, selectedCity.longitude]);
+
+  const location = useLocation();
+
+  // Refresh weather on every page load / route change
+  useEffect(() => {
+    void refreshWeather({ force: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, selectedCity.id]);
 
   // Auto-refresh weather when the user returns to the app (only if cache expired)
   useEffect(() => {
@@ -682,7 +693,13 @@ const Index = () => {
                   </p>
                 </div>
 
-                <Button type="button" variant="secondary" size="sm" className="rounded-full" onClick={refreshWeather}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="rounded-full"
+                  onClick={() => void refreshWeather({ force: true })}
+                >
                   Actualiser
                 </Button>
               </div>
