@@ -13,6 +13,7 @@ import Stats from "./pages/Stats";
 import Profile from "./pages/Profile";
 import TeamTracking from "./pages/TeamTracking";
 import Stores from "./pages/Stores";
+import Notifications from "./pages/Notifications";
 import Logout from "./pages/Logout";
 import NotFound from "./pages/NotFound";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -118,6 +119,19 @@ const AnimatedRoutes = () => {
               <RequireAuth>
                 <RequireOnboarding>
                   <Stores />
+                </RequireOnboarding>
+              </RequireAuth>
+            </PageTransition>
+          }
+        />
+
+        <Route
+          path="/notifications"
+          element={
+            <PageTransition>
+              <RequireAuth>
+                <RequireOnboarding>
+                  <Notifications />
                 </RequireOnboarding>
               </RequireAuth>
             </PageTransition>

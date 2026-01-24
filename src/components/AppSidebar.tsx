@@ -1,8 +1,9 @@
-import { Home, BarChart3, User, Users, Store } from "lucide-react";
+import { Home, BarChart3, User, Users, Store, Bell } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { useUnreadNotificationsCount } from "@/hooks/useNotifications";
 
 import {
   Sidebar,
@@ -26,10 +27,12 @@ type MenuItem = {
 export function AppSidebar() {
   const { role, loading } = useUserRole();
   const { isMobile, setOpenMobile } = useSidebar();
+  const { count: unreadCount } = useUnreadNotificationsCount();
 
   const navItems: MenuItem[] = [
     { title: "Accueil", url: "/", icon: Home, show: true },
     { title: "Statistiques", url: "/stats", icon: BarChart3, show: true },
+    { title: "Notifications", url: "/notifications", icon: Bell, show: true },
     { title: "Profil", url: "/profile", icon: User, show: true },
   ];
 
@@ -75,7 +78,10 @@ export function AppSidebar() {
                         activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                       >
                         <item.icon className="h-4 w-4" />
-                        <span>{item.title}</span>
+                        <span className="flex-1">{item.title}</span>
+                        {item.url === "/notifications" && unreadCount > 0 ? (
+                          <Badge variant="secondary">{unreadCount > 99 ? "99+" : unreadCount}</Badge>
+                        ) : null}
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
