@@ -409,7 +409,7 @@ const Index = () => {
     <div className="min-h-dvh bg-background text-foreground">
       {/* Header */}
       <AppHeader
-        title="Accueil"
+        title="NovaRetail - Smart Action Board"
         subtitle={activeStoreLabel}
         left={<SidebarTrigger className="mt-0.5" />}
         right={
