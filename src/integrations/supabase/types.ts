@@ -180,6 +180,7 @@ export type Database = {
       }
       stores: {
         Row: {
+          brief_time: string
           city_id: string
           created_at: string
           id: string
@@ -187,6 +188,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          brief_time?: string
           city_id: string
           created_at?: string
           id: string
@@ -194,6 +196,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          brief_time?: string
           city_id?: string
           created_at?: string
           id?: string
