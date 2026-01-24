@@ -38,14 +38,20 @@ type MembershipRow = {
 
 const uuidSchema = z.string().uuid();
 
-export function TeamManagementCard({ managerUserId }: { managerUserId: string }) {
+export function TeamManagementCard({
+  managerUserId,
+  defaultStoreId,
+}: {
+  managerUserId: string;
+  defaultStoreId?: string | null;
+}) {
   const { stores, loading: storesLoading, getStore } = useStores();
   const [loading, setLoading] = useState(false);
   const [directory, setDirectory] = useState<DirectoryUser[]>([]);
   const [memberships, setMemberships] = useState<MembershipRow[]>([]);
 
   const [selectedUserId, setSelectedUserId] = useState<string>('');
-  const [selectedStoreId, setSelectedStoreId] = useState<string>('paris_opera');
+  const [selectedStoreId, setSelectedStoreId] = useState<string>(defaultStoreId ?? '');
 
   const [removal, setRemoval] = useState<null | { membershipId: string; memberUserId: string }>(null);
 
@@ -83,6 +89,16 @@ export function TeamManagementCard({ managerUserId }: { managerUserId: string })
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  // Keep a sensible default store selected (single-store UX).
+  useEffect(() => {
+    if (selectedStoreId) return;
+    if (defaultStoreId) {
+      setSelectedStoreId(defaultStoreId);
+      return;
+    }
+    if (stores[0]?.id) setSelectedStoreId(stores[0].id);
+  }, [defaultStoreId, selectedStoreId, stores]);
 
   const assignStore = useCallback(async () => {
     const uid = uuidSchema.safeParse(selectedUserId);
