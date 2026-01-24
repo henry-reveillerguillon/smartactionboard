@@ -98,7 +98,14 @@ const Index = () => {
   const { role, loading: roleLoading } = useUserRole();
   const { briefRole } = useBriefRole();
   const { stores, getStore } = useStores();
-  const { actions: dbActions, loading: actionsLoading, updateActionStatus, refetch: refetchActions, completedActions: dbCompleted } = useActions();
+  const {
+    actions: dbActions,
+    loading: actionsLoading,
+    updateActionStatus,
+    delegateAction,
+    refetch: refetchActions,
+    completedActions: dbCompleted,
+  } = useActions();
 
   const [cityWeatherId, setCityWeatherId] = useState<string>(() => cityWeatherOptions[0].id);
   const [briefTime, setBriefTime] = useState(() => getStoredBriefTime('08:30'));
@@ -610,7 +617,12 @@ const Index = () => {
                           onComplete={action.status === 'pending' ? () => void markDone(action.id) : undefined}
                           onDelegate={
                             isManager && action.status === 'pending'
-                              ? () => void updateActionStatus(action.id, 'delegated')
+                              ? async () => {
+                                  const { error } = await delegateAction(action.id);
+                                  if (error) {
+                                    toast({ title: 'Échec', description: 'Impossible de déléguer la tâche.' });
+                                  }
+                                }
                               : undefined
                           }
                           canDelegate={isManager}
@@ -656,7 +668,11 @@ const Index = () => {
           onDelegate={
             isManager
               ? async () => {
-                  await updateActionStatus(activeAction.id, 'delegated');
+                  const { error } = await delegateAction(activeAction.id);
+                  if (error) {
+                    toast({ title: 'Échec', description: 'Impossible de déléguer la tâche.' });
+                    return;
+                  }
                   setActiveActionId(null);
                 }
               : undefined

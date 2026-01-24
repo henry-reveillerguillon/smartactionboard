@@ -6,7 +6,7 @@ import { initialActions } from '@/data/actions';
 import { useUserRole } from '@/hooks/useUserRole';
 
 export const useActions = () => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { role } = useUserRole();
   const [actions, setActions] = useState<Action[]>([]);
   const [loading, setLoading] = useState(true);
@@ -109,6 +109,28 @@ export const useActions = () => {
     return { error };
   };
 
+  // Manager-only: convert a personal action into a delegated team action so equipe can see it.
+  const delegateAction = async (actionId: string) => {
+    if (!user) return { error: new Error('Not authenticated') };
+    const storeId = (profile?.store_id ?? '').trim();
+    if (!storeId) return { error: new Error('Store is missing on profile') };
+
+    const updates: any = {
+      status: 'delegated',
+      scope: 'team',
+      manager_user_id: user.id,
+      store_id: storeId,
+    };
+
+    const { error } = await supabase.from('actions').update(updates).eq('id', actionId);
+
+    if (!error) {
+      setActions((prev) => prev.map((a) => (a.id === actionId ? { ...a, ...updates } : a)));
+    }
+
+    return { error };
+  };
+
   useEffect(() => {
     fetchActions();
   }, [fetchActions]);
@@ -122,6 +144,7 @@ export const useActions = () => {
     pendingActions,
     completedActions,
     updateActionStatus,
+    delegateAction,
     refetch: fetchActions
   };
 };
