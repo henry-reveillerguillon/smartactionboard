@@ -7,10 +7,21 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { toast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
+import { Check, X } from "lucide-react";
+import { TeamManagementCard } from "@/components/TeamManagementCard";
 
 type MembershipRow = {
   member_user_id: string;
@@ -33,6 +44,20 @@ type ActionRow = {
   created_at: string;
 };
 
+type RoleRequestRow = {
+  id: string;
+  user_id: string;
+  requested_role: "manager" | "equipe";
+  status: string;
+  created_at: string;
+  updated_at: string;
+  // enriched
+  display_name: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  store_label: string | null;
+};
+
 function todayISODate() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -49,6 +74,44 @@ export default function TeamTracking() {
   const [memberships, setMemberships] = useState<MembershipRow[]>([]);
   const [directoryById, setDirectoryById] = useState<Map<string, DirectoryUser>>(new Map());
   const [actions, setActions] = useState<ActionRow[]>([]);
+
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const roleRequestsQuery = useQuery({
+    queryKey: ["role-requests", "pending"],
+    enabled: isManager,
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("role-requests-admin", {
+        body: { action: "list", status: "pending" },
+      });
+      if (error) throw error;
+      return (data?.requests ?? []) as RoleRequestRow[];
+    },
+  });
+
+  const decideRoleRequest = async (requestId: string, decision: "approve" | "reject") => {
+    setBusyId(requestId);
+    try {
+      const { error } = await supabase.functions.invoke("role-requests-admin", {
+        body: { action: "decide", requestId, decision },
+      });
+      if (error) throw error;
+
+      toast({
+        title: decision === "approve" ? "Approuvée" : "Refusée",
+        description: "La demande a été mise à jour.",
+      });
+      await roleRequestsQuery.refetch();
+    } catch {
+      toast({
+        title: "Échec",
+        description: "Impossible de mettre à jour la demande.",
+        variant: "destructive",
+      });
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const refresh = async (nextStoreId?: string) => {
     if (!user) return;
@@ -191,11 +254,18 @@ export default function TeamTracking() {
   return (
     <div className="app-container">
       <AppHeader
-        title="Suivi équipe"
+        title="Équipe"
         subtitle={storeId ? `${currentStoreLabel} • ${todayISODate()}` : "Choisir un magasin"}
         left={<SidebarTrigger className="mt-0.5" />}
         right={
-          <Button variant="secondary" size="sm" onClick={() => refresh()} disabled={loading || !storeId}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={async () => {
+              await Promise.all([refresh(), roleRequestsQuery.refetch()]);
+            }}
+            disabled={loading || !storeId || roleRequestsQuery.isFetching}
+          >
             <RefreshCw className={"mr-2 h-4 w-4 " + (loading ? "animate-spin" : "")} />
             Actualiser
           </Button>
@@ -316,6 +386,73 @@ export default function TeamTracking() {
             </div>
           )}
         </Card>
+
+        <Card className="rounded-2xl border-border bg-card p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-foreground">Demandes manager</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Approuver ou refuser les demandes.</p>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            {roleRequestsQuery.isLoading ? (
+              <p className="text-sm text-muted-foreground">Chargement…</p>
+            ) : roleRequestsQuery.isError ? (
+              <p className="text-sm text-destructive">Erreur de chargement.</p>
+            ) : (roleRequestsQuery.data ?? []).length === 0 ? (
+              <p className="text-sm text-muted-foreground">Aucune demande en attente.</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Utilisateur</TableHead>
+                    <TableHead>Magasin</TableHead>
+                    <TableHead>Demande</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {(roleRequestsQuery.data ?? []).map((r) => {
+                    const name =
+                      [r.first_name, r.last_name].filter(Boolean).join(" ") ||
+                      r.display_name ||
+                      r.user_id.slice(0, 8);
+                    const disabled = busyId === r.id;
+                    return (
+                      <TableRow key={r.id}>
+                        <TableCell className="font-medium text-foreground">{name}</TableCell>
+                        <TableCell className="text-muted-foreground">{r.store_label ?? "—"}</TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {r.requested_role === "manager" ? "Manager" : "Équipe"}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="inline-flex items-center gap-2">
+                            <Button size="sm" onClick={() => decideRoleRequest(r.id, "approve")} disabled={disabled}>
+                              <Check className="mr-2 h-4 w-4" />
+                              Approuver
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => decideRoleRequest(r.id, "reject")}
+                              disabled={disabled}
+                            >
+                              <X className="mr-2 h-4 w-4" />
+                              Refuser
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            )}
+          </div>
+        </Card>
+
+        {user?.id ? <TeamManagementCard managerUserId={user.id} /> : null}
       </main>
     </div>
   );
