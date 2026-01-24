@@ -64,6 +64,8 @@ export default function Onboarding() {
   const location = useLocation();
 
   const from = (location.state as any)?.from?.pathname as string | undefined;
+  const prefRoleRaw = (location.state as any)?.prefRole;
+  const prefRole = prefRoleRaw === 'manager' || prefRoleRaw === 'equipe' ? prefRoleRaw : undefined;
 
   const form = useForm<OnboardingValues>({
     resolver: zodResolver(onboardingSchema),
@@ -71,7 +73,7 @@ export default function Onboarding() {
       firstName: "",
       lastName: "",
       storeId: "",
-      role: "equipe",
+      role: prefRole ?? "equipe",
       managerInviteCode: "",
       briefRole: "equipe",
     },
@@ -97,13 +99,13 @@ export default function Onboarding() {
         firstName: (profile.first_name ?? "").trim(),
         lastName: (profile.last_name ?? "").trim(),
         storeId: (profile.store_id ?? "").trim(),
-        role: "equipe",
+        role: prefRole ?? "equipe",
         managerInviteCode: "",
         briefRole: "equipe",
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile]);
+  }, [profile, prefRole]);
 
   // Must be authenticated to onboard (route is already behind RequireAuth, but keep this safe).
   if (!loading && !user) {
