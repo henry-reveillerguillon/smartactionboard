@@ -13,6 +13,8 @@ import Stats from "./pages/Stats";
 import Profile from "./pages/Profile";
 import RoleRequests from "./pages/RoleRequests";
 import TeamTracking from "./pages/TeamTracking";
+import Stores from "./pages/Stores";
+import StoreDetail from "./pages/StoreDetail";
 import Logout from "./pages/Logout";
 import NotFound from "./pages/NotFound";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -87,7 +89,7 @@ const AnimatedRoutes = () => {
           }
         />
         <Route
-          path="/role-requests"
+          path="/role-management"
           element={
             <PageTransition>
               <RequireAuth>
@@ -105,6 +107,31 @@ const AnimatedRoutes = () => {
               <RequireAuth>
                 <RequireOnboarding>
                   <TeamTracking />
+                </RequireOnboarding>
+              </RequireAuth>
+            </PageTransition>
+          }
+        />
+
+        <Route
+          path="/stores"
+          element={
+            <PageTransition>
+              <RequireAuth>
+                <RequireOnboarding>
+                  <Stores />
+                </RequireOnboarding>
+              </RequireAuth>
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/stores/:storeId"
+          element={
+            <PageTransition>
+              <RequireAuth>
+                <RequireOnboarding>
+                  <StoreDetail />
                 </RequireOnboarding>
               </RequireAuth>
             </PageTransition>

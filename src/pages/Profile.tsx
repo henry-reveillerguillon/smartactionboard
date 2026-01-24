@@ -253,13 +253,13 @@ const Profile = () => {
                     <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                       <ClipboardList className="w-4 h-4 text-primary" />
                     </div>
-                    <h2 className="font-semibold text-foreground">Demandes de rôle</h2>
+                    <h2 className="font-semibold text-foreground">Gestion de rôle</h2>
                   </div>
                   <p className="text-sm text-muted-foreground mt-2">
                     Approuver ou refuser les demandes “manager”.
                   </p>
                 </div>
-                <Button variant="secondary" size="sm" onClick={() => navigate('/role-requests')}>
+                <Button variant="secondary" size="sm" onClick={() => navigate('/role-management')}>
                   Ouvrir
                 </Button>
               </div>
