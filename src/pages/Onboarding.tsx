@@ -158,14 +158,14 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="app-container">
       <AppHeader
         title="Onboarding"
         subtitle="Quelques infos pour personnaliser ton expérience"
       />
 
-      <main className="mx-auto w-full max-w-md px-4 pb-10">
-        <Card className="mt-4 rounded-2xl border-border bg-card p-5">
+      <main className="px-5 py-6">
+        <Card className="mx-auto w-full max-w-md rounded-2xl border-border bg-card p-5">
           <h2 className="text-base font-semibold text-foreground">
             Finalise ton compte
           </h2>

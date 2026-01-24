@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Sparkles, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { AppHeader } from '@/components/AppHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { z } from 'zod';
@@ -113,32 +114,10 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      {/* Header */}
-      <header className="safe-top px-6 py-8 text-center">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary flex items-center justify-center"
-        >
-          <Sparkles className="w-8 h-8 text-primary-foreground" />
-        </motion.div>
-        <motion.h1
-          initial={{ y: 10, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.1 }}
-          className="text-2xl font-bold text-foreground"
-        >
-          NovaRetail
-        </motion.h1>
-        <motion.p
-          initial={{ y: 10, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="text-muted-foreground mt-1"
-        >
-          Actions intelligentes pour responsables de magasin
-        </motion.p>
-      </header>
+      <AppHeader
+        title={isLogin ? 'Se connecter' : 'Créer un compte'}
+        subtitle="NovaRetail"
+      />
 
       {/* Form */}
       <motion.main
@@ -148,9 +127,11 @@ const Auth = () => {
         className="flex-1 px-6 pb-8"
       >
         <div className="max-w-md mx-auto">
-          <h2 className="text-xl font-semibold text-foreground mb-6">
-            {isLogin ? 'Se connecter' : 'Créer un compte'}
-          </h2>
+          <div className="flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center">
+              <Sparkles className="w-6 h-6 text-primary-foreground" />
+            </div>
+          </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="relative">
