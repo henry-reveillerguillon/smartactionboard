@@ -151,9 +151,7 @@ export default function TeamTracking() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isManager, storeId]);
 
-  if (!authLoading && !user) return <Navigate to="/auth" replace />;
-  if (!roleLoading && role !== "manager") return <Navigate to="/" replace />;
-
+  // IMPORTANT: keep all hooks unconditional (no early returns before hooks)
   const memberList = useMemo(() => {
     const uniq = new Map<string, { user_id: string; display_name: string }>();
     for (const m of memberships) {
@@ -186,6 +184,9 @@ export default function TeamTracking() {
     const found = storeOptions.find((s) => s.id === storeId);
     return found?.label ?? storeId ?? "—";
   }, [storeId, storeOptions]);
+
+  if (!authLoading && !user) return <Navigate to="/auth" replace />;
+  if (!roleLoading && role !== "manager") return <Navigate to="/" replace />;
 
   return (
     <div className="app-container">
