@@ -3,9 +3,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { Action, ActionCategory, ActionStatus } from '@/types/action';
 import { useAuth } from './useAuth';
 import { initialActions } from '@/data/actions';
+import { useUserRole } from '@/hooks/useUserRole';
 
 export const useActions = () => {
   const { user } = useAuth();
+  const { role } = useUserRole();
   const [actions, setActions] = useState<Action[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -16,11 +18,17 @@ export const useActions = () => {
       return;
     }
 
-    const { data, error } = await supabase
-      .from('actions')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: true });
+    let query = supabase.from('actions').select('*').order('created_at', { ascending: true });
+
+    // Équipe doit aussi voir les actions déléguées (scope='team') autorisées par RLS.
+    // Manager garde la vue "mes actions" ici (les vues équipe sont ailleurs).
+    if (role === 'equipe') {
+      query = query.or(`user_id.eq.${user.id},scope.eq.team`);
+    } else {
+      query = query.eq('user_id', user.id);
+    }
+
+    const { data, error } = await query;
 
     if (error) {
       console.error('Error fetching actions:', error);
@@ -35,7 +43,7 @@ export const useActions = () => {
       setActions(data.map(mapDbAction));
     }
     setLoading(false);
-  }, [user]);
+  }, [user, role]);
 
   const seedActions = async () => {
     if (!user) return;
