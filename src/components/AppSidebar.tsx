@@ -1,4 +1,4 @@
-import { Home, BarChart3, User, ShieldCheck } from "lucide-react";
+import { Home, BarChart3, User, ShieldCheck, Users, Store } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Badge } from "@/components/ui/badge";
@@ -35,9 +35,21 @@ export function AppSidebar() {
 
   const managerItems: MenuItem[] = [
     {
-      title: "Demandes de rôle",
-      url: "/role-requests",
+      title: "Gestion de rôle",
+      url: "/role-management",
       icon: ShieldCheck,
+      show: !loading && role === "manager",
+    },
+    {
+      title: "Suivi équipe",
+      url: "/team",
+      icon: Users,
+      show: !loading && role === "manager",
+    },
+    {
+      title: "Gestion magasin",
+      url: "/stores",
+      icon: Store,
       show: !loading && role === "manager",
     },
   ];
