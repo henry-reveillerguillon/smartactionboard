@@ -1,5 +1,4 @@
 import { Navigate } from "react-router-dom";
-
 import { AppHeader } from "@/components/AppHeader";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/useAuth";
@@ -11,9 +10,6 @@ export default function TeamTracking() {
   const { role, loading: roleLoading } = useUserRole();
 
   const isManager = !roleLoading && role === "manager";
-
-  if (!authLoading && !user) return <Navigate to="/auth" replace />;
-  if (!roleLoading && role !== "manager") return <Navigate to="/" replace />;
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
