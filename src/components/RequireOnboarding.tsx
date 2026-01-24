@@ -2,7 +2,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Navigate, useLocation } from "react-router-dom";
 
 export function RequireOnboarding({ children }: { children: JSX.Element }) {
-  const { profile, loading } = useAuth();
+  const { session, profile, loading } = useAuth();
   const location = useLocation();
 
   // Keep behavior consistent with RequireAuth while auth/profile is initializing.
@@ -17,6 +17,12 @@ export function RequireOnboarding({ children }: { children: JSX.Element }) {
   // Never block the onboarding/auth routes themselves.
   if (location.pathname === "/auth" || location.pathname === "/onboarding") {
     return children;
+  }
+
+  // Safety: if the user isn't authenticated, never send them to onboarding.
+  // (This avoids confusing loops like "/" -> "/onboarding" when the session is missing.)
+  if (!session) {
+    return <Navigate to="/auth" replace state={{ from: location }} />;
   }
 
   const isOnboarded = Boolean(profile?.onboarding_completed_at);
