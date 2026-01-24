@@ -11,8 +11,9 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { UserRound, ChevronRight, Clock, Sparkles } from 'lucide-react';
+import { UserRound, ChevronRight, Clock, Sparkles, RefreshCw } from 'lucide-react';
 import { type WeatherKind } from '@/components/WeatherCitySelect';
+import { WeatherPill } from '@/components/WeatherPill';
 import {
   getStoredBriefTime,
 } from '@/lib/weatherPrefs';
@@ -463,6 +464,28 @@ const Index = () => {
                           Brief {briefTime}
                         </span>
                       </div>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <WeatherPill
+                          storeLabel={activeStoreLabel}
+                          label={headerWeatherLabel}
+                          onRefresh={refreshWeather}
+                          onOpenDetails={openWeatherDetails}
+                          refreshing={refreshingWeather}
+                          className="max-w-full"
+                        />
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => refreshWeather()}
+                          disabled={refreshingWeather}
+                        >
+                          <RefreshCw className={"mr-2 h-4 w-4 " + (refreshingWeather ? 'animate-spin' : '')} />
+                          Actualiser
+                        </Button>
+                      </div>
+
                       {weatherError && (
                         <p className="mt-1 text-xs text-muted-foreground">
                           Météo indisponible (fallback). Appuie sur “Actualiser” pour réessayer.
