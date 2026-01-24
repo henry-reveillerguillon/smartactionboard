@@ -114,7 +114,7 @@ const Profile = () => {
 
   return (
     <div className="app-container">
-            <AppHeader title="Historique" subtitle="Jour par jour" left={<SidebarTrigger className="mt-0.5" />} />
+            <AppHeader title="Profil" subtitle={roleLoading || authLoading ? "Chargement…" : `${roleLabel} • ${storeName}`} left={<SidebarTrigger className="mt-0.5" />} />
       <main className="mx-auto w-full max-w-3xl px-4 py-6">
         <header className="mb-4">
           <h1 className="text-xl font-semibold">Historique</h1>
@@ -122,13 +122,6 @@ const Profile = () => {
             Suivi des gains et des actions terminées (agrégé par jour).
           </p>
         </header>
-
-        
-      <AppHeader
-        title="Profil"
-        subtitle={roleLoading || authLoading ? "Chargement…" : `${roleLabel} • ${storeName}`}
-        left={<SidebarTrigger className="mt-0.5" />}
-      />
 
       <main className="px-5 py-6 space-y-4">
         <motion.section
