@@ -31,10 +31,7 @@ export function WeatherPill({
 
   return (
     <div
-      className={cn(
-        "flex items-center gap-2 rounded-full bg-secondary px-3 py-2 max-w-full",
-        className,
-      )}
+      className={cn("flex items-center gap-2 rounded-full bg-secondary px-3 py-2 max-w-full", className)}
       role={onOpenDetails ? "button" : undefined}
       tabIndex={onOpenDetails ? 0 : undefined}
       onClick={onOpenDetails}
@@ -68,19 +65,6 @@ export function WeatherPill({
         </span>
         {meta ? <span className="text-[11px] text-muted-foreground truncate block">{meta}</span> : null}
       </span>
-
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onRefresh();
-        }}
-        disabled={refreshing}
-        className="shrink-0 rounded-full p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-60"
-        aria-label={refreshing ? "Actualisation météo…" : "Actualiser la météo"}
-      >
-        <RefreshCw className={cn("h-4 w-4", refreshing ? "animate-spin" : "")} />
-      </button>
     </div>
   );
 }
