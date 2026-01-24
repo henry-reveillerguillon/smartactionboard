@@ -41,6 +41,7 @@ const onboardingSchema = z.object({
     .max(30, "30 caractères max"),
   storeId: z.string().trim().min(1, "Choisis un magasin"),
   briefRole: z.enum(["manager", "equipe"]).default("equipe"),
+  requestManagerRole: z.boolean().default(false),
 });
 
 type OnboardingValues = z.infer<typeof onboardingSchema>;
@@ -60,6 +61,7 @@ export default function Onboarding() {
       lastName: "",
       storeId: "",
       briefRole: "equipe",
+      requestManagerRole: false,
     },
     mode: "onSubmit",
   });
@@ -84,6 +86,7 @@ export default function Onboarding() {
         lastName: (profile.last_name ?? "").trim(),
         storeId: (profile.store_id ?? "").trim(),
         briefRole: "equipe",
+        requestManagerRole: false,
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -148,6 +151,26 @@ export default function Onboarding() {
       },
       { onConflict: "user_id" },
     );
+
+    // 3) Optional: request elevated role (manager). This does NOT grant permissions immediately.
+    // It creates a pending request to be approved by existing managers/admin flow.
+    if (values.requestManagerRole) {
+      const { error: reqErr } = await supabase
+        .from('role_requests')
+        .insert({
+          user_id: user.id,
+          requested_role: 'manager',
+          status: 'pending',
+        });
+
+      if (reqErr) {
+        // Do not block onboarding completion; just inform.
+        toast({
+          title: 'Onboarding terminé',
+          description: 'Ton compte est prêt, mais la demande “manager” n’a pas pu être envoyée. Réessaie plus tard.',
+        });
+      }
+    }
 
     toast({
       title: "C’est bon",
@@ -284,6 +307,27 @@ export default function Onboarding() {
                         >
                           Équipe
                         </Button>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="requestManagerRole"
+                  render={({ field }) => (
+                    <FormItem className="rounded-xl border border-border bg-background/40 p-4">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="min-w-0">
+                          <FormLabel>Demander le rôle “Manager”</FormLabel>
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            La demande sera soumise pour validation. Tes droits ne changent pas tant que ce n’est pas approuvé.
+                          </p>
+                        </div>
+                        <FormControl>
+                          <Switch checked={field.value} onCheckedChange={field.onChange} />
+                        </FormControl>
                       </div>
                       <FormMessage />
                     </FormItem>
