@@ -1,27 +1,33 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sparkles, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AppHeader } from '@/components/AppHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { z } from 'zod';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card } from '@/components/ui/card';
 
 const emailSchema = z.string().email('Veuillez saisir une adresse e-mail valide');
 const passwordSchema = z.string().min(6, 'Le mot de passe doit contenir au moins 6 caractères');
+
+const signupRoleSchema = z.enum(['manager', 'equipe']);
 
 const Auth = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, signIn, signUp, loading: authLoading } = useAuth();
-  const [isLogin, setIsLogin] = useState(true);
+  const [tab, setTab] = useState<'login' | 'signup'>('login');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  const [signupRole, setSignupRole] = useState<'manager' | 'equipe'>('equipe');
 
   // Redirect if already logged in
   useEffect(() => {
@@ -75,7 +81,7 @@ const Auth = () => {
     }
 
     try {
-      if (isLogin) {
+      if (tab === 'login') {
         const { error } = await signIn(email, password);
         if (error) {
           if (error.message.includes('Invalid login credentials')) {
@@ -85,6 +91,13 @@ const Auth = () => {
           }
         }
       } else {
+        const parsedRole = signupRoleSchema.safeParse(signupRole);
+        if (!parsedRole.success) {
+          setError('Veuillez choisir un rôle.');
+          setLoading(false);
+          return;
+        }
+
         const { error } = await signUp(email, password);
         if (error) {
           if (error.message.includes('User already registered')) {
@@ -94,7 +107,7 @@ const Auth = () => {
           }
         } else {
           // New account: go straight to onboarding
-          navigate('/onboarding', { replace: true });
+          navigate('/onboarding', { replace: true, state: { prefRole: parsedRole.data } });
         }
       }
     } catch (err) {
@@ -115,8 +128,8 @@ const Auth = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <AppHeader
-        title={isLogin ? 'Se connecter' : 'Créer un compte'}
-        subtitle="NovaRetail"
+        title="Connexion"
+        subtitle="Accède à ton espace"
       />
 
       {/* Form */}
@@ -124,80 +137,98 @@ const Auth = () => {
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.3 }}
-        className="flex-1 px-6 pb-8"
+        className="flex-1 px-5 pb-8"
       >
-        <div className="max-w-md mx-auto">
-          <div className="flex items-center justify-center">
-            <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-primary-foreground" />
-            </div>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-              <Input
-                type="email"
-                placeholder="Adresse e-mail"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="pl-12 h-12"
-              />
-            </div>
-
-            <div className="relative">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-              <Input
-                type="password"
-                placeholder="Mot de passe"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="pl-12 h-12"
-              />
-            </div>
-
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg"
-              >
-                {error}
-              </motion.div>
-            )}
-
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full h-12 text-base"
-            >
-              {loading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <>
-                  {isLogin ? 'Se connecter' : 'Créer le compte'}
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </>
-              )}
-            </Button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => {
-                setIsLogin(!isLogin);
+        <div className="mx-auto w-full max-w-md">
+          <Card className="rounded-2xl border-border bg-card p-5">
+            <Tabs
+              value={tab}
+              onValueChange={(v) => {
+                const next = v === 'signup' ? 'signup' : 'login';
+                setTab(next);
                 setError(null);
               }}
-              className="text-primary font-medium"
             >
-              {isLogin
-                ? "Pas de compte ? Créer un compte"
-                : 'Déjà un compte ? Se connecter'}
-            </button>
-          </div>
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="login">Se connecter</TabsTrigger>
+                <TabsTrigger value="signup">Créer un compte</TabsTrigger>
+              </TabsList>
+
+              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Input
+                    type="email"
+                    placeholder="Adresse e-mail"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    className="pl-12 h-12"
+                    autoComplete="email"
+                  />
+                </div>
+
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Input
+                    type="password"
+                    placeholder="Mot de passe"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="pl-12 h-12"
+                    autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
+                  />
+                </div>
+
+                <TabsContent value="signup" className="m-0">
+                  <div className="rounded-xl border border-border bg-background/40 p-4">
+                    <p className="text-sm font-semibold text-foreground">Je suis</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Choisis ton rôle. Les droits seront appliqués après validation dans l’onboarding.
+                    </p>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <Button
+                        type="button"
+                        variant={signupRole === 'manager' ? 'default' : 'secondary'}
+                        onClick={() => setSignupRole('manager')}
+                      >
+                        Manager
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={signupRole === 'equipe' ? 'default' : 'secondary'}
+                        onClick={() => setSignupRole('equipe')}
+                      >
+                        Équipe
+                      </Button>
+                    </div>
+                  </div>
+                </TabsContent>
+
+                {error ? (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg"
+                  >
+                    {error}
+                  </motion.div>
+                ) : null}
+
+                <Button type="submit" disabled={loading} className="w-full h-12 text-base">
+                  {loading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <>
+                      {tab === 'login' ? 'Se connecter' : 'Continuer'}
+                      <ArrowRight className="w-5 h-5 ml-2" />
+                    </>
+                  )}
+                </Button>
+              </form>
+            </Tabs>
+          </Card>
         </div>
       </motion.main>
     </div>
