@@ -424,17 +424,6 @@ const Index = () => {
         title="Accueil"
         subtitle={activeStoreLabel}
         left={<SidebarTrigger className="mt-0.5" />}
-        chips={
-          <>
-            <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              {briefRole === 'manager' ? 'Manager' : 'Équipe'}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              <Clock className="h-3.5 w-3.5" />
-              Brief {briefTime}
-            </span>
-          </>
-        }
         right={
           <WeatherPill
             storeLabel={activeStoreLabel}
