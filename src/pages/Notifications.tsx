@@ -31,7 +31,7 @@ export default function Notifications() {
   }, [hasAny, loading, unreadCount]);
 
   return (
-    <div className="app-container">
+    <div className="min-h-dvh bg-background text-foreground">
       <AppHeader
         title="Notifications"
         subtitle={subtitle}
@@ -78,13 +78,7 @@ export default function Notifications() {
           ) : (
             <div className="mt-4 space-y-3">
               {notifications.map((n) => (
-                <div
-                  key={n.id}
-                  className={
-                    "rounded-xl border border-border p-4 " +
-                    (n.read ? "opacity-70" : "")
-                  }
-                >
+                <div key={n.id} className={"rounded-xl border border-border p-4 " + (n.read ? "opacity-70" : "")}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-foreground truncate">{n.title}</p>

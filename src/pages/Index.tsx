@@ -1,37 +1,29 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import confetti from 'canvas-confetti';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
-import { SidebarTrigger } from '@/components/ui/sidebar';
-import { UserRound, ChevronRight, Clock, Sparkles } from 'lucide-react';
-import { type WeatherKind } from '@/components/WeatherCitySelect';
-import { WeatherPill } from '@/components/WeatherPill';
-import {
-  getStoredBriefTime,
-} from '@/lib/weatherPrefs';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { cityWeatherOptions } from '@/lib/weatherCities';
-import type { UserRole } from '@/lib/briefTone';
-import { briefLine } from '@/lib/briefTone';
-import { toast } from '@/hooks/use-toast';
-import { AppHeader } from '@/components/AppHeader';
-import { useAuth } from '@/hooks/useAuth';
-import { useUserRole } from '@/hooks/useUserRole';
-import { useStores } from '@/hooks/useStores';
-import { useActions } from '@/hooks/useActions';
-import { PerformanceWidget } from '@/components/PerformanceWidget';
-import ActionCard from '@/components/ActionCard';
-import ActionDetail from '@/components/ActionDetail';
-import { supabase } from '@/integrations/supabase/client';
-import { useBriefRole } from '@/hooks/useBriefRole';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import confetti from "canvas-confetti";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { UserRound, ChevronRight, Clock, Sparkles } from "lucide-react";
+import { type WeatherKind } from "@/components/WeatherCitySelect";
+import { WeatherPill } from "@/components/WeatherPill";
+import { getStoredBriefTime } from "@/lib/weatherPrefs";
+import { useLocation, useNavigate } from "react-router-dom";
+import { cityWeatherOptions } from "@/lib/weatherCities";
+import type { UserRole } from "@/lib/briefTone";
+import { briefLine } from "@/lib/briefTone";
+import { toast } from "@/hooks/use-toast";
+import { AppHeader } from "@/components/AppHeader";
+import { useAuth } from "@/hooks/useAuth";
+import { useUserRole } from "@/hooks/useUserRole";
+import { useStores } from "@/hooks/useStores";
+import { useActions } from "@/hooks/useActions";
+import { PerformanceWidget } from "@/components/PerformanceWidget";
+import ActionCard from "@/components/ActionCard";
+import ActionDetail from "@/components/ActionDetail";
+import { supabase } from "@/integrations/supabase/client";
+import { useBriefRole } from "@/hooks/useBriefRole";
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -41,7 +33,7 @@ function weatherCacheKey(cityId: string) {
 
 function readWeatherCacheMeta(cityId: string) {
   try {
-    const cacheRaw = typeof window !== 'undefined' ? window.localStorage.getItem(weatherCacheKey(cityId)) : null;
+    const cacheRaw = typeof window !== "undefined" ? window.localStorage.getItem(weatherCacheKey(cityId)) : null;
     if (!cacheRaw) return null;
     const parsed = JSON.parse(cacheRaw) as { fetchedAt?: string };
     const fetchedAtMs = parsed.fetchedAt ? Date.parse(parsed.fetchedAt) : NaN;
@@ -53,43 +45,40 @@ function readWeatherCacheMeta(cityId: string) {
 }
 
 function formatHHMM(date: Date) {
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
   return `${hh}:${mm}`;
 }
 
 function isAfterBriefTime(briefTime: string, now = new Date()) {
   const match = /^\d{2}:\d{2}$/.test(briefTime);
   if (!match) return false;
-  const [hh, mm] = briefTime.split(':').map((n) => Number(n));
+  const [hh, mm] = briefTime.split(":").map((n) => Number(n));
   if (!Number.isFinite(hh) || !Number.isFinite(mm)) return false;
   const minutesNow = now.getHours() * 60 + now.getMinutes();
   const minutesBrief = hh * 60 + mm;
   return minutesNow > minutesBrief;
 }
 
-
 function weatherKindFromCode(code: number): WeatherKind {
   // Open-Meteo weather codes: https://open-meteo.com/en/docs
-  if (code === 0) return 'sun';
-  if (code === 1 || code === 2 || code === 3 || code === 45 || code === 48) return 'cloud';
-  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code)) return 'rain';
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snow';
-  return 'cloud';
+  if (code === 0) return "sun";
+  if (code === 1 || code === 2 || code === 3 || code === 45 || code === 48) return "cloud";
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code)) return "rain";
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
+  return "cloud";
 }
 
-
-function tokenColor(token: '--success' | '--primary' | '--destructive' | '--info') {
-  if (typeof window === 'undefined') return '#000000';
+function tokenColor(token: "--success" | "--primary" | "--destructive" | "--info") {
+  if (typeof window === "undefined") return "#000000";
   const v = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
   return `hsl(${v})`;
 }
 
-
 function sourceLabel(source: string | null | undefined) {
-  if (source === 'ai') return 'IA';
-  if (source === 'seed') return 'Base';
-  return 'Base';
+  if (source === "ai") return "IA";
+  if (source === "seed") return "Base";
+  return "Base";
 }
 
 const Index = () => {
@@ -108,21 +97,21 @@ const Index = () => {
   } = useActions();
 
   const [cityWeatherId, setCityWeatherId] = useState<string>(() => cityWeatherOptions[0].id);
-  const [briefTime, setBriefTime] = useState(() => getStoredBriefTime('08:30'));
+  const [briefTime, setBriefTime] = useState(() => getStoredBriefTime("08:30"));
   const [nowTick, setNowTick] = useState(() => Date.now());
 
   const firstName = useMemo(() => {
-    const v = (profile?.first_name ?? '').trim();
-    return v.length ? v : 'là';
+    const v = (profile?.first_name ?? "").trim();
+    return v.length ? v : "là";
   }, [profile?.first_name]);
 
   const store = useMemo(() => {
-    const storeId = (profile?.store_id ?? '').trim();
+    const storeId = (profile?.store_id ?? "").trim();
     if (!storeId) return null;
     return getStore(storeId);
   }, [getStore, profile?.store_id]);
 
-  const activeStoreLabel = store?.label ?? '—';
+  const activeStoreLabel = store?.label ?? "—";
   const selectedCity = useMemo(
     () => cityWeatherOptions.find((c) => c.id === cityWeatherId) ?? cityWeatherOptions[0],
     [cityWeatherId],
@@ -154,15 +143,12 @@ const Index = () => {
   const todaysActions = useMemo(
     () =>
       dbActions
-        .filter((a) => (a.day ?? '').slice(0, 10) === todayKey)
-        .sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? '')),
+        .filter((a) => (a.day ?? "").slice(0, 10) === todayKey)
+        .sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? "")),
     [dbActions, todayKey],
   );
 
-  const completedCount = useMemo(
-    () => todaysActions.filter((a) => a.status === 'done').length,
-    [todaysActions],
-  );
+  const completedCount = useMemo(() => todaysActions.filter((a) => a.status === "done").length, [todaysActions]);
   const total = todaysActions.length || 3;
   const progressPct = Math.round((completedCount / total) * 100);
 
@@ -174,11 +160,11 @@ const Index = () => {
 
   const [generating, setGenerating] = useState(false);
 
-  const isManager = !roleLoading && role === 'manager';
+  const isManager = !roleLoading && role === "manager";
 
   const triggerConfetti = useCallback(() => {
     const defaults = { origin: { y: 0.72 }, zIndex: 1000 };
-    const colors = [tokenColor('--success'), tokenColor('--info'), tokenColor('--primary')];
+    const colors = [tokenColor("--success"), tokenColor("--info"), tokenColor("--primary")];
 
     confetti({
       ...defaults,
@@ -193,7 +179,7 @@ const Index = () => {
 
   const markDone = useCallback(
     async (id: string) => {
-      const { error } = await updateActionStatus(id, 'done');
+      const { error } = await updateActionStatus(id, "done");
       if (!error) triggerConfetti();
     },
     [triggerConfetti, updateActionStatus],
@@ -201,73 +187,77 @@ const Index = () => {
 
   const undoDone = useCallback(
     async (id: string) => {
-      await updateActionStatus(id, 'pending');
+      await updateActionStatus(id, "pending");
     },
     [updateActionStatus],
   );
 
-  const refreshWeather = useCallback(async (opts?: { force?: boolean }) => {
-    if (refreshingWeather) return;
-    const force = opts?.force === true;
-    setRefreshingWeather(true);
-    setWeatherError(null);
-    try {
-      if (!force) {
-        // 1) Use cache if still fresh (10 min)
-        const cacheRaw = typeof window !== 'undefined' ? window.localStorage.getItem(weatherCacheKey(selectedCity.id)) : null;
-        if (cacheRaw) {
-          const parsed = JSON.parse(cacheRaw) as {
-            tempC?: number;
-            kind?: WeatherKind;
-            fetchedAt?: string;
-          };
-          const fetchedAtMs = parsed.fetchedAt ? Date.parse(parsed.fetchedAt) : NaN;
-          const fresh = Number.isFinite(fetchedAtMs) && Date.now() - fetchedAtMs < WEATHER_CACHE_TTL_MS;
-          if (fresh && typeof parsed.tempC === 'number' && typeof parsed.kind === 'string') {
-            setLiveWeather({ tempC: parsed.tempC, kind: parsed.kind });
-            setWeatherUpdatedAt(new Date(fetchedAtMs));
-            return;
+  const refreshWeather = useCallback(
+    async (opts?: { force?: boolean }) => {
+      if (refreshingWeather) return;
+      const force = opts?.force === true;
+      setRefreshingWeather(true);
+      setWeatherError(null);
+      try {
+        if (!force) {
+          // 1) Use cache if still fresh (10 min)
+          const cacheRaw =
+            typeof window !== "undefined" ? window.localStorage.getItem(weatherCacheKey(selectedCity.id)) : null;
+          if (cacheRaw) {
+            const parsed = JSON.parse(cacheRaw) as {
+              tempC?: number;
+              kind?: WeatherKind;
+              fetchedAt?: string;
+            };
+            const fetchedAtMs = parsed.fetchedAt ? Date.parse(parsed.fetchedAt) : NaN;
+            const fresh = Number.isFinite(fetchedAtMs) && Date.now() - fetchedAtMs < WEATHER_CACHE_TTL_MS;
+            if (fresh && typeof parsed.tempC === "number" && typeof parsed.kind === "string") {
+              setLiveWeather({ tempC: parsed.tempC, kind: parsed.kind });
+              setWeatherUpdatedAt(new Date(fetchedAtMs));
+              return;
+            }
           }
         }
+
+        // 2) Fetch live
+        const url = new URL("https://api.open-meteo.com/v1/forecast");
+        url.searchParams.set("latitude", String(selectedCity.latitude));
+        url.searchParams.set("longitude", String(selectedCity.longitude));
+        url.searchParams.set("current", "temperature_2m,weather_code");
+        url.searchParams.set("timezone", "auto");
+
+        const res = await fetch(url.toString());
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = (await res.json()) as {
+          current?: { temperature_2m?: number; weather_code?: number };
+        };
+
+        const temp = json.current?.temperature_2m;
+        const code = json.current?.weather_code;
+        if (typeof temp !== "number" || typeof code !== "number") throw new Error("Réponse météo invalide");
+
+        const next = { tempC: Math.round(temp), kind: weatherKindFromCode(code) };
+        const fetchedAt = new Date();
+        setLiveWeather(next);
+        setWeatherUpdatedAt(fetchedAt);
+
+        // 3) Save cache
+        if (typeof window !== "undefined") {
+          window.localStorage.setItem(
+            weatherCacheKey(selectedCity.id),
+            JSON.stringify({ ...next, fetchedAt: fetchedAt.toISOString() }),
+          );
+        }
+      } catch (e) {
+        setWeatherError(e instanceof Error ? e.message : "Erreur météo");
+        setLiveWeather(null); // fallback to mock
+        setWeatherUpdatedAt(null);
+      } finally {
+        setRefreshingWeather(false);
       }
-
-      // 2) Fetch live
-      const url = new URL('https://api.open-meteo.com/v1/forecast');
-      url.searchParams.set('latitude', String(selectedCity.latitude));
-      url.searchParams.set('longitude', String(selectedCity.longitude));
-      url.searchParams.set('current', 'temperature_2m,weather_code');
-      url.searchParams.set('timezone', 'auto');
-
-      const res = await fetch(url.toString());
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = (await res.json()) as {
-        current?: { temperature_2m?: number; weather_code?: number };
-      };
-
-      const temp = json.current?.temperature_2m;
-      const code = json.current?.weather_code;
-      if (typeof temp !== 'number' || typeof code !== 'number') throw new Error('Réponse météo invalide');
-
-      const next = { tempC: Math.round(temp), kind: weatherKindFromCode(code) };
-      const fetchedAt = new Date();
-      setLiveWeather(next);
-      setWeatherUpdatedAt(fetchedAt);
-
-      // 3) Save cache
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(
-          weatherCacheKey(selectedCity.id),
-          JSON.stringify({ ...next, fetchedAt: fetchedAt.toISOString() }),
-        );
-      }
-    } catch (e) {
-      setWeatherError(e instanceof Error ? e.message : 'Erreur météo');
-      setLiveWeather(null); // fallback to mock
-      setWeatherUpdatedAt(null);
-    } finally {
-      setRefreshingWeather(false);
-    }
-  }, [refreshingWeather, selectedCity.id, selectedCity.latitude, selectedCity.longitude]);
+    },
+    [refreshingWeather, selectedCity.id, selectedCity.latitude, selectedCity.longitude],
+  );
 
   const location = useLocation();
 
@@ -280,15 +270,15 @@ const Index = () => {
   // Auto-refresh weather when the user returns to the app (only if cache expired)
   useEffect(() => {
     const onVisibility = () => {
-      if (document.visibilityState !== 'visible') return;
+      if (document.visibilityState !== "visible") return;
       const meta = readWeatherCacheMeta(selectedCity.id);
       const fresh = meta ? Date.now() - meta.fetchedAtMs < WEATHER_CACHE_TTL_MS : false;
       if (!fresh) {
         void refreshWeather();
       }
     };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [refreshWeather, selectedCity.id]);
 
   const openWeatherDetails = useCallback(async () => {
@@ -296,13 +286,13 @@ const Index = () => {
     setWeatherDetailsError(null);
     setWeatherDetailsLoading(true);
     try {
-      const url = new URL('https://api.open-meteo.com/v1/forecast');
-      url.searchParams.set('latitude', String(selectedCity.latitude));
-      url.searchParams.set('longitude', String(selectedCity.longitude));
-      url.searchParams.set('current', 'temperature_2m,apparent_temperature,weather_code');
-      url.searchParams.set('hourly', 'temperature_2m,apparent_temperature');
-      url.searchParams.set('forecast_hours', '4');
-      url.searchParams.set('timezone', 'auto');
+      const url = new URL("https://api.open-meteo.com/v1/forecast");
+      url.searchParams.set("latitude", String(selectedCity.latitude));
+      url.searchParams.set("longitude", String(selectedCity.longitude));
+      url.searchParams.set("current", "temperature_2m,apparent_temperature,weather_code");
+      url.searchParams.set("hourly", "temperature_2m,apparent_temperature");
+      url.searchParams.set("forecast_hours", "4");
+      url.searchParams.set("timezone", "auto");
 
       const res = await fetch(url.toString());
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -313,7 +303,7 @@ const Index = () => {
       };
 
       const apparent = json.current?.apparent_temperature;
-      if (typeof apparent !== 'number') throw new Error('Réponse météo invalide (ressenti)');
+      if (typeof apparent !== "number") throw new Error("Réponse météo invalide (ressenti)");
 
       const times = json.hourly?.time ?? [];
       const temps = json.hourly?.temperature_2m ?? [];
@@ -327,7 +317,7 @@ const Index = () => {
       setWeatherDetails({ apparentC: Math.round(apparent), nextHours });
     } catch (e) {
       setWeatherDetails(null);
-      setWeatherDetailsError(e instanceof Error ? e.message : 'Erreur météo');
+      setWeatherDetailsError(e instanceof Error ? e.message : "Erreur météo");
     } finally {
       setWeatherDetailsLoading(false);
     }
@@ -341,7 +331,7 @@ const Index = () => {
 
   // Auth gate
   useEffect(() => {
-    if (!authLoading && !user) navigate('/auth');
+    if (!authLoading && !user) navigate("/auth");
   }, [authLoading, navigate, user]);
 
   // (multi-magasins supprimé) : plus de verrouillage par store_memberships
@@ -354,18 +344,19 @@ const Index = () => {
 
     // Load cache immediately for this city (no network)
     try {
-      const cacheRaw = typeof window !== 'undefined' ? window.localStorage.getItem(weatherCacheKey(cityWeatherId)) : null;
+      const cacheRaw =
+        typeof window !== "undefined" ? window.localStorage.getItem(weatherCacheKey(cityWeatherId)) : null;
       if (!cacheRaw) return;
       const parsed = JSON.parse(cacheRaw) as { tempC?: number; kind?: WeatherKind; fetchedAt?: string };
       const fetchedAtMs = parsed.fetchedAt ? Date.parse(parsed.fetchedAt) : NaN;
       const fresh = Number.isFinite(fetchedAtMs) && Date.now() - fetchedAtMs < WEATHER_CACHE_TTL_MS;
-      if (fresh && typeof parsed.tempC === 'number' && typeof parsed.kind === 'string') {
+      if (fresh && typeof parsed.tempC === "number" && typeof parsed.kind === "string") {
         setLiveWeather({ tempC: parsed.tempC, kind: parsed.kind });
         setWeatherUpdatedAt(new Date(fetchedAtMs));
       } else if (cacheRaw) {
         toast({
-          title: 'Météo à actualiser',
-          description: 'Les données météo sont expirées. Appuie sur “Actualiser”.',
+          title: "Météo à actualiser",
+          description: "Les données météo sont expirées. Appuie sur “Actualiser”.",
         });
       }
     } catch {
@@ -385,9 +376,9 @@ const Index = () => {
       const evt = e as CustomEvent<{ briefTime: string }>;
       if (evt?.detail?.briefTime) setBriefTime(evt.detail.briefTime);
     };
-    window.addEventListener('np:brief-time-changed', onBriefTimeChanged as EventListener);
+    window.addEventListener("np:brief-time-changed", onBriefTimeChanged as EventListener);
     return () => {
-      window.removeEventListener('np:brief-time-changed', onBriefTimeChanged as EventListener);
+      window.removeEventListener("np:brief-time-changed", onBriefTimeChanged as EventListener);
     };
   }, []);
 
@@ -402,15 +393,15 @@ const Index = () => {
   const performance = useMemo(() => {
     const today = new Date();
     const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
     const todayKey = `${yyyy}-${mm}-${dd}`;
 
     const doneByDay = new Map<string, number>();
     for (const a of dbCompleted) {
-      const day = (a.day ?? '').slice(0, 10);
+      const day = (a.day ?? "").slice(0, 10);
       if (!day) continue;
-      const v = typeof a.revenue_impact === 'number' ? a.revenue_impact : 0;
+      const v = typeof a.revenue_impact === "number" ? a.revenue_impact : 0;
       doneByDay.set(day, (doneByDay.get(day) ?? 0) + v);
     }
 
@@ -422,8 +413,8 @@ const Index = () => {
       const d = new Date(today);
       d.setDate(d.getDate() - i);
       const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const da = String(d.getDate()).padStart(2, '0');
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const da = String(d.getDate()).padStart(2, "0");
       days.push(`${y}-${m}-${da}`);
     }
 
@@ -436,7 +427,7 @@ const Index = () => {
   }, [dbCompleted]);
 
   return (
-    <div className="app-container">
+    <div className="min-h-dvh bg-background text-foreground">
       {/* Header */}
       <AppHeader
         title="Accueil"
@@ -479,7 +470,7 @@ const Index = () => {
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      transition={{ duration: 0.18, ease: "easeOut" }}
                     >
                       <p className="text-sm text-muted-foreground">
                         {briefLine(briefRole as UserRole, headerWeatherLabel.kind)}
@@ -493,7 +484,9 @@ const Index = () => {
                   </AnimatePresence>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-sm font-semibold text-foreground">{completedCount}/{Math.max(3, todaysActions.length || 3)}</p>
+                  <p className="text-sm font-semibold text-foreground">
+                    {completedCount}/{Math.max(3, todaysActions.length || 3)}
+                  </p>
                   <p className="text-xs text-muted-foreground">réalisées</p>
                 </div>
               </div>
@@ -513,7 +506,7 @@ const Index = () => {
                     className="progress-bar"
                     initial={{ width: 0 }}
                     animate={{ width: `${progressPct}%` }}
-                    transition={{ duration: 0.5, ease: 'easeOut' }}
+                    transition={{ duration: 0.5, ease: "easeOut" }}
                   />
                 </div>
               </Card>
@@ -521,33 +514,37 @@ const Index = () => {
               <PerformanceWidget todayGain={performance.todayGain} series={performance.series} />
 
               <Card
-                className={
-                  "rounded-2xl p-5 border border-border " +
-                  (isLate ? 'bg-destructive/10' : 'bg-success/10')
-                }
+                className={"rounded-2xl p-5 border border-border " + (isLate ? "bg-destructive/10" : "bg-success/10")}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className={"text-sm font-semibold " + (isLate ? 'text-destructive' : 'text-success')}>
+                      <h3 className={"text-sm font-semibold " + (isLate ? "text-destructive" : "text-success")}>
                         Brief
                       </h3>
                       <span
                         className={
                           "text-xs font-medium px-2 py-0.5 rounded-full bg-background/60 border border-border " +
-                          (isLate ? 'text-destructive' : 'text-success')
+                          (isLate ? "text-destructive" : "text-success")
                         }
                       >
-                        {isLate ? 'En retard' : 'À l’heure'}
+                        {isLate ? "En retard" : "À l’heure"}
                       </span>
                     </div>
-                    <p className={"mt-1 text-sm " + (isLate ? 'text-destructive' : 'text-success')}>
-                      {isLate ? `Brief prévu à ${briefTime} — démarre maintenant.` : `Brief prévu à ${briefTime} — tu es dans le timing.`}
+                    <p className={"mt-1 text-sm " + (isLate ? "text-destructive" : "text-success")}>
+                      {isLate
+                        ? `Brief prévu à ${briefTime} — démarre maintenant.`
+                        : `Brief prévu à ${briefTime} — tu es dans le timing.`}
                     </p>
                   </div>
 
-                  <div className={"w-10 h-10 rounded-xl flex items-center justify-center shrink-0 " + (isLate ? 'bg-destructive/15' : 'bg-success/15')}>
-                    <Clock className={"h-5 w-5 " + (isLate ? 'text-destructive' : 'text-success')} />
+                  <div
+                    className={
+                      "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 " +
+                      (isLate ? "bg-destructive/15" : "bg-success/15")
+                    }
+                  >
+                    <Clock className={"h-5 w-5 " + (isLate ? "text-destructive" : "text-success")} />
                   </div>
                 </div>
               </Card>
@@ -566,20 +563,24 @@ const Index = () => {
                         if (generating) return;
                         setGenerating(true);
                         try {
-                          const { error } = await supabase.functions.invoke('generate-daily-actions', { body: {} });
+                          const { error } = await supabase.functions.invoke("generate-daily-actions", { body: {} });
                           if (error) throw error;
                           await refetchActions();
-                          toast({ title: 'Brief généré', description: '3 tâches du jour ont été mises à jour.' });
+                          toast({ title: "Brief généré", description: "3 tâches du jour ont été mises à jour." });
                         } catch (e) {
-                          console.error('generate daily actions failed', e);
-                          toast({ title: 'Erreur', description: 'Impossible de générer les tâches.', variant: 'destructive' });
+                          console.error("generate daily actions failed", e);
+                          toast({
+                            title: "Erreur",
+                            description: "Impossible de générer les tâches.",
+                            variant: "destructive",
+                          });
                         } finally {
                           setGenerating(false);
                         }
                       }}
                     >
                       <Sparkles className="w-4 h-4 mr-2" />
-                      {generating ? 'Génération…' : 'Générer (IA)'}
+                      {generating ? "Génération…" : "Générer (IA)"}
                     </Button>
                   ) : null}
                 </div>
@@ -595,9 +596,13 @@ const Index = () => {
                     <div>
                       <p className="text-sm font-semibold text-foreground">Aucune tâche pour aujourd’hui</p>
                       {isManager ? (
-                        <p className="mt-1 text-sm text-muted-foreground">Clique sur “Générer (IA)” pour créer ton brief.</p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Clique sur “Générer (IA)” pour créer ton brief.
+                        </p>
                       ) : (
-                        <p className="mt-1 text-sm text-muted-foreground">Ton manager mettra à disposition les tâches.</p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Ton manager mettra à disposition les tâches.
+                        </p>
                       )}
                     </div>
                   ) : (
@@ -613,14 +618,14 @@ const Index = () => {
                           index={idx}
                           onClick={() => setActiveActionId(action.id)}
                           sourceText={sourceLabel(action.source)}
-                          onUndo={action.status === 'done' ? () => undoDone(action.id) : undefined}
-                          onComplete={action.status === 'pending' ? () => void markDone(action.id) : undefined}
+                          onUndo={action.status === "done" ? () => undoDone(action.id) : undefined}
+                          onComplete={action.status === "pending" ? () => void markDone(action.id) : undefined}
                           onDelegate={
-                            isManager && action.status === 'pending'
+                            isManager && action.status === "pending"
                               ? async () => {
                                   const { error } = await delegateAction(action.id);
                                   if (error) {
-                                    toast({ title: 'Échec', description: 'Impossible de déléguer la tâche.' });
+                                    toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
                                   }
                                 }
                               : undefined
@@ -670,7 +675,7 @@ const Index = () => {
               ? async () => {
                   const { error } = await delegateAction(activeAction.id);
                   if (error) {
-                    toast({ title: 'Échec', description: 'Impossible de déléguer la tâche.' });
+                    toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
                     return;
                   }
                   setActiveActionId(null);
@@ -699,13 +704,13 @@ const Index = () => {
                     Température : <span className="font-medium text-foreground">{headerWeatherLabel.tempC}°C</span>
                     {weatherDetails?.apparentC != null ? (
                       <>
-                        {' '}
+                        {" "}
                         • Ressenti : <span className="font-medium text-foreground">{weatherDetails.apparentC}°C</span>
                       </>
                     ) : null}
                   </p>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Dernière mise à jour : {weatherUpdatedAt ? formatHHMM(weatherUpdatedAt) : '—'}
+                    Dernière mise à jour : {weatherUpdatedAt ? formatHHMM(weatherUpdatedAt) : "—"}
                   </p>
                 </div>
 
@@ -743,7 +748,12 @@ const Index = () => {
             </div>
 
             <div className="grid grid-cols-1 gap-2">
-              <Button type="button" variant="secondary" className="btn-thumb" onClick={() => setWeatherDetailsOpen(false)}>
+              <Button
+                type="button"
+                variant="secondary"
+                className="btn-thumb"
+                onClick={() => setWeatherDetailsOpen(false)}
+              >
                 Fermer
               </Button>
             </div>

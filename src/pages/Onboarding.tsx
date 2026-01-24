@@ -175,7 +175,7 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="app-container">
+    <div className="min-h-dvh bg-background text-foreground">
       <AppHeader title="Onboarding" subtitle="Quelques infos pour personnaliser ton expérience" />
 
       <main className="px-5 py-6">
