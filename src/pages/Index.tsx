@@ -341,27 +341,6 @@ const Index = () => {
     setLiveWeather(null);
     setWeatherError(null);
     setWeatherUpdatedAt(null);
-
-    // Load cache immediately for this city (no network)
-    try {
-      const cacheRaw =
-        typeof window !== "undefined" ? window.localStorage.getItem(weatherCacheKey(cityWeatherId)) : null;
-      if (!cacheRaw) return;
-      const parsed = JSON.parse(cacheRaw) as { tempC?: number; kind?: WeatherKind; fetchedAt?: string };
-      const fetchedAtMs = parsed.fetchedAt ? Date.parse(parsed.fetchedAt) : NaN;
-      const fresh = Number.isFinite(fetchedAtMs) && Date.now() - fetchedAtMs < WEATHER_CACHE_TTL_MS;
-      if (fresh && typeof parsed.tempC === "number" && typeof parsed.kind === "string") {
-        setLiveWeather({ tempC: parsed.tempC, kind: parsed.kind });
-        setWeatherUpdatedAt(new Date(fetchedAtMs));
-      } else if (cacheRaw) {
-        toast({
-          title: "Météo à actualiser",
-          description: "Les données météo sont expirées. Appuie sur “Actualiser”.",
-        });
-      }
-    } catch {
-      // ignore cache parsing issues
-    }
   }, [cityWeatherId]);
 
   // (profile no longer edits city directly)
