@@ -59,6 +59,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const fetchProfile = async (userId: string) => {
+    // Ensure the user has a role row (least-privileged) as soon as we have an authenticated user.
+    // This is SECURITY DEFINER on the DB side and avoids relying on client-side INSERT policies.
+    try {
+      await supabase.rpc('ensure_user_role_row', { _user_id: userId });
+    } catch {
+      // Do not block auth flow if this fails.
+    }
+
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
