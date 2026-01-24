@@ -20,7 +20,7 @@ export function AppHeader({
 }) {
   return (
     <header className={cn('safe-top px-5 pb-4 bg-card border-b border-border', className)}>
-      <div className="mx-auto w-full max-w-5xl">
+      <div className="w-full">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <div className="flex items-start gap-3 min-w-0">
             {left ? <div className="shrink-0 mt-0.5">{left}</div> : null}
