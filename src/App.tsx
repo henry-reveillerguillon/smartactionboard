@@ -13,6 +13,7 @@ import Stats from "./pages/Stats";
 import Profile from "./pages/Profile";
 import RoleRequests from "./pages/RoleRequests";
 import TeamTracking from "./pages/TeamTracking";
+import Logout from "./pages/Logout";
 import NotFound from "./pages/NotFound";
 import { RequireAuth } from "@/components/RequireAuth";
 import { RequireOnboarding } from "@/components/RequireOnboarding";
@@ -37,6 +38,7 @@ const AnimatedRoutes = () => {
     <AnimatePresence mode="wait" initial={false}>
       <Routes location={location} key={location.pathname}>
         <Route path="/auth" element={<PageTransition><Auth /></PageTransition>} />
+        <Route path="/logout" element={<PageTransition><Logout /></PageTransition>} />
         <Route
           path="/onboarding"
           element={
