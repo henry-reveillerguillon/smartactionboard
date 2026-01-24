@@ -14,7 +14,8 @@ interface ActionDetailProps {
   open: boolean;
   onBack: () => void;
   onComplete: () => void;
-  onDelegate: () => void;
+  onDelegate?: () => void;
+  canDelegate?: boolean;
 }
 
 const categoryIcons: Record<ActionCategory, typeof AlertTriangle> = {
@@ -29,7 +30,7 @@ const categoryLabels: Record<ActionCategory, string> = {
   MERCH: 'Merchandising',
 };
 
-const ActionDetail = ({ action, open, onBack, onComplete, onDelegate }: ActionDetailProps) => {
+const ActionDetail = ({ action, open, onBack, onComplete, onDelegate, canDelegate = true }: ActionDetailProps) => {
   const CategoryIcon = categoryIcons[action.category];
 
   return (
@@ -77,13 +78,15 @@ const ActionDetail = ({ action, open, onBack, onComplete, onDelegate }: ActionDe
 
         <footer className="p-6 bg-card border-t border-border">
           <div className="flex gap-3">
-            <Button
-              variant="secondary"
-              onClick={onDelegate}
-              className="flex-1"
-            >
-              Déléguer
-            </Button>
+            {canDelegate ? (
+              <Button
+                variant="secondary"
+                onClick={onDelegate}
+                className="flex-1"
+              >
+                Déléguer
+              </Button>
+            ) : null}
             <Button
               variant="success"
               onClick={onComplete}
