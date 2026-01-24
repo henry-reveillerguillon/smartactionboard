@@ -1,22 +1,9 @@
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,33 +14,27 @@ import { useForm } from "react-hook-form";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
 
-const onboardingSchema = z.object({
-  firstName: z
-    .string()
-    .trim()
-    .min(1, "Le prénom est requis")
-    .max(30, "30 caractères max"),
-  lastName: z
-    .string()
-    .trim()
-    .min(1, "Le nom est requis")
-    .max(30, "30 caractères max"),
-  storeId: z.string().trim().min(1, "Choisis un magasin"),
-  role: z.enum(["manager", "equipe"]).default("equipe"),
-  managerInviteCode: z.string().trim().max(80).optional(),
-  briefRole: z.enum(["manager", "equipe"]).default("equipe"),
-}).superRefine((val, ctx) => {
-  if (val.role === "manager") {
-    const code = (val.managerInviteCode ?? "").trim();
-    if (!code) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Code manager requis",
-        path: ["managerInviteCode"],
-      });
+const onboardingSchema = z
+  .object({
+    firstName: z.string().trim().min(1, "Le prénom est requis").max(30, "30 caractères max"),
+    lastName: z.string().trim().min(1, "Le nom est requis").max(30, "30 caractères max"),
+    storeId: z.string().trim().min(1, "Choisis un magasin"),
+    role: z.enum(["manager", "equipe"]).default("equipe"),
+    managerInviteCode: z.string().trim().max(80).optional(),
+    briefRole: z.enum(["manager", "equipe"]).default("equipe"),
+  })
+  .superRefine((val, ctx) => {
+    if (val.role === "manager") {
+      const code = (val.managerInviteCode ?? "").trim();
+      if (!code) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Code manager requis",
+          path: ["managerInviteCode"],
+        });
+      }
     }
-  }
-});
+  });
 
 type OnboardingValues = z.infer<typeof onboardingSchema>;
 
@@ -66,7 +47,7 @@ export default function Onboarding() {
 
   const from = (location.state as any)?.from?.pathname as string | undefined;
   const prefRoleRaw = (location.state as any)?.prefRole;
-  const prefRole = prefRoleRaw === 'manager' || prefRoleRaw === 'equipe' ? prefRoleRaw : undefined;
+  const prefRole = prefRoleRaw === "manager" || prefRoleRaw === "equipe" ? prefRoleRaw : undefined;
 
   const form = useForm<OnboardingValues>({
     resolver: zodResolver(onboardingSchema),
@@ -84,10 +65,7 @@ export default function Onboarding() {
   const storesQuery = useQuery({
     queryKey: ["stores", "onboarding"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("stores")
-        .select("id,label")
-        .order("label", { ascending: true });
+      const { data, error } = await supabase.from("stores").select("id,label").order("label", { ascending: true });
       if (error) throw error;
       return data ?? [];
     },
@@ -167,10 +145,10 @@ export default function Onboarding() {
       let msg = "Impossible d’appliquer le rôle. Réessaie.";
       // Try to extract the JSON error returned by the function.
       const anyErr = roleErr as any;
-      if (anyErr?.context && typeof anyErr.context.json === 'function') {
+      if (anyErr?.context && typeof anyErr.context.json === "function") {
         try {
           const body = await anyErr.context.json();
-          if (body?.error === 'Invalid invite code') msg = 'Code manager invalide';
+          if (body?.error === "Invalid invite code") msg = "Code manager invalide";
         } catch {
           // ignore
         }
@@ -178,15 +156,6 @@ export default function Onboarding() {
       toast({ title: "Erreur", description: msg, variant: "destructive" });
       return;
     }
-
-    // 3) Brief tone preference (non-privileged) stored in user_preferences.
-    await supabase.from("user_preferences").upsert(
-      {
-        user_id: user.id,
-        brief_role: values.briefRole,
-      },
-      { onConflict: "user_id" },
-    );
 
     // 4) Mark onboarding complete last (prevents being considered onboarded if role failed).
     await supabase
@@ -207,19 +176,12 @@ export default function Onboarding() {
 
   return (
     <div className="app-container">
-      <AppHeader
-        title="Onboarding"
-        subtitle="Quelques infos pour personnaliser ton expérience"
-      />
+      <AppHeader title="Onboarding" subtitle="Quelques infos pour personnaliser ton expérience" />
 
       <main className="px-5 py-6">
         <Card className="mx-auto w-full max-w-md rounded-2xl border-border bg-card p-5">
-          <h2 className="text-base font-semibold text-foreground">
-            Finalise ton compte
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Renseigne ton nom et ton magasin de référence.
-          </p>
+          <h2 className="text-base font-semibold text-foreground">Finalise ton compte</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Renseigne ton nom et ton magasin de référence.</p>
 
           <div className="mt-5">
             <Form {...form}>
