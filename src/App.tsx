@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { AnimatePresence, motion } from "framer-motion";
 import type { ReactNode } from "react";
@@ -82,18 +82,6 @@ const AnimatedRoutes = () => {
               <RequireAuth>
                 <RequireOnboarding>
                   <Profile />
-                </RequireOnboarding>
-              </RequireAuth>
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/role-management"
-          element={
-            <PageTransition>
-              <RequireAuth>
-                <RequireOnboarding>
-                  <Navigate to="/team" replace />
                 </RequireOnboarding>
               </RequireAuth>
             </PageTransition>
