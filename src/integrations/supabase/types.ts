@@ -77,6 +77,39 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          action_id: string | null
+          created_at: string
+          id: string
+          message: string
+          read: boolean
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          action_id?: string | null
+          created_at?: string
+          id?: string
+          message: string
+          read?: boolean
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          action_id?: string | null
+          created_at?: string
+          id?: string
+          message?: string
+          read?: boolean
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -231,6 +264,7 @@ export type Database = {
           brief_role: Database["public"]["Enums"]["app_role"]
           created_at: string
           id: string
+          in_app_notifications_enabled: boolean
           updated_at: string
           user_id: string
         }
@@ -238,6 +272,7 @@ export type Database = {
           brief_role?: Database["public"]["Enums"]["app_role"]
           created_at?: string
           id?: string
+          in_app_notifications_enabled?: boolean
           updated_at?: string
           user_id: string
         }
@@ -245,6 +280,7 @@ export type Database = {
           brief_role?: Database["public"]["Enums"]["app_role"]
           created_at?: string
           id?: string
+          in_app_notifications_enabled?: boolean
           updated_at?: string
           user_id?: string
         }
