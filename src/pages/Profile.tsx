@@ -8,7 +8,6 @@ import {
   Save,
   X,
   LogOut,
-  ClipboardList,
   Trash2,
 } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -34,9 +33,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useStores } from '@/hooks/useStores';
-import { TeamManagementCard } from '@/components/TeamManagementCard';
 import { supabase } from '@/integrations/supabase/client';
-import { useActions } from '@/hooks/useActions';
 
 const profileSchema = z.object({
   firstName: z
@@ -53,7 +50,6 @@ const Profile = () => {
   const { user, profile, loading: authLoading, refreshProfile, signOut } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
   const { stores, getStore } = useStores();
-  const { actions, loading: actionsLoading } = useActions();
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -117,16 +113,6 @@ const Profile = () => {
     if (dn) return dn;
     return user?.email?.split('@')[0] ?? 'Profil';
   }, [profile?.display_name, profile?.first_name, user?.email]);
-
-  const todayKey = useMemo(() => new Date().toISOString().slice(0, 10), []);
-  const todayDone = useMemo(
-    () => actions.filter((a) => (a.day ?? '').slice(0, 10) === todayKey && a.status === 'done'),
-    [actions, todayKey],
-  );
-  const todayRevenue = useMemo(
-    () => todayDone.reduce((sum, a) => sum + (typeof a.revenue_impact === 'number' ? a.revenue_impact : 0), 0),
-    [todayDone],
-  );
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -239,55 +225,6 @@ const Profile = () => {
         </motion.section>
 
         {/* Le ton du brief est choisi lors de l'onboarding et n'est plus modifiable ensuite. */}
-
-        {role === 'manager' && user?.id && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.07 }}
-          >
-            <section className="bg-card rounded-2xl p-5 border border-border mb-4">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                      <ClipboardList className="w-4 h-4 text-primary" />
-                    </div>
-                    <h2 className="font-semibold text-foreground">Gestion de rôle</h2>
-                  </div>
-                  <p className="text-sm text-muted-foreground mt-2">
-                    Approuver ou refuser les demandes “manager”.
-                  </p>
-                </div>
-                <Button variant="secondary" size="sm" onClick={() => navigate('/role-management')}>
-                  Ouvrir
-                </Button>
-              </div>
-            </section>
-            <TeamManagementCard managerUserId={user.id} />
-          </motion.div>
-        )}
-
-        {/* Section “Ville (météo)” supprimée du Profil. La ville météo est désormais pilotée automatiquement par le magasin actif. */}
-
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="bg-card rounded-2xl p-5 border border-border"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h2 className="font-semibold text-foreground">Historique</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {actionsLoading ? 'Chargement…' : `Aujourd’hui : ${todayDone.length} actions • +${todayRevenue}€`}
-              </p>
-            </div>
-            <Button variant="secondary" size="sm" onClick={() => navigate('/stats')}>
-              Ouvrir
-            </Button>
-          </div>
-        </motion.section>
 
         <motion.section
           initial={{ opacity: 0, y: 8 }}
