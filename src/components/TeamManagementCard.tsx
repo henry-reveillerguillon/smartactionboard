@@ -1,18 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Users, Shield, RefreshCw } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from '@/hooks/use-toast';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { useStores } from '@/hooks/useStores';
-import { z } from 'zod';
+import { useCallback, useEffect, useState } from "react";
+import { Users, Shield, RefreshCw } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useStores } from "@/hooks/useStores";
+import { z } from "zod";
 
 type TeamMember = {
   user_id: string;
@@ -32,8 +26,8 @@ export function TeamManagementCard({
   const { stores, loading: storesLoading, getStore } = useStores();
   const [loading, setLoading] = useState(false);
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
-  const [selectedUserId, setSelectedUserId] = useState<string>('');
-  const [selectedStoreId, setSelectedStoreId] = useState<string>(defaultStoreId ?? '');
+  const [selectedUserId, setSelectedUserId] = useState<string>("");
+  const [selectedStoreId, setSelectedStoreId] = useState<string>(defaultStoreId ?? "");
 
   // Fetch team members: users with the same store_id as the manager (excluding manager)
   const refresh = useCallback(async () => {
@@ -45,17 +39,17 @@ export function TeamManagementCard({
     setLoading(true);
     try {
       const { data, error } = await supabase
-        .from('profiles')
-        .select('user_id,display_name,store_id')
-        .eq('store_id', defaultStoreId)
-        .neq('user_id', managerUserId)
-        .order('display_name', { ascending: true });
+        .from("profiles")
+        .select("user_id,display_name,store_id")
+        .eq("store_id", defaultStoreId)
+        .neq("user_id", managerUserId)
+        .order("display_name", { ascending: true });
 
       if (error) throw error;
       setTeamMembers((data ?? []) as TeamMember[]);
     } catch (e) {
-      console.error('team refresh failed', e);
-      toast({ title: 'Échec', description: 'Impossible de charger l\'équipe.' });
+      console.error("team refresh failed", e);
+      toast({ title: "Échec", description: "Impossible de charger l'équipe." });
     } finally {
       setLoading(false);
     }
@@ -87,18 +81,18 @@ export function TeamManagementCard({
     try {
       // Update the user's profile with the new store_id
       const { error } = await supabase
-        .from('profiles')
+        .from("profiles")
         .update({ store_id: selectedStoreId })
-        .eq('user_id', selectedUserId);
+        .eq("user_id", selectedUserId);
 
       if (error) throw error;
 
-      toast({ title: 'Membre assigné', description: 'Le magasin du membre a été mis à jour.' });
-      setSelectedUserId('');
+      toast({ title: "Membre assigné", description: "Le magasin du membre a été mis à jour." });
+      setSelectedUserId("");
       await refresh();
     } catch (e) {
-      console.error('assign store failed', e);
-      toast({ title: 'Échec', description: 'Impossible d\'assigner ce membre.' });
+      console.error("assign store failed", e);
+      toast({ title: "Échec", description: "Impossible d'assigner ce membre." });
     } finally {
       setLoading(false);
     }
@@ -111,20 +105,20 @@ export function TeamManagementCard({
 
     setLoading(true);
     try {
-      const { error } = await supabase.functions.invoke('assign-user-role', {
-        body: { targetUserId: memberUserId, role: 'manager' },
+      const { error } = await supabase.functions.invoke("assign-user-role", {
+        body: { targetUserId: memberUserId, role: "manager" },
       });
       if (error) throw error;
-      toast({ title: 'Rôle mis à jour', description: 'Le membre est maintenant Manager.' });
+      toast({ title: "Rôle mis à jour", description: "Le membre est maintenant Manager." });
     } catch (e) {
-      console.error('promote failed', e);
-      toast({ title: 'Échec', description: 'Impossible de promouvoir ce membre.' });
+      console.error("promote failed", e);
+      toast({ title: "Échec", description: "Impossible de promouvoir ce membre." });
     } finally {
       setLoading(false);
     }
   }, []);
 
-  const currentStore = getStore(defaultStoreId ?? '');
+  const currentStore = getStore(defaultStoreId ?? "");
 
   return (
     <section className="bg-card rounded-2xl p-5 border border-border">
@@ -137,13 +131,11 @@ export function TeamManagementCard({
             <h2 className="font-semibold text-foreground">Gestion équipe</h2>
           </div>
           <p className="text-sm text-muted-foreground mt-2">
-            {currentStore
-              ? `Membres du magasin ${currentStore.label}`
-              : 'Aucun magasin assigné à votre profil.'}
+            {currentStore ? `Membres du magasin ${currentStore.label}` : "Aucun magasin assigné à votre profil."}
           </p>
         </div>
         <Button variant="secondary" size="sm" onClick={refresh} disabled={loading}>
-          <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
           Actualiser
         </Button>
       </div>
@@ -196,17 +188,13 @@ export function TeamManagementCard({
         {/* Team members list */}
         <div className="rounded-xl border border-border p-4">
           <p className="text-sm font-medium text-foreground">
-            Équipe actuelle ({teamMembers.length} membre{teamMembers.length !== 1 ? 's' : ''})
+            Équipe actuelle ({teamMembers.length} membre{teamMembers.length !== 1 ? "s" : ""})
           </p>
           <div className="mt-3 grid gap-2">
             {!defaultStoreId ? (
-              <p className="text-sm text-muted-foreground">
-                Vous n'êtes pas assigné à un magasin.
-              </p>
+              <p className="text-sm text-muted-foreground">Vous n'êtes pas assigné à un magasin.</p>
             ) : teamMembers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Aucun membre dans ce magasin pour l'instant.
-              </p>
+              <p className="text-sm text-muted-foreground">Aucun membre dans ce magasin pour l'instant.</p>
             ) : (
               teamMembers.map((member) => (
                 <div
@@ -218,15 +206,6 @@ export function TeamManagementCard({
                       {member.display_name || member.user_id.slice(0, 8)}
                     </p>
                   </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={loading}
-                    onClick={() => promoteToManager(member.user_id)}
-                  >
-                    <Shield className="w-4 h-4 mr-2" />
-                    Promouvoir
-                  </Button>
                 </div>
               ))
             )}
