@@ -75,7 +75,6 @@ function tokenColor(token: "--success" | "--primary" | "--destructive" | "--info
   return `hsl(${v})`;
 }
 
-
 const Index = () => {
   const navigate = useNavigate();
   const { user, profile, loading: authLoading } = useAuth();
@@ -405,7 +404,7 @@ const Index = () => {
       {/* Header */}
       <AppHeader
         title="NovaRetail - Smart Action Board"
-        subtitle={activeStoreLabel}
+        subtitle="Magasin"
         left={<SidebarTrigger className="mt-0.5" />}
         right={
           <WeatherPill
