@@ -75,11 +75,6 @@ function tokenColor(token: "--success" | "--primary" | "--destructive" | "--info
   return `hsl(${v})`;
 }
 
-function sourceLabel(source: string | null | undefined) {
-  if (source === "ai") return "IA";
-  if (source === "seed") return "Base";
-  return "Base";
-}
 
 const Index = () => {
   const navigate = useNavigate();
@@ -596,7 +591,6 @@ const Index = () => {
                           action={action}
                           index={idx}
                           onClick={() => setActiveActionId(action.id)}
-                          sourceText={sourceLabel(action.source)}
                           onUndo={action.status === "done" ? () => undoDone(action.id) : undefined}
                           onComplete={action.status === "pending" ? () => void markDone(action.id) : undefined}
                           onDelegate={
