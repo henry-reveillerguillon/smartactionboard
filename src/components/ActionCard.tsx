@@ -1,13 +1,13 @@
 import { motion } from 'framer-motion';
-import { Package, User, TrendingUp, ChevronRight, CheckCircle2 } from 'lucide-react';
-import { Action, ActionCategory } from '@/types/action';
+import { Package, User, TrendingUp, ChevronRight, CheckCircle2, Users } from 'lucide-react';
+import { Action, ActionCategory, isDelegatedAction } from '@/types/action';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 interface ActionCardProps {
   action: Action;
   onClick: () => void;
   index: number;
-  sourceText?: string;
   onUndo?: () => void;
   onComplete?: () => void;
   onDelegate?: () => void;
@@ -16,21 +16,25 @@ interface ActionCardProps {
 
 const categoryConfig: Record<ActionCategory, { 
   icon: typeof Package; 
+  label: string;
   className: string;
   pillClass: string;
 }> = {
   STOCK: { 
     icon: Package, 
+    label: 'Stock',
     className: 'smart-card-stock',
     pillClass: 'bg-category-stock/10 text-category-stock'
   },
   CLIENT: { 
     icon: User, 
+    label: 'Client',
     className: 'smart-card-client',
     pillClass: 'bg-category-client/10 text-category-client'
   },
   MERCH: { 
-    icon: TrendingUp, 
+    icon: TrendingUp,
+    label: 'Ventes',
     className: 'smart-card-merch',
     pillClass: 'bg-category-merch/10 text-category-merch'
   },
@@ -40,7 +44,6 @@ const ActionCard = ({
   action,
   onClick,
   index,
-  sourceText,
   onUndo,
   onComplete,
   onDelegate,
@@ -49,13 +52,14 @@ const ActionCard = ({
   const config = categoryConfig[action.category];
   const Icon = config.icon;
   const isDone = action.status === 'done';
+  const isDelegated = isDelegatedAction(action);
   const showQuickActions = !isDone && (typeof onComplete === 'function' || (canDelegate && typeof onDelegate === 'function'));
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.1 }}
+      transition={{ delay: index * 0.08 }}
       role={isDone ? undefined : 'button'}
       tabIndex={isDone ? -1 : 0}
       onClick={() => {
@@ -69,34 +73,47 @@ const ActionCard = ({
           onClick();
         }
       }}
-      className={`smart-card ${config.className} w-full text-left p-4 ${isDone ? 'opacity-60' : ''}`}
+      className={`smart-card ${config.className} w-full text-left p-4 ${isDone ? 'opacity-50' : ''}`}
     >
-      {sourceText || onUndo ? (
-        <div className="mb-2 flex items-center justify-between gap-3">
-          {sourceText ? (
-            <span className="text-xs text-muted-foreground">
-              Source : <span className="font-medium text-foreground">{sourceText}</span>
-            </span>
-          ) : (
-            <span />
-          )}
+      {/* Header row: category + tags + delegated badge */}
+      <div className="flex items-center gap-2 mb-2 flex-wrap">
+        <span className={`pill-category ${config.pillClass}`}>
+          {config.label}
+        </span>
 
-          {isDone && onUndo ? (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                onUndo();
-              }}
-            >
-              Décocher
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
+        {isDelegated && (
+          <Badge variant="outline" className="gap-1 text-xs font-medium border-primary/30 text-primary bg-primary/5">
+            <Users className="w-3 h-3" />
+            Déléguée
+          </Badge>
+        )}
 
+        {action.tags?.map((tag) => (
+          <span
+            key={tag}
+            className={tag === 'Urgent' ? 'pill-urgent' : 'pill-high-impact'}
+          >
+            {tag}
+          </span>
+        ))}
+
+        {isDone && onUndo && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="ml-auto h-6 text-xs"
+            onClick={(e) => {
+              e.stopPropagation();
+              onUndo();
+            }}
+          >
+            Annuler
+          </Button>
+        )}
+      </div>
+
+      {/* Main content */}
       <div className="flex items-start gap-3">
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
           isDone ? 'bg-success/10' : config.pillClass.split(' ')[0]
@@ -109,50 +126,45 @@ const ActionCard = ({
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className={`pill-category ${config.pillClass}`}>
-              {action.category}
-            </span>
-            {action.tags?.map((tag) => (
-              <span
-                key={tag}
-                className={tag === 'Urgent' ? 'pill-urgent' : 'pill-high-impact'}
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          <h3 className={`font-semibold text-base text-foreground ${isDone ? 'line-through' : ''}`}>
+          <h3 className={`font-semibold text-base text-foreground leading-tight ${isDone ? 'line-through' : ''}`}>
             {action.title}
           </h3>
-          <p className="text-sm text-muted-foreground mt-0.5 truncate">
+          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
             {action.subtitle}
           </p>
+
+          {/* Revenue impact indicator */}
+          {!isDone && action.revenue_impact && action.revenue_impact > 0 && (
+            <p className="text-xs text-success font-medium mt-2">
+              +{action.revenue_impact}€ potentiel
+            </p>
+          )}
         </div>
 
         {!isDone && (
-          <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0 mt-2" />
+          <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0 mt-1" />
         )}
       </div>
 
-      {showQuickActions ? (
-        <div className="mt-3 flex flex-wrap gap-2 justify-end">
-          {canDelegate && typeof onDelegate === 'function' ? (
+      {/* Quick actions */}
+      {showQuickActions && (
+        <div className="mt-3 pt-3 border-t border-border/50 flex gap-2 justify-end">
+          {canDelegate && !isDelegated && typeof onDelegate === 'function' && (
             <Button
               type="button"
-              variant="secondary"
+              variant="outline"
               size="sm"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelegate();
               }}
             >
+              <Users className="w-3.5 h-3.5 mr-1.5" />
               Déléguer
             </Button>
-          ) : null}
+          )}
 
-          {typeof onComplete === 'function' ? (
+          {typeof onComplete === 'function' && (
             <Button
               type="button"
               variant="success"
@@ -162,11 +174,12 @@ const ActionCard = ({
                 onComplete();
               }}
             >
+              <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
               Fait
             </Button>
-          ) : null}
+          )}
         </div>
-      ) : null}
+      )}
     </motion.div>
   );
 };

@@ -1,15 +1,19 @@
 export type ActionCategory = 'STOCK' | 'CLIENT' | 'MERCH';
 export type ActionStatus = 'pending' | 'done' | 'delegated';
+export type ActionScope = 'self' | 'team';
 
 export interface Action {
   id: string;
   user_id?: string;
+  manager_user_id?: string;
+  store_id?: string;
   category: ActionCategory;
   title: string;
   subtitle: string;
   reason: string;
   instruction: string;
   status: ActionStatus;
+  scope?: ActionScope;
   tags?: string[];
   revenue_impact?: number;
   day?: string; // YYYY-MM-DD
@@ -42,4 +46,19 @@ export interface CategoryStats {
   category: ActionCategory;
   count: number;
   percentage: number;
+}
+
+// Helper to get human-readable data source label
+export function getDataSourceLabel(action: Action): string {
+  const categorySourceMap: Record<ActionCategory, string> = {
+    STOCK: 'Données stocks',
+    CLIENT: 'Données clients',
+    MERCH: 'Données ventes',
+  };
+  return categorySourceMap[action.category] ?? 'Données internes';
+}
+
+// Check if action is delegated (either by status or scope)
+export function isDelegatedAction(action: Action): boolean {
+  return action.status === 'delegated' || action.scope === 'team';
 }
