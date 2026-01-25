@@ -30,8 +30,8 @@ export function AppSidebar() {
   const { count: unreadCount } = useUnreadNotificationsCount();
 
   const navItems: MenuItem[] = [
-    { title: "Tableau de bord", url: "/", icon: Home, show: true },
-    { title: "Statistiques", url: "/stats", icon: BarChart3, show: true },
+    { title: "Accueil", url: "/", icon: Home, show: true },
+    { title: "Performance", url: "/stats", icon: BarChart3, show: true },
     { title: "Notifications", url: "/notifications", icon: Bell, show: true },
     { title: "Profil", url: "/profile", icon: User, show: true },
   ];
