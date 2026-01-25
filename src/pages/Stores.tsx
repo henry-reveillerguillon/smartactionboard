@@ -280,64 +280,6 @@ export default function Stores() {
             </div>
           )}
         </Card>
-
-        <Card className="rounded-2xl border border-border bg-card p-5">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Users className="w-4 h-4 text-primary" />
-            </div>
-            <h2 className="font-semibold text-foreground">Détail magasin</h2>
-            <span className="ml-auto text-xs text-muted-foreground">Actions du jour: {todayISODate()}</span>
-          </div>
-
-          <div className="mt-4 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              className="pl-9"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Rechercher (membre, action, statut)"
-              autoComplete="off"
-            />
-          </div>
-
-          {loadingDetail ? (
-            <p className="mt-4 text-sm text-muted-foreground">Chargement…</p>
-          ) : filteredMembers.length === 0 ? (
-            <p className="mt-4 text-sm text-muted-foreground">Aucun membre.</p>
-          ) : (
-            <div className="mt-4 space-y-3">
-              {filteredMembers.map((m) => {
-                const list = actionsByUser.get(m.user_id) ?? [];
-                if (q.trim() && list.length === 0) return null;
-                return (
-                  <div key={m.user_id} className="rounded-xl border border-border p-4">
-                    <p className="text-sm font-semibold text-foreground">{m.display_name}</p>
-                    {list.length === 0 ? (
-                      <p className="mt-2 text-sm text-muted-foreground">Aucune action pour aujourd’hui.</p>
-                    ) : (
-                      <ul className="mt-3 space-y-2">
-                        {list.map((a) => (
-                          <li key={a.id} className="rounded-lg bg-secondary px-3 py-2">
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="min-w-0">
-                                <p className="text-sm font-medium text-foreground truncate">{a.title}</p>
-                                <p className="text-xs text-muted-foreground truncate">{a.subtitle}</p>
-                              </div>
-                              <span className="text-xs text-muted-foreground shrink-0">
-                                {a.status === "done" ? "Fait" : "À faire"}
-                              </span>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </Card>
       </main>
     </div>
   );
