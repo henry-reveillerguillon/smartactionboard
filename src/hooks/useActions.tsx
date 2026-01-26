@@ -20,10 +20,17 @@ export const useActions = () => {
 
     let query = supabase.from('actions').select('*').order('created_at', { ascending: true });
 
-    // Équipe doit aussi voir les actions déléguées (scope='team') autorisées par RLS.
-    // Manager garde la vue "mes actions" ici (les vues équipe sont ailleurs).
+    // Equipe: personal actions OR delegated actions from their store
+    // Manager: only personal actions (team views handled elsewhere)
     if (role === 'equipe') {
-      query = query.or(`user_id.eq.${user.id},scope.eq.team`);
+      const storeId = profile?.store_id;
+      if (storeId) {
+        // Personal actions (scope=self, own user_id) OR team actions for my store
+        query = query.or(`and(scope.eq.self,user_id.eq.${user.id}),and(scope.eq.team,store_id.eq.${storeId})`);
+      } else {
+        // No store assigned, only personal actions
+        query = query.eq('user_id', user.id);
+      }
     } else {
       query = query.eq('user_id', user.id);
     }
@@ -43,7 +50,7 @@ export const useActions = () => {
       setActions(data.map(mapDbAction));
     }
     setLoading(false);
-  }, [user, role]);
+  }, [user, role, profile?.store_id]);
 
   const seedActions = async () => {
     if (!user) return;
