@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Users, Shield, RefreshCw } from "lucide-react";
+import { Users, Shield, RefreshCw, UserPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,11 @@ type TeamMember = {
   role: "manager" | "equipe";
 };
 
+type AvailableUser = {
+  user_id: string;
+  display_name: string | null;
+};
+
 const uuidSchema = z.string().uuid();
 
 export function TeamManagementCard({
@@ -27,18 +32,32 @@ export function TeamManagementCard({
   const { stores, loading: storesLoading, getStore } = useStores();
   const [loading, setLoading] = useState(false);
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+  const [availableUsers, setAvailableUsers] = useState<AvailableUser[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [selectedStoreId, setSelectedStoreId] = useState<string>(defaultStoreId ?? "");
 
   // Fetch team members: users with the same store_id as the manager (excluding manager)
   const refresh = useCallback(async () => {
-    if (!defaultStoreId) {
-      setTeamMembers([]);
-      return;
-    }
-
     setLoading(true);
     try {
+      // Fetch available users (no store assigned)
+      const { data: unassigned, error: unassignedError } = await supabase
+        .from("profiles")
+        .select("user_id,display_name")
+        .is("store_id", null)
+        .neq("user_id", managerUserId)
+        .order("display_name", { ascending: true });
+
+      if (unassignedError) throw unassignedError;
+      setAvailableUsers((unassigned ?? []) as AvailableUser[]);
+
+      // If no store, skip team fetch
+      if (!defaultStoreId) {
+        setTeamMembers([]);
+        setLoading(false);
+        return;
+      }
+
       const { data: profiles, error } = await supabase
         .from("profiles")
         .select("user_id,display_name,store_id")
@@ -165,17 +184,25 @@ export function TeamManagementCard({
       {/* Assignment form - allows manager to assign any user to their store */}
       <div className="mt-4 grid gap-4">
         <div className="grid gap-2">
-          <Label>Ajouter un membre au magasin</Label>
+          <Label className="flex items-center gap-2">
+            <UserPlus className="w-4 h-4" />
+            Ajouter un membre au magasin
+          </Label>
           <Select value={selectedUserId} onValueChange={setSelectedUserId}>
             <SelectTrigger className="h-10 w-full rounded-xl bg-secondary">
-              <SelectValue placeholder="Choisir un utilisateur" />
+              <SelectValue placeholder="Choisir un utilisateur sans magasin" />
             </SelectTrigger>
-            <SelectContent>
-              {/* Show users NOT already in this store */}
-              {teamMembers.length === 0 && (
+            <SelectContent className="bg-popover border border-border z-50">
+              {availableUsers.length === 0 ? (
                 <SelectItem value="_empty" disabled>
                   Aucun utilisateur disponible
                 </SelectItem>
+              ) : (
+                availableUsers.map((u) => (
+                  <SelectItem key={u.user_id} value={u.user_id}>
+                    {u.display_name || u.user_id.slice(0, 8)}
+                  </SelectItem>
+                ))
               )}
             </SelectContent>
           </Select>
