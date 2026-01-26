@@ -12,6 +12,7 @@ type TeamMember = {
   user_id: string;
   display_name: string | null;
   store_id: string | null;
+  role: "manager" | "equipe";
 };
 
 const uuidSchema = z.string().uuid();
@@ -38,7 +39,7 @@ export function TeamManagementCard({
 
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      const { data: profiles, error } = await supabase
         .from("profiles")
         .select("user_id,display_name,store_id")
         .eq("store_id", defaultStoreId)
@@ -46,7 +47,28 @@ export function TeamManagementCard({
         .order("display_name", { ascending: true });
 
       if (error) throw error;
-      setTeamMembers((data ?? []) as TeamMember[]);
+
+      // Fetch roles for these users
+      const userIds = (profiles ?? []).map((p) => p.user_id);
+      let roleMap: Record<string, "manager" | "equipe"> = {};
+      
+      if (userIds.length > 0) {
+        const { data: roles } = await supabase
+          .from("user_roles")
+          .select("user_id,role")
+          .in("user_id", userIds);
+        
+        for (const r of roles ?? []) {
+          roleMap[r.user_id] = r.role as "manager" | "equipe";
+        }
+      }
+
+      const membersWithRoles: TeamMember[] = (profiles ?? []).map((p) => ({
+        ...p,
+        role: roleMap[p.user_id] ?? "equipe",
+      }));
+
+      setTeamMembers(membersWithRoles);
     } catch (e) {
       console.error("team refresh failed", e);
       toast({ title: "Échec", description: "Impossible de charger l'équipe." });
@@ -201,10 +223,20 @@ export function TeamManagementCard({
                   key={member.user_id}
                   className="flex items-center justify-between gap-3 rounded-xl bg-secondary px-3 py-2"
                 >
-                  <div className="min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
                     <p className="text-sm font-medium text-foreground truncate">
                       {member.display_name || member.user_id.slice(0, 8)}
                     </p>
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
+                        member.role === "manager"
+                          ? "bg-primary/15 text-primary"
+                          : "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {member.role === "manager" && <Shield className="w-3 h-3" />}
+                      {member.role === "manager" ? "Manager" : "Équipe"}
+                    </span>
                   </div>
                 </div>
               ))
