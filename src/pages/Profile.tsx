@@ -209,8 +209,6 @@ const Profile = () => {
           </div>
         </motion.section>
 
-        {/* Le ton du brief est choisi lors de l'onboarding et n'est plus modifiable ensuite. */}
-
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
