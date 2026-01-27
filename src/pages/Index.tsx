@@ -435,234 +435,190 @@ const Index = () => {
         }
       />
 
-      <main className="px-5 py-6">
-        <div className="mx-auto w-full max-w-5xl space-y-5">
-          <div className="space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
-            {/* Gamification */}
-            <motion.section
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="space-y-3 lg:col-span-5"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-base font-semibold text-foreground">
-                    {authLoading ? (
-                      <span className="inline-block h-5 w-40 rounded bg-secondary animate-pulse" />
-                    ) : (
-                      <>Bonjour {firstName}</>
-                    )}
-                  </p>
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={`${activeStoreLabel}:${cityWeatherId}:${headerWeatherLabel.kind}`}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18, ease: "easeOut" }}
-                    >
-                      <p className="text-sm text-muted-foreground">
-                        {briefLine(briefRole as UserRole, headerWeatherLabel.kind)}
-                      </p>
-                      {weatherError && (
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Météo indisponible (fallback). Appuie sur “Actualiser” pour réessayer.
-                        </p>
-                      )}
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-                <div className="text-right shrink-0">
-                  <p className="text-sm font-semibold text-foreground">
-                    {completedCount}/{Math.max(3, todaysActions.length || 3)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">réalisées</p>
-                </div>
+      <main className="px-4 py-5 sm:px-6">
+        <div className="mx-auto w-full max-w-3xl space-y-4">
+          {/* Hero: Greeting + Quick Stats */}
+          <motion.section
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex items-center justify-between gap-4"
+          >
+            <div className="min-w-0">
+              <h1 className="text-lg font-semibold text-foreground">
+                {authLoading ? (
+                  <span className="inline-block h-5 w-28 rounded bg-secondary animate-pulse" />
+                ) : (
+                  <>Bonjour {firstName}</>
+                )}
+              </h1>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p
+                  key={`${activeStoreLabel}:${headerWeatherLabel.kind}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="text-sm text-muted-foreground line-clamp-1"
+                >
+                  {briefLine(briefRole as UserRole, headerWeatherLabel.kind)}
+                </motion.p>
+              </AnimatePresence>
+            </div>
+
+            {/* Quick stats */}
+            <div className="flex items-center gap-4 shrink-0">
+              <div className="text-center">
+                <p className="text-xl font-bold text-primary">{progressPct}%</p>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Progression</p>
               </div>
+              <div className="w-px h-8 bg-border" />
+              <div className="text-center">
+                <p className="text-xl font-bold text-success">+{performance.todayGain}€</p>
+                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Gain</p>
+              </div>
+            </div>
+          </motion.section>
 
-              <Card className="rounded-2xl p-5 border border-border bg-card">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground">Progression</p>
-                    <p className="text-xs text-muted-foreground">Objectif : terminer avant midi</p>
-                  </div>
-                  <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
-                    <span className="text-lg font-bold text-primary">{progressPct}%</span>
-                  </div>
-                </div>
-                <div className="mt-4 progress-container">
-                  <motion.div
-                    className="progress-bar"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progressPct}%` }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                  />
-                </div>
-              </Card>
-
-              <PerformanceWidget todayGain={performance.todayGain} series={performance.series} />
-
-              <Card
-                className={"rounded-2xl p-5 border border-border " + (isLate ? "bg-destructive/10" : "bg-success/10")}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h3 className={"text-sm font-semibold " + (isLate ? "text-destructive" : "text-success")}>
-                        Brief
-                      </h3>
-                      <span
-                        className={
-                          "text-xs font-medium px-2 py-0.5 rounded-full bg-background/60 border border-border " +
-                          (isLate ? "text-destructive" : "text-success")
-                        }
-                      >
-                        {isLate ? "En retard" : "À l’heure"}
-                      </span>
-                    </div>
-                    <p className={"mt-1 text-sm " + (isLate ? "text-destructive" : "text-success")}>
-                      {isLate
-                        ? `Brief prévu à ${briefTime} — démarre maintenant.`
-                        : `Brief prévu à ${briefTime} — tu es dans le timing.`}
-                    </p>
-                  </div>
-
-                  <div
-                    className={
-                      "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 " +
-                      (isLate ? "bg-destructive/15" : "bg-success/15")
-                    }
-                  >
-                    <Clock className={"h-5 w-5 " + (isLate ? "text-destructive" : "text-success")} />
-                  </div>
-                </div>
-              </Card>
-            </motion.section>
-
-            {/* Tâches du jour */}
-            <section className="space-y-3 lg:col-span-7">
-              <Card className="rounded-2xl p-5 border border-border bg-card">
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <h2 className="text-lg font-semibold text-foreground">Actions du jour</h2>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <ToggleGroup
-                      type="single"
-                      value={scopeFilter}
-                      onValueChange={(v) => v && setScopeFilter(v as 'all' | 'personal' | 'delegated')}
-                      className="bg-secondary/50 p-1 rounded-lg"
-                    >
-                      <ToggleGroupItem value="all" size="sm" className="text-xs px-3">
-                        Toutes
-                      </ToggleGroupItem>
-                      <ToggleGroupItem value="personal" size="sm" className="text-xs px-3 gap-1">
-                        <User className="w-3 h-3" />
-                        Perso
-                      </ToggleGroupItem>
-                      <ToggleGroupItem value="delegated" size="sm" className="text-xs px-3 gap-1">
-                        <Users className="w-3 h-3" />
-                        Déléguées
-                      </ToggleGroupItem>
-                    </ToggleGroup>
-                    {isManager ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={async () => {
-                          if (generating) return;
-                          setGenerating(true);
-                          try {
-                            const { error } = await supabase.functions.invoke("generate-daily-actions", { body: {} });
-                            if (error) throw error;
-                            await refetchActions();
-                            toast({ title: "Brief généré", description: "3 tâches du jour ont été mises à jour." });
-                          } catch (e) {
-                            console.error("generate daily actions failed", e);
-                            toast({
-                              title: "Erreur",
-                              description: "Impossible de générer les tâches.",
-                              variant: "destructive",
-                            });
-                          } finally {
-                            setGenerating(false);
-                          }
-                        }}
-                      >
-                        <Sparkles className="w-4 h-4 mr-2" />
-                        {generating ? "Génération…" : "Générer (IA)"}
-                      </Button>
-                    ) : null}
-                  </div>
-                </div>
-
-                <div className="mt-4 space-y-3">
-                  {actionsLoading ? (
-                    <div>
-                      <div className="h-5 w-40 rounded bg-secondary animate-pulse" />
-                      <div className="mt-3 h-4 w-full rounded bg-secondary animate-pulse" />
-                      <div className="mt-2 h-4 w-2/3 rounded bg-secondary animate-pulse" />
-                    </div>
-                  ) : todaysActions.length === 0 ? (
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">Aucune tâche pour aujourd’hui</p>
-                      {isManager ? (
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          Clique sur “Générer (IA)” pour créer ton brief.
-                        </p>
-                      ) : (
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          Ton manager mettra à disposition les tâches.
-                        </p>
-                      )}
-                    </div>
-                  ) : (
-                    todaysActions.map((action, idx) => (
-                      <motion.div
-                        key={action.id}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.05 }}
-                      >
-                        <ActionCard
-                          action={action}
-                          index={idx}
-                          onClick={() => setActiveActionId(action.id)}
-                          onUndo={action.status === "done" ? () => undoDone(action.id) : undefined}
-                          onComplete={action.status === "pending" ? () => void markDone(action.id) : undefined}
-                          onDelegate={
-                            isManager && action.status === "pending"
-                              ? async () => {
-                                  const { error } = await delegateAction(action.id);
-                                  if (error) {
-                                    toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
-                                  }
-                                }
-                              : undefined
-                          }
-                          canDelegate={isManager}
-                        />
-                      </motion.div>
-                    ))
-                  )}
-                </div>
-              </Card>
-            </section>
+          {/* Progress bar */}
+          <div className="progress-container h-2">
+            <motion.div
+              className="progress-bar"
+              initial={{ width: 0 }}
+              animate={{ width: `${progressPct}%` }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+            />
           </div>
 
-          {/* Bravo */}
+          {/* Brief status compact */}
+          <div
+            className={`flex items-center gap-3 rounded-xl px-4 py-2.5 ${
+              isLate ? "bg-destructive/10" : "bg-success/10"
+            }`}
+          >
+            <Clock className={`h-4 w-4 shrink-0 ${isLate ? "text-destructive" : "text-success"}`} />
+            <p className={`text-sm font-medium ${isLate ? "text-destructive" : "text-success"}`}>
+              Brief à {briefTime} — <span className="font-semibold">{isLate ? "En retard" : "À l'heure"}</span>
+            </p>
+          </div>
+
+          {/* Actions section */}
+          <section className="space-y-3">
+            {/* Header with filter + generate button */}
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <h2 className="text-base font-semibold text-foreground">Actions du jour</h2>
+              <div className="flex items-center gap-2">
+                <ToggleGroup
+                  type="single"
+                  value={scopeFilter}
+                  onValueChange={(v) => v && setScopeFilter(v as 'all' | 'personal' | 'delegated')}
+                  className="bg-secondary/50 p-0.5 rounded-lg"
+                >
+                  <ToggleGroupItem value="all" size="sm" className="text-xs px-2.5 h-7">
+                    Toutes
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="personal" size="sm" className="text-xs px-2.5 h-7 gap-1">
+                    <User className="w-3 h-3" />
+                    Perso
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="delegated" size="sm" className="text-xs px-2.5 h-7 gap-1">
+                    <Users className="w-3 h-3" />
+                    Équipe
+                  </ToggleGroupItem>
+                </ToggleGroup>
+                {isManager && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-xs"
+                    onClick={async () => {
+                      if (generating) return;
+                      setGenerating(true);
+                      try {
+                        const { error } = await supabase.functions.invoke("generate-daily-actions", { body: {} });
+                        if (error) throw error;
+                        await refetchActions();
+                        toast({ title: "Brief généré", description: "3 tâches du jour ont été mises à jour." });
+                      } catch (e) {
+                        console.error("generate daily actions failed", e);
+                        toast({
+                          title: "Erreur",
+                          description: "Impossible de générer les tâches.",
+                          variant: "destructive",
+                        });
+                      } finally {
+                        setGenerating(false);
+                      }
+                    }}
+                  >
+                    <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+                    {generating ? "..." : "IA"}
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* Action cards */}
+            <div className="space-y-2.5">
+              {actionsLoading ? (
+                <Card className="rounded-xl p-4 border border-border">
+                  <div className="h-4 w-32 rounded bg-secondary animate-pulse" />
+                  <div className="mt-2 h-3 w-full rounded bg-secondary animate-pulse" />
+                  <div className="mt-1.5 h-3 w-2/3 rounded bg-secondary animate-pulse" />
+                </Card>
+              ) : todaysActions.length === 0 ? (
+                <Card className="rounded-xl p-6 border border-border text-center">
+                  <p className="text-sm font-medium text-foreground">Aucune tâche pour aujourd'hui</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {isManager ? 'Clique sur "IA" pour générer ton brief.' : "Ton manager mettra les tâches à disposition."}
+                  </p>
+                </Card>
+              ) : (
+                todaysActions.map((action, idx) => (
+                  <motion.div
+                    key={action.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.04 }}
+                  >
+                    <ActionCard
+                      action={action}
+                      index={idx}
+                      onClick={() => setActiveActionId(action.id)}
+                      onUndo={action.status === "done" ? () => undoDone(action.id) : undefined}
+                      onComplete={action.status === "pending" ? () => void markDone(action.id) : undefined}
+                      onDelegate={
+                        isManager && action.status === "pending"
+                          ? async () => {
+                              const { error } = await delegateAction(action.id);
+                              if (error) {
+                                toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
+                              }
+                            }
+                          : undefined
+                      }
+                      canDelegate={isManager}
+                    />
+                  </motion.div>
+                ))
+              )}
+            </div>
+          </section>
+
+          {/* Bravo celebration */}
           <AnimatePresence>
-            {completedCount === 3 && (
-              <motion.section
-                initial={{ opacity: 0, scale: 0.98 }}
+            {completedCount >= 3 && completedCount === todaysActions.length && todaysActions.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                className="text-center py-8"
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="text-center py-6"
               >
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-success/10 flex items-center justify-center">
-                  <span className="text-3xl">🚀</span>
+                <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-success/10 flex items-center justify-center">
+                  <span className="text-2xl">🚀</span>
                 </div>
-                <h3 className="text-xl font-semibold text-foreground">Bravo {firstName} !</h3>
-                <p className="text-muted-foreground mt-1">Journée sécurisée.</p>
-              </motion.section>
+                <h3 className="text-lg font-semibold text-foreground">Bravo {firstName} !</h3>
+                <p className="text-sm text-muted-foreground">Toutes les tâches sont terminées.</p>
+              </motion.div>
             )}
           </AnimatePresence>
         </div>
