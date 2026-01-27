@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
-import { Package, User, TrendingUp, ChevronRight, CheckCircle2, Users } from 'lucide-react';
-import { Action, ActionCategory, isDelegatedAction } from '@/types/action';
+import { Package, User, TrendingUp, ChevronRight, CheckCircle2, Users, AlertTriangle, Sparkles, Settings } from 'lucide-react';
+import { Action, ActionCategory, ActionPriority, isDelegatedAction } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
@@ -40,6 +40,28 @@ const categoryConfig: Record<ActionCategory, {
   },
 };
 
+const priorityConfig: Record<ActionPriority, {
+  icon: typeof AlertTriangle;
+  label: string;
+  pillClass: string;
+}> = {
+  urgent: {
+    icon: AlertTriangle,
+    label: 'Urgence',
+    pillClass: 'bg-priority-urgent/10 text-priority-urgent border-priority-urgent/30'
+  },
+  opportunity: {
+    icon: Sparkles,
+    label: 'Opportunité',
+    pillClass: 'bg-priority-opportunity/10 text-priority-opportunity border-priority-opportunity/30'
+  },
+  operational: {
+    icon: Settings,
+    label: 'Opérationnel',
+    pillClass: 'bg-priority-operational/10 text-priority-operational border-priority-operational/30'
+  },
+};
+
 const ActionCard = ({
   action,
   onClick,
@@ -54,6 +76,10 @@ const ActionCard = ({
   const isDone = action.status === 'done';
   const isDelegated = isDelegatedAction(action);
   const showQuickActions = !isDone && (typeof onComplete === 'function' || (canDelegate && typeof onDelegate === 'function'));
+  
+  const priority = action.priority ?? 'operational';
+  const priorityConf = priorityConfig[priority];
+  const PriorityIcon = priorityConf.icon;
 
   return (
     <motion.div
@@ -75,8 +101,14 @@ const ActionCard = ({
       }}
       className={`smart-card ${config.className} w-full text-left p-4 ${isDone ? 'opacity-50' : ''}`}
     >
-      {/* Header row: category + tags + delegated badge */}
+      {/* Header row: priority + category + tags + delegated badge */}
       <div className="flex items-center gap-2 mb-2 flex-wrap">
+        {/* Priority marker */}
+        <Badge variant="outline" className={`gap-1 text-xs font-medium ${priorityConf.pillClass}`}>
+          <PriorityIcon className="w-3 h-3" />
+          {priorityConf.label}
+        </Badge>
+
         <span className={`pill-category ${config.pillClass}`}>
           {config.label}
         </span>

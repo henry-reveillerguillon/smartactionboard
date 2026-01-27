@@ -63,6 +63,11 @@ export default {
           client: "hsl(var(--category-client))",
           merch: "hsl(var(--category-merch))",
         },
+        priority: {
+          urgent: "hsl(var(--priority-urgent))",
+          opportunity: "hsl(var(--priority-opportunity))",
+          operational: "hsl(var(--priority-operational))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

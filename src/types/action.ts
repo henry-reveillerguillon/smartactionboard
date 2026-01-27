@@ -1,6 +1,7 @@
 export type ActionCategory = 'STOCK' | 'CLIENT' | 'MERCH';
 export type ActionStatus = 'pending' | 'done' | 'delegated';
 export type ActionScope = 'self' | 'team';
+export type ActionPriority = 'urgent' | 'opportunity' | 'operational';
 
 export interface Action {
   id: string;
@@ -8,6 +9,7 @@ export interface Action {
   manager_user_id?: string;
   store_id?: string;
   category: ActionCategory;
+  priority?: ActionPriority;
   title: string;
   subtitle: string;
   reason: string;
