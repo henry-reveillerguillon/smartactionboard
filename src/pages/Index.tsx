@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { UserRound, ChevronRight, Clock, Sparkles } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { UserRound, ChevronRight, Clock, Sparkles, Users, User } from "lucide-react";
 import { type WeatherKind } from "@/components/WeatherCitySelect";
 import { WeatherPill } from "@/components/WeatherPill";
 import { getStoredBriefTime } from "@/lib/weatherPrefs";
@@ -134,13 +135,28 @@ const Index = () => {
   );
 
   const todayKey = useMemo(() => new Date().toISOString().slice(0, 10), []);
-  const todaysActions = useMemo(
-    () =>
-      dbActions
-        .filter((a) => (a.day ?? "").slice(0, 10) === todayKey)
-        .sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? "")),
-    [dbActions, todayKey],
-  );
+
+  // Filter: 'all' | 'personal' | 'delegated'
+  const [scopeFilter, setScopeFilter] = useState<'all' | 'personal' | 'delegated'>('all');
+
+  const todaysActions = useMemo(() => {
+    const filtered = dbActions
+      .filter((a) => (a.day ?? "").slice(0, 10) === todayKey)
+      .filter((a) => {
+        if (scopeFilter === 'all') return true;
+        if (scopeFilter === 'personal') return a.scope === 'self';
+        if (scopeFilter === 'delegated') return a.scope === 'team';
+        return true;
+      });
+
+    // Sort: pending first, then done at the bottom
+    return filtered.sort((a, b) => {
+      const statusOrder = (s: string) => (s === 'done' ? 1 : 0);
+      const diff = statusOrder(a.status) - statusOrder(b.status);
+      if (diff !== 0) return diff;
+      return (a.created_at ?? "").localeCompare(b.created_at ?? "");
+    });
+  }, [dbActions, todayKey, scopeFilter]);
 
   const completedCount = useMemo(() => todaysActions.filter((a) => a.status === "done").length, [todaysActions]);
   const total = todaysActions.length || 3;
@@ -526,36 +542,56 @@ const Index = () => {
             {/* Tâches du jour */}
             <section className="space-y-3 lg:col-span-7">
               <Card className="rounded-2xl p-5 border border-border bg-card">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
                   <h2 className="text-lg font-semibold text-foreground">Actions du jour</h2>
-                  {isManager ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={async () => {
-                        if (generating) return;
-                        setGenerating(true);
-                        try {
-                          const { error } = await supabase.functions.invoke("generate-daily-actions", { body: {} });
-                          if (error) throw error;
-                          await refetchActions();
-                          toast({ title: "Brief généré", description: "3 tâches du jour ont été mises à jour." });
-                        } catch (e) {
-                          console.error("generate daily actions failed", e);
-                          toast({
-                            title: "Erreur",
-                            description: "Impossible de générer les tâches.",
-                            variant: "destructive",
-                          });
-                        } finally {
-                          setGenerating(false);
-                        }
-                      }}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <ToggleGroup
+                      type="single"
+                      value={scopeFilter}
+                      onValueChange={(v) => v && setScopeFilter(v as 'all' | 'personal' | 'delegated')}
+                      className="bg-secondary/50 p-1 rounded-lg"
                     >
-                      <Sparkles className="w-4 h-4 mr-2" />
-                      {generating ? "Génération…" : "Générer (IA)"}
-                    </Button>
-                  ) : null}
+                      <ToggleGroupItem value="all" size="sm" className="text-xs px-3">
+                        Toutes
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="personal" size="sm" className="text-xs px-3 gap-1">
+                        <User className="w-3 h-3" />
+                        Perso
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="delegated" size="sm" className="text-xs px-3 gap-1">
+                        <Users className="w-3 h-3" />
+                        Déléguées
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                    {isManager ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={async () => {
+                          if (generating) return;
+                          setGenerating(true);
+                          try {
+                            const { error } = await supabase.functions.invoke("generate-daily-actions", { body: {} });
+                            if (error) throw error;
+                            await refetchActions();
+                            toast({ title: "Brief généré", description: "3 tâches du jour ont été mises à jour." });
+                          } catch (e) {
+                            console.error("generate daily actions failed", e);
+                            toast({
+                              title: "Erreur",
+                              description: "Impossible de générer les tâches.",
+                              variant: "destructive",
+                            });
+                          } finally {
+                            setGenerating(false);
+                          }
+                        }}
+                      >
+                        <Sparkles className="w-4 h-4 mr-2" />
+                        {generating ? "Génération…" : "Générer (IA)"}
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
 
                 <div className="mt-4 space-y-3">
