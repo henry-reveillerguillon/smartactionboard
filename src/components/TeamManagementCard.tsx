@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Users, Shield, RefreshCw, UserPlus } from "lucide-react";
+import { Users, Shield, RefreshCw, UserPlus, UserMinus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -159,6 +159,29 @@ export function TeamManagementCard({
     }
   }, []);
 
+  // Remove a member from the team by setting store_id to null
+  const removeMember = useCallback(async (memberUserId: string) => {
+    const parsed = uuidSchema.safeParse(memberUserId);
+    if (!parsed.success) return;
+
+    setLoading(true);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ store_id: null })
+        .eq("user_id", memberUserId);
+
+      if (error) throw error;
+      toast({ title: "Membre retiré", description: "Le membre a été retiré de l'équipe." });
+      await refresh();
+    } catch (e) {
+      console.error("remove member failed", e);
+      toast({ title: "Échec", description: "Impossible de retirer ce membre." });
+    } finally {
+      setLoading(false);
+    }
+  }, [refresh]);
+
   const currentStore = getStore(defaultStoreId ?? "");
 
   return (
@@ -265,6 +288,16 @@ export function TeamManagementCard({
                       {member.role === "manager" ? "Manager" : "Équipe"}
                     </span>
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8 w-8 p-0"
+                    onClick={() => removeMember(member.user_id)}
+                    disabled={loading}
+                    title="Retirer de l'équipe"
+                  >
+                    <UserMinus className="w-4 h-4" />
+                  </Button>
                 </div>
               ))
             )}
