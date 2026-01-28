@@ -7,6 +7,16 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useStores } from "@/hooks/useStores";
 import { z } from "zod";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type TeamMember = {
   user_id: string;
@@ -35,6 +45,7 @@ export function TeamManagementCard({
   const [availableUsers, setAvailableUsers] = useState<AvailableUser[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [selectedStoreId, setSelectedStoreId] = useState<string>(defaultStoreId ?? "");
+  const [memberToRemove, setMemberToRemove] = useState<TeamMember | null>(null);
 
   // Fetch team members: users with the same store_id as the manager (excluding manager)
   const refresh = useCallback(async () => {
@@ -160,8 +171,10 @@ export function TeamManagementCard({
   }, []);
 
   // Remove a member from the team by setting store_id to null
-  const removeMember = useCallback(async (memberUserId: string) => {
-    const parsed = uuidSchema.safeParse(memberUserId);
+  const confirmRemoveMember = useCallback(async () => {
+    if (!memberToRemove) return;
+    
+    const parsed = uuidSchema.safeParse(memberToRemove.user_id);
     if (!parsed.success) return;
 
     setLoading(true);
@@ -169,10 +182,11 @@ export function TeamManagementCard({
       const { error } = await supabase
         .from("profiles")
         .update({ store_id: null })
-        .eq("user_id", memberUserId);
+        .eq("user_id", memberToRemove.user_id);
 
       if (error) throw error;
       toast({ title: "Membre retiré", description: "Le membre a été retiré de l'équipe." });
+      setMemberToRemove(null);
       await refresh();
     } catch (e) {
       console.error("remove member failed", e);
@@ -180,7 +194,7 @@ export function TeamManagementCard({
     } finally {
       setLoading(false);
     }
-  }, [refresh]);
+  }, [refresh, memberToRemove]);
 
   const currentStore = getStore(defaultStoreId ?? "");
 
@@ -292,7 +306,7 @@ export function TeamManagementCard({
                     variant="ghost"
                     size="sm"
                     className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8 w-8 p-0"
-                    onClick={() => removeMember(member.user_id)}
+                    onClick={() => setMemberToRemove(member)}
                     disabled={loading}
                     title="Retirer de l'équipe"
                   >
@@ -304,6 +318,31 @@ export function TeamManagementCard({
           </div>
         </div>
       </div>
+
+      {/* Confirmation Dialog */}
+      <AlertDialog open={!!memberToRemove} onOpenChange={(open) => !open && setMemberToRemove(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Retirer ce membre ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Êtes-vous sûr de vouloir retirer{" "}
+              <span className="font-medium text-foreground">
+                {memberToRemove?.display_name || memberToRemove?.user_id.slice(0, 8)}
+              </span>{" "}
+              de l'équipe ? Cette action peut être annulée en réassignant le membre ultérieurement.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmRemoveMember}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Retirer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }
