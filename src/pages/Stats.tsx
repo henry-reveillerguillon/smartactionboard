@@ -63,57 +63,77 @@ export default function Stats() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <AppHeader title="Historique" subtitle="Jour par jour" left={<SidebarTrigger className="mt-0.5" />} />
-      <main className="mx-auto w-full max-w-3xl px-4 py-6">
-        <header className="mb-4">
+      <main className="mx-auto w-full max-w-6xl px-4 py-6">
+        <header className="mb-6">
           <h1 className="text-xl font-semibold">Historique</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Suivi des gains et des actions terminées (agrégé par jour).
           </p>
         </header>
 
-        <PerformanceWidget todayGain={performance.todayGain} series={performance.series} />
+        {/* Two-column layout on large screens */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left column: Performance widget + Today's actions */}
+          <div className="lg:col-span-7 space-y-6">
+            <PerformanceWidget todayGain={performance.todayGain} series={performance.series} />
 
-        <section className="mt-5 space-y-3">
-          <h2 className="text-base font-semibold text-foreground">Aujourd’hui</h2>
-          {loading ? (
-            <Card className="rounded-2xl p-5 border border-border bg-card">
-              <div className="h-5 w-40 rounded bg-secondary animate-pulse" />
-              <div className="mt-3 h-4 w-full rounded bg-secondary animate-pulse" />
-              <div className="mt-2 h-4 w-2/3 rounded bg-secondary animate-pulse" />
-            </Card>
-          ) : todaysActions.length === 0 ? (
-            <Card className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
-              Aucune action aujourd’hui.
-            </Card>
-          ) : (
-            <div className="space-y-3">
-              {todaysActions.map((a, idx) => (
-                <ActionCard key={a.id} action={a} index={idx} onClick={() => {}} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="mt-6 space-y-3">
-          <h2 className="text-base font-semibold text-foreground">Derniers jours</h2>
-          {daysDesc.map((day) => {
-            const agg = doneByDay.get(day) ?? { revenue: 0, done: 0 };
-            return (
-              <Card key={day} className="rounded-2xl border border-border bg-card p-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground">{day}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Actions terminées : {agg.done}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-muted-foreground">Gain</p>
-                    <p className="text-lg font-bold text-foreground">+{agg.revenue}€</p>
-                  </div>
+            <section className="space-y-3">
+              <h2 className="text-base font-semibold text-foreground">Actions du jour</h2>
+              {loading ? (
+                <Card className="rounded-2xl p-5 border border-border bg-card">
+                  <div className="h-5 w-40 rounded bg-secondary animate-pulse" />
+                  <div className="mt-3 h-4 w-full rounded bg-secondary animate-pulse" />
+                  <div className="mt-2 h-4 w-2/3 rounded bg-secondary animate-pulse" />
+                </Card>
+              ) : todaysActions.length === 0 ? (
+                <Card className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
+                  Aucune action aujourd'hui.
+                </Card>
+              ) : (
+                <div className="space-y-3">
+                  {todaysActions.map((a, idx) => (
+                    <ActionCard key={a.id} action={a} index={idx} onClick={() => {}} />
+                  ))}
                 </div>
-              </Card>
-            );
-          })}
-        </section>
+              )}
+            </section>
+          </div>
+
+          {/* Right column: Day-by-day history */}
+          <div className="lg:col-span-5">
+            <section className="space-y-3">
+              <h2 className="text-base font-semibold text-foreground">Historique par jour</h2>
+              <div className="space-y-2 lg:max-h-[calc(100vh-200px)] lg:overflow-y-auto lg:pr-2">
+                {daysDesc.map((day) => {
+                  const agg = doneByDay.get(day) ?? { revenue: 0, done: 0 };
+                  const isToday = day === todayKey;
+                  return (
+                    <Card 
+                      key={day} 
+                      className={`rounded-xl border bg-card p-3 transition-colors ${
+                        isToday ? 'border-primary/30 bg-primary/5' : 'border-border'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-foreground">
+                            {isToday ? "Aujourd'hui" : day}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {agg.done} action{agg.done !== 1 ? 's' : ''} terminée{agg.done !== 1 ? 's' : ''}
+                          </p>
+                        </div>
+                        <p className={`text-base font-bold ${agg.revenue > 0 ? 'text-success' : 'text-muted-foreground'}`}>
+                          +{agg.revenue}€
+                        </p>
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
+        </div>
       </main>
     </div>
   );
