@@ -138,8 +138,9 @@ const Index = () => {
 
   // Filter: 'all' | 'personal' | 'delegated'
   const [scopeFilter, setScopeFilter] = useState<'all' | 'personal' | 'delegated'>('all');
+  const [showAllTasks, setShowAllTasks] = useState(false);
 
-  const todaysActions = useMemo(() => {
+  const allTodaysActions = useMemo(() => {
     const filtered = dbActions
       .filter((a) => (a.day ?? "").slice(0, 10) === todayKey)
       .filter((a) => {
@@ -158,8 +159,16 @@ const Index = () => {
     });
   }, [dbActions, todayKey, scopeFilter]);
 
-  const completedCount = useMemo(() => todaysActions.filter((a) => a.status === "done").length, [todaysActions]);
-  const total = todaysActions.length || 3;
+  // Limit to 3 tasks by default
+  const todaysActions = useMemo(() => {
+    if (showAllTasks) return allTodaysActions;
+    return allTodaysActions.slice(0, 3);
+  }, [allTodaysActions, showAllTasks]);
+
+  const hasMoreTasks = allTodaysActions.length > 3;
+
+  const completedCount = useMemo(() => allTodaysActions.filter((a) => a.status === "done").length, [allTodaysActions]);
+  const total = allTodaysActions.length || 3;
   const progressPct = Math.round((completedCount / total) * 100);
 
   const [activeActionId, setActiveActionId] = useState<string | null>(null);
@@ -602,11 +611,23 @@ const Index = () => {
                 ))
               )}
             </div>
+            {/* Show more / less button */}
+            {hasMoreTasks && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => setShowAllTasks(!showAllTasks)}
+              >
+                {showAllTasks ? `Voir moins` : `Voir les ${allTodaysActions.length - 3} autres tâches`}
+                <ChevronRight className={`w-4 h-4 ml-1 transition-transform ${showAllTasks ? 'rotate-90' : ''}`} />
+              </Button>
+            )}
           </section>
 
           {/* Bravo celebration */}
           <AnimatePresence>
-            {completedCount >= 3 && completedCount === todaysActions.length && todaysActions.length > 0 && (
+            {completedCount >= 3 && completedCount === allTodaysActions.length && allTodaysActions.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
