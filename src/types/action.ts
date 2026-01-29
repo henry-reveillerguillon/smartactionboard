@@ -1,7 +1,16 @@
 export type ActionCategory = 'STOCK' | 'CLIENT' | 'MERCH';
-export type ActionStatus = 'pending' | 'done' | 'delegated';
+export type ActionStatus = 'pending' | 'in_progress' | 'done' | 'delegated' | 'rejected';
 export type ActionScope = 'self' | 'team';
 export type ActionPriority = 'urgent' | 'opportunity' | 'operational';
+
+// Status labels for UI
+export const actionStatusConfig: Record<ActionStatus, { label: string; color: string; bgColor: string }> = {
+  pending: { label: 'À faire', color: 'text-muted-foreground', bgColor: 'bg-muted' },
+  in_progress: { label: 'En cours', color: 'text-info', bgColor: 'bg-info/10' },
+  done: { label: 'Réalisée', color: 'text-success', bgColor: 'bg-success/10' },
+  delegated: { label: 'Déléguée', color: 'text-primary', bgColor: 'bg-primary/10' },
+  rejected: { label: 'Rejetée', color: 'text-destructive', bgColor: 'bg-destructive/10' },
+};
 
 export interface Action {
   id: string;
@@ -63,4 +72,14 @@ export function getDataSourceLabel(action: Action): string {
 // Check if action is delegated (either by status or scope)
 export function isDelegatedAction(action: Action): boolean {
   return action.status === 'delegated' || action.scope === 'team';
+}
+
+// Check if action is actionable (can still be updated by user)
+export function isActionableStatus(status: ActionStatus): boolean {
+  return status === 'pending' || status === 'in_progress';
+}
+
+// Check if action is terminal (completed or rejected)
+export function isTerminalStatus(status: ActionStatus): boolean {
+  return status === 'done' || status === 'rejected';
 }

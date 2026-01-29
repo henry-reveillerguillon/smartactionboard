@@ -1,7 +1,8 @@
-import { Package, User, TrendingUp, Lightbulb, Database, Users, CheckCircle2, Zap } from 'lucide-react';
-import { Action, ActionCategory, getDataSourceLabel, isDelegatedAction } from '@/types/action';
+import { Package, User, TrendingUp, Lightbulb, Database, Users, CheckCircle2, Zap, Clock, XCircle } from 'lucide-react';
+import { Action, ActionCategory, ActionStatus, getDataSourceLabel, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { ActionStatusSelector } from '@/components/ActionStatusSelector';
 import {
   Sheet,
   SheetContent,
@@ -14,9 +15,10 @@ interface ActionDetailProps {
   action: Action;
   open: boolean;
   onBack: () => void;
-  onComplete: () => void;
-  onDelegate?: () => void;
+  onStatusChange: (status: ActionStatus, rejectReason?: string) => Promise<void>;
   canDelegate?: boolean;
+  isManager?: boolean;
+  loading?: boolean;
 }
 
 const categoryConfig: Record<ActionCategory, { 
@@ -41,11 +43,13 @@ const categoryConfig: Record<ActionCategory, {
   },
 };
 
-const ActionDetail = ({ action, open, onBack, onComplete, onDelegate, canDelegate = true }: ActionDetailProps) => {
+const ActionDetail = ({ action, open, onBack, onStatusChange, canDelegate = true, isManager = false, loading = false }: ActionDetailProps) => {
   const config = categoryConfig[action.category];
   const CategoryIcon = config.icon;
   const isDelegated = isDelegatedAction(action);
   const dataSource = getDataSourceLabel(action);
+  const isTerminal = isTerminalStatus(action.status);
+  const statusConf = actionStatusConfig[action.status];
 
   return (
     <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onBack()}>
@@ -142,27 +146,41 @@ const ActionDetail = ({ action, open, onBack, onComplete, onDelegate, canDelegat
         </div>
 
         {/* Footer actions */}
-        <footer className="p-6 bg-card border-t border-border">
-          <div className="flex gap-3">
-            {canDelegate && !isDelegated && (
-              <Button
-                variant="outline"
-                onClick={onDelegate}
-                className="flex-1"
-              >
-                <Users className="w-4 h-4 mr-2" />
-                Déléguer
-              </Button>
-            )}
-            <Button
-              variant="success"
-              onClick={onComplete}
-              className="flex-1"
-            >
-              <CheckCircle2 className="w-4 h-4 mr-2" />
-              Marquer comme fait
-            </Button>
+        <footer className="p-6 bg-card border-t border-border space-y-4">
+          {/* Current status badge */}
+          <div className="flex items-center justify-center gap-2">
+            <span className="text-xs text-muted-foreground">Statut actuel :</span>
+            <Badge className={`${statusConf.bgColor} ${statusConf.color} border-0`}>
+              {action.status === 'done' && <CheckCircle2 className="w-3 h-3 mr-1" />}
+              {action.status === 'in_progress' && <Clock className="w-3 h-3 mr-1" />}
+              {action.status === 'delegated' && <Users className="w-3 h-3 mr-1" />}
+              {action.status === 'rejected' && <XCircle className="w-3 h-3 mr-1" />}
+              {statusConf.label}
+            </Badge>
           </div>
+
+          {/* Status selector for actionable items */}
+          {!isTerminal && (
+            <ActionStatusSelector
+              currentStatus={action.status}
+              onStatusChange={onStatusChange}
+              canDelegate={canDelegate && !isDelegated}
+              isManager={isManager}
+              loading={loading}
+            />
+          )}
+
+          {/* Allow undo for terminal statuses */}
+          {isTerminal && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full"
+              onClick={() => onStatusChange('pending')}
+            >
+              Rouvrir cette action
+            </Button>
+          )}
         </footer>
       </SheetContent>
     </Sheet>

@@ -95,10 +95,23 @@ export const useActions = () => {
     updated_at: dbAction.updated_at
   });
 
-  const updateActionStatus = async (actionId: string, status: ActionStatus) => {
+  const updateActionStatus = async (actionId: string, status: ActionStatus, rejectReason?: string) => {
     const updates: any = { status };
-    if (status === 'done') updates.completed_at = new Date().toISOString();
-    if (status === 'pending') updates.completed_at = null;
+    
+    // Set completed_at for terminal statuses
+    if (status === 'done') {
+      updates.completed_at = new Date().toISOString();
+    } else if (status === 'rejected') {
+      updates.completed_at = new Date().toISOString();
+      // Store reject reason in tags for now (could be a dedicated column later)
+      if (rejectReason) {
+        const existingAction = actions.find(a => a.id === actionId);
+        const existingTags = existingAction?.tags ?? [];
+        updates.tags = [...existingTags.filter(t => !t.startsWith('Rejet:')), `Rejet: ${rejectReason}`];
+      }
+    } else if (status === 'pending' || status === 'in_progress') {
+      updates.completed_at = null;
+    }
 
     const { error } = await supabase
       .from('actions')
