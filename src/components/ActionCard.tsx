@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
-import { Package, User, TrendingUp, ChevronRight, CheckCircle2, Users, AlertTriangle, Sparkles, Settings } from 'lucide-react';
-import { Action, ActionCategory, ActionPriority, isDelegatedAction } from '@/types/action';
+import { Package, User, TrendingUp, ChevronRight, CheckCircle2, Users, AlertTriangle, Sparkles, Settings, Clock, XCircle } from 'lucide-react';
+import { Action, ActionCategory, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
@@ -73,33 +73,35 @@ const ActionCard = ({
 }: ActionCardProps) => {
   const config = categoryConfig[action.category];
   const Icon = config.icon;
+  const isTerminal = isTerminalStatus(action.status);
   const isDone = action.status === 'done';
+  const isRejected = action.status === 'rejected';
+  const isInProgress = action.status === 'in_progress';
   const isDelegated = isDelegatedAction(action);
-  const showQuickActions = !isDone && (typeof onComplete === 'function' || (canDelegate && typeof onDelegate === 'function'));
+  const showQuickActions = !isTerminal && (typeof onComplete === 'function' || (canDelegate && typeof onDelegate === 'function'));
   
   const priority = action.priority ?? 'operational';
   const priorityConf = priorityConfig[priority];
   const PriorityIcon = priorityConf.icon;
+  const statusConf = actionStatusConfig[action.status];
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.08 }}
-      role={isDone ? undefined : 'button'}
-      tabIndex={isDone ? -1 : 0}
+      role={isTerminal ? undefined : 'button'}
+      tabIndex={isTerminal ? -1 : 0}
       onClick={() => {
-        if (isDone) return;
         onClick();
       }}
       onKeyDown={(e) => {
-        if (isDone) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onClick();
         }
       }}
-      className={`smart-card ${config.className} w-full text-left p-4 ${isDone ? 'opacity-50' : ''}`}
+      className={`smart-card ${config.className} w-full text-left p-4 ${isTerminal ? 'opacity-50' : ''}`}
     >
       {/* Header row: priority + category + tags + delegated badge */}
       <div className="flex items-center gap-2 mb-2 flex-wrap">
@@ -113,14 +115,18 @@ const ActionCard = ({
           {config.label}
         </span>
 
-        {isDelegated && (
-          <Badge variant="outline" className="gap-1 text-xs font-medium border-primary/30 text-primary bg-primary/5">
-            <Users className="w-3 h-3" />
-            Déléguée
+        {/* Status badge for non-pending */}
+        {action.status !== 'pending' && (
+          <Badge className={`gap-1 text-xs font-medium border-0 ${statusConf.bgColor} ${statusConf.color}`}>
+            {isDone && <CheckCircle2 className="w-3 h-3" />}
+            {isInProgress && <Clock className="w-3 h-3" />}
+            {isDelegated && <Users className="w-3 h-3" />}
+            {isRejected && <XCircle className="w-3 h-3" />}
+            {statusConf.label}
           </Badge>
         )}
 
-        {action.tags?.map((tag) => (
+        {action.tags?.filter(t => !t.startsWith('Rejet:')).map((tag) => (
           <span
             key={tag}
             className={tag === 'Urgent' ? 'pill-urgent' : 'pill-high-impact'}
@@ -129,7 +135,7 @@ const ActionCard = ({
           </span>
         ))}
 
-        {isDone && onUndo && (
+        {isTerminal && onUndo && (
           <Button
             type="button"
             variant="ghost"
@@ -140,7 +146,7 @@ const ActionCard = ({
               onUndo();
             }}
           >
-            Annuler
+            Rouvrir
           </Button>
         )}
       </div>
@@ -148,32 +154,43 @@ const ActionCard = ({
       {/* Main content */}
       <div className="flex items-start gap-3">
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-          isDone ? 'bg-success/10' : config.pillClass.split(' ')[0]
+          isDone ? 'bg-success/10' : isRejected ? 'bg-destructive/10' : isInProgress ? 'bg-info/10' : config.pillClass.split(' ')[0]
         }`}>
           {isDone ? (
             <CheckCircle2 className="w-5 h-5 text-success" />
+          ) : isRejected ? (
+            <XCircle className="w-5 h-5 text-destructive" />
+          ) : isInProgress ? (
+            <Clock className="w-5 h-5 text-info" />
           ) : (
             <Icon className={`w-5 h-5 ${config.pillClass.split(' ')[1]}`} />
           )}
         </div>
 
         <div className="flex-1 min-w-0">
-          <h3 className={`font-semibold text-base text-foreground leading-tight ${isDone ? 'line-through' : ''}`}>
+          <h3 className={`font-semibold text-base text-foreground leading-tight ${isTerminal ? 'line-through' : ''}`}>
             {action.title}
           </h3>
           <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
             {action.subtitle}
           </p>
 
+          {/* Reject reason if present */}
+          {isRejected && action.tags?.find(t => t.startsWith('Rejet:')) && (
+            <p className="text-xs text-destructive mt-2">
+              {action.tags.find(t => t.startsWith('Rejet:'))}
+            </p>
+          )}
+
           {/* Revenue impact indicator */}
-          {!isDone && action.revenue_impact && action.revenue_impact > 0 && (
+          {!isTerminal && action.revenue_impact && action.revenue_impact > 0 && (
             <p className="text-xs text-success font-medium mt-2">
               +{action.revenue_impact}€ potentiel
             </p>
           )}
         </div>
 
-        {!isDone && (
+        {!isTerminal && (
           <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0 mt-1" />
         )}
       </div>

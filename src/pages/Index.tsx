@@ -150,9 +150,16 @@ const Index = () => {
         return true;
       });
 
-    // Sort: pending first, then done at the bottom
+    // Sort: actionable first (pending, in_progress), then terminal (done, rejected) at the bottom
     return filtered.sort((a, b) => {
-      const statusOrder = (s: string) => (s === 'done' ? 1 : 0);
+      const statusOrder = (s: string) => {
+        if (s === 'pending') return 0;
+        if (s === 'in_progress') return 1;
+        if (s === 'delegated') return 2;
+        if (s === 'done') return 3;
+        if (s === 'rejected') return 4;
+        return 5;
+      };
       const diff = statusOrder(a.status) - statusOrder(b.status);
       if (diff !== 0) return diff;
       return (a.created_at ?? "").localeCompare(b.created_at ?? "");
@@ -650,23 +657,27 @@ const Index = () => {
           action={activeAction}
           open={!!activeAction}
           onBack={() => setActiveActionId(null)}
-          onComplete={async () => {
-            await markDone(activeAction.id);
+          onStatusChange={async (status, rejectReason) => {
+            if (status === 'delegated') {
+              const { error } = await delegateAction(activeAction.id);
+              if (error) {
+                toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
+                return;
+              }
+            } else {
+              const { error } = await updateActionStatus(activeAction.id, status, rejectReason);
+              if (error) {
+                toast({ title: "Échec", description: "Impossible de mettre à jour le statut." });
+                return;
+              }
+              if (status === 'done') {
+                triggerConfetti();
+              }
+            }
             setActiveActionId(null);
           }}
           canDelegate={isManager}
-          onDelegate={
-            isManager
-              ? async () => {
-                  const { error } = await delegateAction(activeAction.id);
-                  if (error) {
-                    toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
-                    return;
-                  }
-                  setActiveActionId(null);
-                }
-              : undefined
-          }
+          isManager={isManager}
         />
       )}
 
