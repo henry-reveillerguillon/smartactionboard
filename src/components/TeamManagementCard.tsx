@@ -179,11 +179,10 @@ export function TeamManagementCard({
 
     setLoading(true);
     try {
-      const { error } = await supabase
-        .from("profiles")
-        .update({ store_id: null })
-        .eq("user_id", memberToRemove.user_id);
-
+      // Use a backend function to avoid RLS edge cases when managers unassign members.
+      const { error } = await supabase.functions.invoke("unassign-store-member", {
+        body: { targetUserId: memberToRemove.user_id },
+      });
       if (error) throw error;
       toast({ title: "Membre retiré", description: "Le membre a été retiré de l'équipe." });
       setMemberToRemove(null);
