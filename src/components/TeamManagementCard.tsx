@@ -270,6 +270,41 @@ export function TeamManagementCard({
           Assigner au magasin
         </Button>
 
+        {/* Unassigned users list */}
+        <div className="rounded-xl border border-border p-4">
+          <p className="text-sm font-medium text-foreground">
+            Utilisateurs sans magasin ({availableUsers.length})
+          </p>
+          <div className="mt-3 grid gap-2">
+            {availableUsers.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Tous les utilisateurs sont assignés à un magasin.</p>
+            ) : (
+              availableUsers.map((user) => (
+                <div
+                  key={user.user_id}
+                  className="flex items-center justify-between gap-3 rounded-xl bg-secondary px-3 py-2"
+                >
+                  <p className="text-sm font-medium text-foreground truncate">
+                    {user.display_name || user.user_id.slice(0, 8)}
+                  </p>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="h-8 px-3"
+                    onClick={() => {
+                      setSelectedUserId(user.user_id);
+                    }}
+                    disabled={loading || selectedUserId === user.user_id}
+                  >
+                    <UserPlus className="w-4 h-4 mr-1" />
+                    Sélectionner
+                  </Button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
         {/* Team members list */}
         <div className="rounded-xl border border-border p-4">
           <p className="text-sm font-medium text-foreground">
