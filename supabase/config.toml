@@ -11,3 +11,9 @@ verify_jwt = false
 
 [functions.set-role-with-invite]
 verify_jwt = false
+
+[functions.unassign-store-member]
+verify_jwt = false
+
+[functions.list-unassigned-users]
+verify_jwt = false
