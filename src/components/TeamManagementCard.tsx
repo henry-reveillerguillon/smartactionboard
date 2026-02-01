@@ -51,16 +51,15 @@ export function TeamManagementCard({
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      // Fetch available users (no store assigned)
-      const { data: unassigned, error: unassignedError } = await supabase
-        .from("profiles")
-        .select("user_id,display_name")
-        .is("store_id", null)
-        .neq("user_id", managerUserId)
-        .order("display_name", { ascending: true });
+      // Fetch available users (no store assigned) via edge function to bypass RLS
+      const { data: unassignedResponse, error: unassignedError } = await supabase
+        .functions.invoke("list-unassigned-users");
 
-      if (unassignedError) throw unassignedError;
-      setAvailableUsers((unassigned ?? []) as AvailableUser[]);
+      if (unassignedError) {
+        console.error("Failed to fetch unassigned users", unassignedError);
+      } else {
+        setAvailableUsers((unassignedResponse?.users ?? []) as AvailableUser[]);
+      }
 
       // If no store, skip team fetch
       if (!defaultStoreId) {
