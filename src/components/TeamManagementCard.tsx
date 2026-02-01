@@ -120,7 +120,7 @@ export function TeamManagementCard({
     if (stores[0]?.id) setSelectedStoreId(stores[0].id);
   }, [defaultStoreId, selectedStoreId, stores]);
 
-  // Assign a user to a store by updating their profile.store_id
+  // Assign a user to a store via edge function to bypass RLS
   const assignUserToStore = useCallback(async () => {
     const uid = uuidSchema.safeParse(selectedUserId);
     if (!uid.success) return;
@@ -130,13 +130,13 @@ export function TeamManagementCard({
 
     setLoading(true);
     try {
-      // Update the user's profile with the new store_id
-      const { error } = await supabase
-        .from("profiles")
-        .update({ store_id: selectedStoreId })
-        .eq("user_id", selectedUserId);
+      // Use edge function to bypass RLS restrictions
+      const { data, error } = await supabase.functions.invoke("assign-store-member", {
+        body: { targetUserId: selectedUserId, storeId: selectedStoreId },
+      });
 
       if (error) throw error;
+      if (data?.error) throw new Error(data.error);
 
       toast({ title: "Membre assigné", description: "Le magasin du membre a été mis à jour." });
       setSelectedUserId("");

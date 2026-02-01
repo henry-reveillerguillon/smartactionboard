@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.list-unassigned-users]
 verify_jwt = false
+
+[functions.assign-store-member]
+verify_jwt = false
