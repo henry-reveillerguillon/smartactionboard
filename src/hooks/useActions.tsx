@@ -124,6 +124,18 @@ export const useActions = () => {
           a.id === actionId ? { ...a, ...updates } : a
         )
       );
+
+      // If action was marked as done, notify the manager (for delegated actions)
+      if (status === 'done') {
+        try {
+          await supabase.functions.invoke('notify-action-completed', {
+            body: { action_id: actionId },
+          });
+        } catch (notifErr) {
+          // Don't block the UI if notification fails
+          console.error('Failed to send completion notification:', notifErr);
+        }
+      }
     }
 
     return { error };

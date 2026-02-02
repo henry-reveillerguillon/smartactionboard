@@ -25,6 +25,7 @@ import ActionCard from "@/components/ActionCard";
 import ActionDetail from "@/components/ActionDetail";
 import { supabase } from "@/integrations/supabase/client";
 import { useBriefRole } from "@/hooks/useBriefRole";
+import { useDailyPriorityReminder } from "@/hooks/useDailyPriorityReminder";
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -90,6 +91,9 @@ const Index = () => {
     refetch: refetchActions,
     completedActions: dbCompleted,
   } = useActions();
+
+  // Trigger daily priority reminder on first connection of the day
+  useDailyPriorityReminder();
 
   const [cityWeatherId, setCityWeatherId] = useState<string>(() => cityWeatherOptions[0].id);
   const [briefTime, setBriefTime] = useState(() => getStoredBriefTime("08:30"));
