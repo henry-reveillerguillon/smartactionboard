@@ -20,3 +20,12 @@ verify_jwt = false
 
 [functions.assign-store-member]
 verify_jwt = false
+
+[functions.create-notification]
+verify_jwt = false
+
+[functions.notify-action-completed]
+verify_jwt = false
+
+[functions.check-performance-alerts]
+verify_jwt = false
