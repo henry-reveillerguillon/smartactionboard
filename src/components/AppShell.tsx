@@ -5,7 +5,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const isPublicRoute = location.pathname === "/auth" || location.pathname === "/logout";
+  const isPublicRoute = location.pathname === "/auth" || location.pathname === "/logout" || location.pathname === "/onboarding";
 
   // Public routes should be full-screen without the app navigation.
   // This also avoids any confusion where the user sees the sidebar but cannot open/close it on /auth.

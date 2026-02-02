@@ -218,7 +218,12 @@ const Profile = () => {
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-semibold text-foreground">Compte</h2>
-              <p className="text-sm text-muted-foreground mt-1 truncate">{user?.email ?? "—"}</p>
+              {(profile?.first_name || profile?.last_name) && (
+                <p className="text-sm text-foreground mt-1 truncate">
+                  {[profile?.first_name, profile?.last_name].filter(Boolean).join(" ")}
+                </p>
+              )}
+              <p className="text-sm text-muted-foreground mt-0.5 truncate">{user?.email ?? "—"}</p>
             </div>
 
             <div className="flex items-center gap-2">
