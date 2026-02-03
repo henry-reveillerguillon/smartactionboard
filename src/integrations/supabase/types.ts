@@ -265,6 +265,9 @@ export type Database = {
           created_at: string
           id: string
           in_app_notifications_enabled: boolean
+          notify_action_completed: boolean
+          notify_daily_priorities: boolean
+          notify_performance_alerts: boolean
           updated_at: string
           user_id: string
         }
@@ -273,6 +276,9 @@ export type Database = {
           created_at?: string
           id?: string
           in_app_notifications_enabled?: boolean
+          notify_action_completed?: boolean
+          notify_daily_priorities?: boolean
+          notify_performance_alerts?: boolean
           updated_at?: string
           user_id: string
         }
@@ -281,6 +287,9 @@ export type Database = {
           created_at?: string
           id?: string
           in_app_notifications_enabled?: boolean
+          notify_action_completed?: boolean
+          notify_daily_priorities?: boolean
+          notify_performance_alerts?: boolean
           updated_at?: string
           user_id?: string
         }
