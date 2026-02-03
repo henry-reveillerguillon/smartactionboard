@@ -29,6 +29,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const profileSchema = z.object({
   firstName: z.string().trim().min(1, "Le prénom est requis").max(30, "30 caractères maximum"),
+  lastName: z.string().trim().max(30, "30 caractères maximum").optional(),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -48,31 +49,33 @@ const Profile = () => {
     resolver: zodResolver(profileSchema),
     defaultValues: {
       firstName: "",
+      lastName: "",
     },
     mode: "onChange",
   });
 
-  const firstNameValue = form.watch("firstName");
-
   useEffect(() => {
-    form.reset({ firstName: (profile?.first_name ?? "").trim() });
-  }, [form]);
-
-  useEffect(() => {
-    form.reset({ firstName: (profile?.first_name ?? "").trim() });
-  }, [form, profile?.first_name]);
+    form.reset({
+      firstName: (profile?.first_name ?? "").trim(),
+      lastName: (profile?.last_name ?? "").trim(),
+    });
+  }, [form, profile?.first_name, profile?.last_name]);
 
   const onSubmit = async (values: ProfileFormValues) => {
     setSaving(true);
     try {
       const nextFirstName = values.firstName.trim();
+      const nextLastName = (values.lastName ?? "").trim();
 
       if (!user) return;
-      const { error } = await supabase.from("profiles").update({ first_name: nextFirstName }).eq("user_id", user.id);
+      const { error } = await supabase
+        .from("profiles")
+        .update({ first_name: nextFirstName, last_name: nextLastName })
+        .eq("user_id", user.id);
       if (error) throw error;
 
       await refreshProfile();
-      toast({ title: "Profil mis à jour", description: "Prénom synchronisé." });
+      toast({ title: "Profil mis à jour", description: "Nom synchronisé." });
       setEditing(false);
     } catch (e: any) {
       console.error("profile update failed", e);
@@ -182,6 +185,20 @@ const Profile = () => {
                         )}
                       />
 
+                      <FormField
+                        control={form.control}
+                        name="lastName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Nom</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Ex : Dupont" autoComplete="family-name" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
                       <div className="flex items-center justify-end gap-2">
                         <Button
                           type="button"
@@ -189,6 +206,7 @@ const Profile = () => {
                           onClick={() => {
                             form.reset({
                               firstName: (profile?.first_name ?? "").trim(),
+                              lastName: (profile?.last_name ?? "").trim(),
                             });
                             setEditing(false);
                           }}
