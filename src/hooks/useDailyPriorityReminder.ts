@@ -7,6 +7,7 @@ const STORAGE_KEY = "np_daily_reminder_last_shown";
 /**
  * Shows a daily priority reminder notification on the user's first connection of the day.
  * Checks localStorage to avoid showing multiple times per day.
+ * Respects user notification preferences.
  */
 export function useDailyPriorityReminder() {
   const { user, loading } = useAuth();
@@ -26,6 +27,19 @@ export function useDailyPriorityReminder() {
     // Async: create the reminder notification
     (async () => {
       try {
+        // Check user preferences first
+        const { data: prefs } = await supabase
+          .from("user_preferences")
+          .select("notify_daily_priorities")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        // If user has disabled daily priorities, skip
+        if (prefs?.notify_daily_priorities === false) {
+          localStorage.setItem(STORAGE_KEY, todayKey);
+          return;
+        }
+
         // Fetch today's top 3 pending actions
         const { data: actions, error } = await supabase
           .from("actions")
@@ -50,25 +64,14 @@ export function useDailyPriorityReminder() {
         const lines = actions.map((a, i) => `${i + 1}. ${a.title}`);
         const message = lines.join("\n");
 
-        // Insert notification
-        const { error: insertError } = await supabase.from("notifications").insert({
-          user_id: user.id,
-          type: "daily_reminder",
-          title: "📋 Tes priorités du jour",
-          message,
+        // Insert notification via edge function (RLS blocks direct inserts)
+        await supabase.functions.invoke("create-notification", {
+          body: {
+            type: "daily_reminder",
+            title: "📋 Tes priorités du jour",
+            message,
+          },
         });
-
-        if (insertError) {
-          // RLS blocks direct inserts - we need an edge function
-          // Fall back to invoking an edge function
-          await supabase.functions.invoke("create-notification", {
-            body: {
-              type: "daily_reminder",
-              title: "📋 Tes priorités du jour",
-              message,
-            },
-          });
-        }
 
         localStorage.setItem(STORAGE_KEY, todayKey);
       } catch (err) {

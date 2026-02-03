@@ -103,6 +103,19 @@ Deno.serve(async (req) => {
       const completed = userActions.filter((a) => a.status === "done").length;
       const completionRate = total > 0 ? completed / total : 1;
 
+      // Check user's notification preferences
+      const { data: userPrefs } = await supabaseAdmin
+        .from("user_preferences")
+        .select("notify_performance_alerts")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      // If user has disabled performance alerts, skip
+      if (userPrefs?.notify_performance_alerts === false) {
+        console.log(`User ${userId} has disabled performance alerts, skipping`);
+        continue;
+      }
+
       // Check for existing alert today to avoid spam
       const { data: existingAlerts } = await supabaseAdmin
         .from("notifications")

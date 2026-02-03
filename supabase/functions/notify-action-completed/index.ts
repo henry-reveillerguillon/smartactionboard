@@ -83,6 +83,21 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Check manager's notification preferences
+    const { data: managerPrefs } = await supabaseAdmin
+      .from("user_preferences")
+      .select("notify_action_completed")
+      .eq("user_id", action.manager_user_id)
+      .maybeSingle();
+
+    // If manager has disabled action completion notifications, skip
+    if (managerPrefs?.notify_action_completed === false) {
+      console.log("Manager has disabled action completion notifications");
+      return new Response(JSON.stringify({ success: true, skipped: true, reason: "preference_disabled" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Get the user's display name
     const { data: profile } = await supabaseAdmin
       .from("profiles")
