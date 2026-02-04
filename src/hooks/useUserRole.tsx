@@ -13,7 +13,8 @@ export function useUserRole() {
   const { user } = useAuth();
   // Default to the least-privileged role until the backend confirms.
   const [role, setRoleState] = useState<UserRole>('equipe');
-  const [loading, setLoading] = useState(false);
+  // Start with loading=true to prevent premature redirects before role is fetched
+  const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
     if (!user) return;

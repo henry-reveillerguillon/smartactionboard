@@ -185,7 +185,7 @@ export default function TeamTracking() {
     );
   }
 
-  if (!isManager) {
+  if (!roleLoading && !isManager) {
     return <Navigate to="/" replace />;
   }
 
