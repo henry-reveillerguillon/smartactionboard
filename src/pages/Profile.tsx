@@ -27,6 +27,7 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useStores } from "@/hooks/useStores";
 import { supabase } from "@/integrations/supabase/client";
 import { NotificationPreferencesCard } from "@/components/NotificationPreferencesCard";
+ import { PushNotificationsCard } from "@/components/PushNotificationsCard";
 
 const profileSchema = z.object({
   firstName: z.string().trim().min(1, "Le prénom est requis").max(30, "30 caractères maximum"),
@@ -316,6 +317,8 @@ const Profile = () => {
         </motion.section>
 
         <NotificationPreferencesCard />
+ 
+         <PushNotificationsCard />
       </main>
     </div>
   );
