@@ -1,4 +1,37 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+ 
+ // Helper to send push notification
+ async function sendPushNotification(
+   supabaseUrl: string,
+   serviceRoleKey: string,
+   userId: string,
+   title: string,
+   message: string,
+   type: string,
+   actionId?: string
+ ) {
+   try {
+     const response = await fetch(`${supabaseUrl}/functions/v1/send-push-notification`, {
+       method: "POST",
+       headers: {
+         "Content-Type": "application/json",
+         "Authorization": `Bearer ${serviceRoleKey}`,
+       },
+       body: JSON.stringify({
+         user_id: userId,
+         title,
+         message,
+         type,
+         action_id: actionId,
+         url: "/notifications",
+       }),
+     });
+     const result = await response.json();
+     console.log("Push notification result:", result);
+   } catch (err) {
+     console.error("Failed to send push notification:", err);
+   }
+ }
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -69,7 +102,18 @@ Deno.serve(async (req) => {
       });
     }
 
-    console.log(`Notification created: ${type} for user ${notificationUserId}`);
+     console.log(`Notification created: ${type} for user ${notificationUserId}`);
+ 
+     // Also send push notification (fire and forget)
+     sendPushNotification(
+       supabaseUrl,
+       serviceRoleKey,
+       notificationUserId,
+       title,
+       message,
+       type,
+       action_id
+     );
 
     return new Response(JSON.stringify({ success: true, notification: data }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
