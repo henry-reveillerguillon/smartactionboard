@@ -531,23 +531,6 @@ const Index = () => {
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <h2 className="text-base font-semibold text-foreground">Actions du jour</h2>
                   <div className="flex items-center gap-2">
-                    <ToggleGroup
-                      type="single"
-                      value={scopeFilter}
-                      onValueChange={(v) => v && setScopeFilter(v as 'all' | 'personal' | 'delegated')}
-                      className="bg-secondary/50 p-0.5 rounded-lg"
-                    >
-                      <ToggleGroupItem value="all" size="sm" className="text-xs px-2.5 h-7">
-                        Toutes
-                      </ToggleGroupItem>
-                      <ToggleGroupItem value="personal" size="sm" className="text-xs px-2.5 h-7 gap-1">
-                        <User className="w-3 h-3" />
-                        Perso
-                      </ToggleGroupItem>
-                      <ToggleGroupItem value="delegated" size="sm" className="text-xs px-2.5 h-7 gap-1">
-                        <Users className="w-3 h-3" />
-                        Équipe
-                      </ToggleGroupItem>
                     </ToggleGroup>
                     {isManager && (
                       <Button
