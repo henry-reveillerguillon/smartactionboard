@@ -142,27 +142,27 @@ const Index = () => {
   const todayKey = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
   // Filter: 'all' | 'personal' | 'delegated'
-  const [scopeFilter, setScopeFilter] = useState<'all' | 'personal' | 'delegated'>('all');
+  const [scopeFilter, setScopeFilter] = useState<"all" | "personal" | "delegated">("all");
   const [showAllTasks, setShowAllTasks] = useState(false);
 
   const allTodaysActions = useMemo(() => {
     const filtered = dbActions
       .filter((a) => (a.day ?? "").slice(0, 10) === todayKey)
       .filter((a) => {
-        if (scopeFilter === 'all') return true;
-        if (scopeFilter === 'personal') return a.scope === 'self';
-        if (scopeFilter === 'delegated') return a.scope === 'team';
+        if (scopeFilter === "all") return true;
+        if (scopeFilter === "personal") return a.scope === "self";
+        if (scopeFilter === "delegated") return a.scope === "team";
         return true;
       });
 
     // Sort: actionable first (pending, in_progress), then terminal (done, rejected) at the bottom
     return filtered.sort((a, b) => {
       const statusOrder = (s: string) => {
-        if (s === 'pending') return 0;
-        if (s === 'in_progress') return 1;
-        if (s === 'delegated') return 2;
-        if (s === 'done') return 3;
-        if (s === 'rejected') return 4;
+        if (s === "pending") return 0;
+        if (s === "in_progress") return 1;
+        if (s === "delegated") return 2;
+        if (s === "done") return 3;
+        if (s === "rejected") return 4;
         return 5;
       };
       const diff = statusOrder(a.status) - statusOrder(b.status);
@@ -531,7 +531,12 @@ const Index = () => {
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <h2 className="text-base font-semibold text-foreground">Actions du jour</h2>
                   <div className="flex items-center gap-2">
-                    </ToggleGroup>
+                    <ToggleGroup
+                      type="single"
+                      value={scopeFilter}
+                      onValueChange={(v) => v && setScopeFilter(v as "all" | "personal" | "delegated")}
+                      className="bg-secondary/50 p-0.5 rounded-lg"
+                    ></ToggleGroup>
                     {isManager && (
                       <Button
                         type="button"
@@ -577,7 +582,9 @@ const Index = () => {
                     <Card className="rounded-xl p-6 border border-border text-center">
                       <p className="text-sm font-medium text-foreground">Aucune tâche pour aujourd'hui</p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {isManager ? 'Clique sur "IA" pour générer ton brief.' : "Ton manager mettra les tâches à disposition."}
+                        {isManager
+                          ? 'Clique sur "IA" pour générer ton brief.'
+                          : "Ton manager mettra les tâches à disposition."}
                       </p>
                     </Card>
                   ) : (
@@ -619,7 +626,7 @@ const Index = () => {
                     onClick={() => setShowAllTasks(!showAllTasks)}
                   >
                     {showAllTasks ? `Voir moins` : `Voir les ${allTodaysActions.length - 3} autres tâches`}
-                    <ChevronRight className={`w-4 h-4 ml-1 transition-transform ${showAllTasks ? 'rotate-90' : ''}`} />
+                    <ChevronRight className={`w-4 h-4 ml-1 transition-transform ${showAllTasks ? "rotate-90" : ""}`} />
                   </Button>
                 )}
               </section>
@@ -650,42 +657,40 @@ const Index = () => {
               <section className="space-y-3">
                 <h2 className="text-base font-semibold text-foreground">Historique récent</h2>
                 <div className="space-y-2 lg:max-h-[calc(100vh-280px)] lg:overflow-y-auto lg:pr-2">
-                  {performance.series.slice().reverse().map((day) => {
-                    const dayKey = `${new Date().getFullYear()}-${day.label}`;
-                    const isToday = day.label === todayKey.slice(5);
-                    return (
-                      <Card
-                        key={day.label}
-                        onClick={() => navigate('/stats')}
-                        className={`rounded-xl border bg-card p-3 transition-all cursor-pointer hover:border-primary/50 ${
-                          isToday
-                            ? 'border-primary/30 bg-primary/5'
-                            : 'border-border'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-foreground">
-                              {isToday ? "Aujourd'hui" : day.label}
-                            </p>
+                  {performance.series
+                    .slice()
+                    .reverse()
+                    .map((day) => {
+                      const dayKey = `${new Date().getFullYear()}-${day.label}`;
+                      const isToday = day.label === todayKey.slice(5);
+                      return (
+                        <Card
+                          key={day.label}
+                          onClick={() => navigate("/stats")}
+                          className={`rounded-xl border bg-card p-3 transition-all cursor-pointer hover:border-primary/50 ${
+                            isToday ? "border-primary/30 bg-primary/5" : "border-border"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-medium text-foreground">
+                                {isToday ? "Aujourd'hui" : day.label}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <p
+                                className={`text-base font-bold ${day.value > 0 ? "text-success" : "text-muted-foreground"}`}
+                              >
+                                +{day.value}€
+                              </p>
+                              <ChevronRight className="w-4 h-4 text-muted-foreground/50" />
+                            </div>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <p className={`text-base font-bold ${day.value > 0 ? 'text-success' : 'text-muted-foreground'}`}>
-                              +{day.value}€
-                            </p>
-                            <ChevronRight className="w-4 h-4 text-muted-foreground/50" />
-                          </div>
-                        </div>
-                      </Card>
-                    );
-                  })}
+                        </Card>
+                      );
+                    })}
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full text-xs"
-                  onClick={() => navigate('/stats')}
-                >
+                <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => navigate("/stats")}>
                   Voir l'historique complet
                   <ChevronRight className="w-4 h-4 ml-1" />
                 </Button>
@@ -701,7 +706,7 @@ const Index = () => {
           open={!!activeAction}
           onBack={() => setActiveActionId(null)}
           onStatusChange={async (status, rejectReason) => {
-            if (status === 'delegated') {
+            if (status === "delegated") {
               const { error } = await delegateAction(activeAction.id);
               if (error) {
                 toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
@@ -713,7 +718,7 @@ const Index = () => {
                 toast({ title: "Échec", description: "Impossible de mettre à jour le statut." });
                 return;
               }
-              if (status === 'done') {
+              if (status === "done") {
                 triggerConfetti();
               }
             }
