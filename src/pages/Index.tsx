@@ -21,6 +21,7 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useStores } from "@/hooks/useStores";
 import { useActions } from "@/hooks/useActions";
 import { PerformanceWidget } from "@/components/PerformanceWidget";
+import { ProgressionChart } from "@/components/ProgressionChart";
 import ActionCard from "@/components/ActionCard";
 import ActionDetail from "@/components/ActionDetail";
 import { supabase } from "@/integrations/supabase/client";
@@ -659,8 +660,10 @@ const Index = () => {
               </AnimatePresence>
             </div>
 
-            {/* Right column: History overview */}
-            <div className="lg:col-span-5">
+            {/* Right column: Chart + History overview */}
+            <div className="lg:col-span-5 space-y-4">
+              <ProgressionChart series={performance.series} />
+
               <section className="space-y-3">
                 <h2 className="text-base font-semibold text-foreground">Historique récent</h2>
                 <div className="space-y-2 lg:max-h-[calc(100vh-280px)] lg:overflow-y-auto lg:pr-2">
