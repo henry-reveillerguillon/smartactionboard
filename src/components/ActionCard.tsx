@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion';
-import { Package, User, TrendingUp, ChevronRight, CheckCircle2, Users, AlertTriangle, Sparkles, Settings, Clock, XCircle } from 'lucide-react';
-import { Action, ActionCategory, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
+import { ChevronRight, CheckCircle2, Users } from 'lucide-react';
+import { Action, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { categoryConfig, priorityConfig, statusIcons } from '@/lib/actionUIConfig';
 
 interface ActionCardProps {
   action: Action;
@@ -14,54 +15,6 @@ interface ActionCardProps {
   canDelegate?: boolean;
 }
 
-const categoryConfig: Record<ActionCategory, { 
-  icon: typeof Package; 
-  label: string;
-  className: string;
-  pillClass: string;
-}> = {
-  STOCK: { 
-    icon: Package, 
-    label: 'Stock',
-    className: 'smart-card-stock',
-    pillClass: 'bg-category-stock/10 text-category-stock'
-  },
-  CLIENT: { 
-    icon: User, 
-    label: 'Client',
-    className: 'smart-card-client',
-    pillClass: 'bg-category-client/10 text-category-client'
-  },
-  MERCH: { 
-    icon: TrendingUp,
-    label: 'Ventes',
-    className: 'smart-card-merch',
-    pillClass: 'bg-category-merch/10 text-category-merch'
-  },
-};
-
-const priorityConfig: Record<ActionPriority, {
-  icon: typeof AlertTriangle;
-  label: string;
-  pillClass: string;
-}> = {
-  urgent: {
-    icon: AlertTriangle,
-    label: 'Urgence',
-    pillClass: 'bg-priority-urgent/10 text-priority-urgent border-priority-urgent/30'
-  },
-  opportunity: {
-    icon: Sparkles,
-    label: 'Opportunité',
-    pillClass: 'bg-priority-opportunity/10 text-priority-opportunity border-priority-opportunity/30'
-  },
-  operational: {
-    icon: Settings,
-    label: 'Opérationnel',
-    pillClass: 'bg-priority-operational/10 text-priority-operational border-priority-operational/30'
-  },
-};
-
 const ActionCard = ({
   action,
   onClick,
@@ -72,18 +25,17 @@ const ActionCard = ({
   canDelegate = true,
 }: ActionCardProps) => {
   const config = categoryConfig[action.category];
-  const Icon = config.icon;
+  const CategoryIcon = config.icon;
   const isTerminal = isTerminalStatus(action.status);
   const isDone = action.status === 'done';
-  const isRejected = action.status === 'rejected';
-  const isInProgress = action.status === 'in_progress';
   const isDelegated = isDelegatedAction(action);
   const showQuickActions = !isTerminal && (typeof onComplete === 'function' || (canDelegate && typeof onDelegate === 'function'));
-  
-  const priority = action.priority ?? 'operational';
+
+  const priority = (action.priority ?? 'operational') as ActionPriority;
   const priorityConf = priorityConfig[priority];
   const PriorityIcon = priorityConf.icon;
   const statusConf = actionStatusConfig[action.status];
+  const StatusIcon = statusIcons[action.status];
 
   return (
     <motion.div
@@ -92,55 +44,47 @@ const ActionCard = ({
       transition={{ delay: index * 0.08 }}
       role={isTerminal ? undefined : 'button'}
       tabIndex={isTerminal ? -1 : 0}
-      onClick={() => {
-        onClick();
-      }}
+      onClick={() => onClick()}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onClick();
         }
       }}
-      className={`smart-card ${config.className} w-full text-left p-4 ${isTerminal ? 'opacity-50' : ''}`}
+      className={`smart-card ${config.cardClass} w-full text-left p-4 ${isTerminal ? 'opacity-50' : ''}`}
     >
-      {/* Header row: priority + category + tags + delegated badge */}
-      <div className="flex items-center gap-2 mb-2 flex-wrap">
-        {/* Priority marker */}
-        <Badge variant="outline" className={`gap-1 text-xs font-medium ${priorityConf.pillClass}`}>
+      {/* Meta row: priority + category + status badges — identical to ActionDetail */}
+      <div className="flex items-center gap-1.5 mb-3 flex-wrap">
+        <Badge variant="outline" className={`gap-1 text-[11px] font-medium px-2 py-0 h-5 ${priorityConf.pillClass}`}>
           <PriorityIcon className="w-3 h-3" />
           {priorityConf.label}
         </Badge>
 
-        <span className={`pill-category ${config.pillClass}`}>
+        <Badge variant="secondary" className={`gap-1 text-[11px] font-medium px-2 py-0 h-5 ${config.bgColor} ${config.color} border-0`}>
+          <CategoryIcon className="w-3 h-3" />
           {config.label}
-        </span>
+        </Badge>
 
-        {/* Status badge for non-pending */}
         {action.status !== 'pending' && (
-          <Badge className={`gap-1 text-xs font-medium border-0 ${statusConf.bgColor} ${statusConf.color}`}>
-            {isDone && <CheckCircle2 className="w-3 h-3" />}
-            {isInProgress && <Clock className="w-3 h-3" />}
-            {isDelegated && <Users className="w-3 h-3" />}
-            {isRejected && <XCircle className="w-3 h-3" />}
+          <Badge className={`gap-1 text-[11px] font-medium px-2 py-0 h-5 border-0 ${statusConf.bgColor} ${statusConf.color}`}>
+            {StatusIcon && <StatusIcon className="w-3 h-3" />}
             {statusConf.label}
           </Badge>
         )}
 
-        {action.tags?.filter(t => !t.startsWith('Rejet:')).map((tag) => (
-          <span
-            key={tag}
-            className={tag === 'Urgent' ? 'pill-urgent' : 'pill-high-impact'}
-          >
-            {tag}
-          </span>
-        ))}
+        {isDelegated && action.status !== 'delegated' && (
+          <Badge variant="outline" className="gap-1 text-[11px] font-medium px-2 py-0 h-5 border-primary/30 text-primary bg-primary/5">
+            <Users className="w-3 h-3" />
+            Déléguée
+          </Badge>
+        )}
 
         {isTerminal && onUndo && (
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="ml-auto h-6 text-xs"
+            className="ml-auto h-5 text-[11px] px-2"
             onClick={(e) => {
               e.stopPropagation();
               onUndo();
@@ -153,45 +97,41 @@ const ActionCard = ({
 
       {/* Main content */}
       <div className="flex items-start gap-3">
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-          isDone ? 'bg-success/10' : isRejected ? 'bg-destructive/10' : isInProgress ? 'bg-info/10' : config.pillClass.split(' ')[0]
+        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+          isDone ? 'bg-success/10' : config.bgColor
         }`}>
           {isDone ? (
-            <CheckCircle2 className="w-5 h-5 text-success" />
-          ) : isRejected ? (
-            <XCircle className="w-5 h-5 text-destructive" />
-          ) : isInProgress ? (
-            <Clock className="w-5 h-5 text-info" />
+            <CheckCircle2 className="w-4.5 h-4.5 text-success" />
           ) : (
-            <Icon className={`w-5 h-5 ${config.pillClass.split(' ')[1]}`} />
+            <CategoryIcon className={`w-4.5 h-4.5 ${config.color}`} />
           )}
         </div>
 
         <div className="flex-1 min-w-0">
-          <h3 className={`font-semibold text-base text-foreground leading-tight ${isTerminal ? 'line-through' : ''}`}>
+          <h3 className={`font-semibold text-sm text-foreground leading-tight ${isTerminal ? 'line-through' : ''}`}>
             {action.title}
           </h3>
-          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+          <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
             {action.subtitle}
           </p>
 
-          {/* Reject reason if present */}
-          {isRejected && action.tags?.find(t => t.startsWith('Rejet:')) && (
-            <p className="text-xs text-destructive mt-2">
+          {/* Reject reason */}
+          {action.status === 'rejected' && action.tags?.find(t => t.startsWith('Rejet:')) && (
+            <p className="text-[11px] text-destructive mt-1.5">
               {action.tags.find(t => t.startsWith('Rejet:'))}
             </p>
           )}
 
-          {/* Revenue impact indicator */}
+          {/* Revenue impact */}
           {!isTerminal && action.revenue_impact && action.revenue_impact > 0 && (
-            <p className="text-xs text-success font-medium mt-2">
+            <p className="text-xs text-success font-medium mt-1.5">
               +{action.revenue_impact}€ potentiel
             </p>
           )}
         </div>
 
         {!isTerminal && (
-          <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0 mt-1" />
+          <ChevronRight className="w-4 h-4 text-muted-foreground/50 shrink-0 mt-1" />
         )}
       </div>
 
@@ -203,6 +143,7 @@ const ActionCard = ({
               type="button"
               variant="outline"
               size="sm"
+              className="h-7 text-xs"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelegate();
@@ -218,6 +159,7 @@ const ActionCard = ({
               type="button"
               variant="success"
               size="sm"
+              className="h-7 text-xs"
               onClick={(e) => {
                 e.stopPropagation();
                 onComplete();
