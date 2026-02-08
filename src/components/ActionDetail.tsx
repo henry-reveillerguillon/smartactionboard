@@ -1,8 +1,8 @@
 import {
-  Package, User, TrendingUp, Lightbulb, Database, Users,
-  CheckCircle2, Zap, Clock, XCircle, AlertTriangle, Sparkles, Settings,
+  TrendingUp, Lightbulb, Database, Users,
+  Clock, XCircle,
 } from 'lucide-react';
-import { Action, ActionCategory, ActionStatus, ActionPriority, getDataSourceLabel, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
+import { Action, ActionStatus, ActionPriority, getDataSourceLabel, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ActionStatusSelector } from '@/components/ActionStatusSelector';
@@ -14,6 +14,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
+import { categoryConfig, priorityConfig, statusIcons } from '@/lib/actionUIConfig';
 
 interface ActionDetailProps {
   action: Action;
@@ -24,61 +25,6 @@ interface ActionDetailProps {
   isManager?: boolean;
   loading?: boolean;
 }
-
-const categoryConfig: Record<ActionCategory, {
-  icon: typeof Package;
-  label: string;
-  color: string;
-  bgColor: string;
-}> = {
-  STOCK: {
-    icon: Package,
-    label: 'Stock',
-    color: 'text-category-stock',
-    bgColor: 'bg-category-stock/10',
-  },
-  CLIENT: {
-    icon: User,
-    label: 'Client',
-    color: 'text-category-client',
-    bgColor: 'bg-category-client/10',
-  },
-  MERCH: {
-    icon: TrendingUp,
-    label: 'Ventes',
-    color: 'text-category-merch',
-    bgColor: 'bg-category-merch/10',
-  },
-};
-
-const priorityConfig: Record<ActionPriority, {
-  icon: typeof AlertTriangle;
-  label: string;
-  pillClass: string;
-}> = {
-  urgent: {
-    icon: AlertTriangle,
-    label: 'Urgence',
-    pillClass: 'bg-priority-urgent/10 text-priority-urgent border-priority-urgent/30',
-  },
-  opportunity: {
-    icon: Sparkles,
-    label: 'Opportunité',
-    pillClass: 'bg-priority-opportunity/10 text-priority-opportunity border-priority-opportunity/30',
-  },
-  operational: {
-    icon: Settings,
-    label: 'Opérationnel',
-    pillClass: 'bg-priority-operational/10 text-priority-operational border-priority-operational/30',
-  },
-};
-
-const statusIcons: Partial<Record<ActionStatus, typeof CheckCircle2>> = {
-  done: CheckCircle2,
-  in_progress: Clock,
-  delegated: Users,
-  rejected: XCircle,
-};
 
 const ActionDetail = ({
   action,
@@ -97,7 +43,7 @@ const ActionDetail = ({
   const statusConf = actionStatusConfig[action.status];
   const StatusIcon = statusIcons[action.status];
 
-  const priority = action.priority ?? 'operational';
+  const priority = (action.priority ?? 'operational') as ActionPriority;
   const priorityConf = priorityConfig[priority];
   const PriorityIcon = priorityConf.icon;
 
@@ -113,7 +59,7 @@ const ActionDetail = ({
 
         {/* Header */}
         <SheetHeader className="px-5 pt-2 pb-4 text-left">
-          {/* Meta row: priority + category + status */}
+          {/* Meta row: priority + category + status — shared config */}
           <div className="flex items-center gap-2 flex-wrap mb-3">
             <Badge variant="outline" className={`gap-1 text-xs font-medium ${priorityConf.pillClass}`}>
               <PriorityIcon className="w-3 h-3" />
@@ -150,7 +96,7 @@ const ActionDetail = ({
 
         {/* Scrollable content */}
         <div className="flex-1 overflow-auto px-5 py-4 space-y-3">
-          {/* Revenue impact - prominent when present */}
+          {/* Revenue impact */}
           {action.revenue_impact && action.revenue_impact > 0 && (
             <section className="flex items-center gap-3 bg-success/5 rounded-xl p-4 border border-success/20">
               <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center shrink-0">
@@ -167,7 +113,7 @@ const ActionDetail = ({
           <section className="bg-card rounded-xl p-4 border border-border">
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                <Zap className="w-4 h-4 text-primary" />
+                <Lightbulb className="w-4 h-4 text-primary" />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="text-sm font-semibold text-foreground mb-1">Pourquoi ?</h3>
@@ -178,7 +124,7 @@ const ActionDetail = ({
             </div>
           </section>
 
-          {/* Instruction / What to do */}
+          {/* Instruction */}
           <section className="bg-primary/5 rounded-xl p-4 border border-primary/20">
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0 mt-0.5">
@@ -200,7 +146,7 @@ const ActionDetail = ({
             <span className="text-xs font-medium text-foreground">{dataSource}</span>
           </section>
 
-          {/* Reject reason if present */}
+          {/* Reject reason */}
           {rejectReason && (
             <section className="flex items-start gap-3 bg-destructive/5 rounded-xl p-4 border border-destructive/20">
               <XCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
