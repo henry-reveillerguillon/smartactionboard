@@ -3,7 +3,7 @@ import { ChevronRight, CheckCircle2, Users } from 'lucide-react';
 import { Action, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { categoryConfig, priorityConfig, statusIcons } from '@/lib/actionUIConfig';
+import { categoryConfig, priorityConfig, statusIcons, badgeSizeCard } from '@/lib/actionUIConfig';
 
 interface ActionCardProps {
   action: Action;
@@ -55,25 +55,25 @@ const ActionCard = ({
     >
       {/* Meta row: priority + category + status badges — identical to ActionDetail */}
       <div className="flex items-center gap-1.5 mb-3 flex-wrap">
-        <Badge variant="outline" className={`gap-1 text-[11px] font-medium px-2 py-0 h-5 ${priorityConf.pillClass}`}>
+        <Badge variant="outline" className={`${badgeSizeCard} ${priorityConf.pillClass}`}>
           <PriorityIcon className="w-3 h-3" />
           {priorityConf.label}
         </Badge>
 
-        <Badge variant="secondary" className={`gap-1 text-[11px] font-medium px-2 py-0 h-5 ${config.bgColor} ${config.color} border-0`}>
+        <Badge variant="secondary" className={`${badgeSizeCard} ${config.bgColor} ${config.color} border-0`}>
           <CategoryIcon className="w-3 h-3" />
           {config.label}
         </Badge>
 
         {action.status !== 'pending' && (
-          <Badge className={`gap-1 text-[11px] font-medium px-2 py-0 h-5 border-0 ${statusConf.bgColor} ${statusConf.color}`}>
+          <Badge className={`${badgeSizeCard} border-0 ${statusConf.bgColor} ${statusConf.color}`}>
             {StatusIcon && <StatusIcon className="w-3 h-3" />}
             {statusConf.label}
           </Badge>
         )}
 
         {isDelegated && action.status !== 'delegated' && (
-          <Badge variant="outline" className="gap-1 text-[11px] font-medium px-2 py-0 h-5 border-primary/30 text-primary bg-primary/5">
+          <Badge variant="outline" className={`${badgeSizeCard} border-primary/30 text-primary bg-primary/5`}>
             <Users className="w-3 h-3" />
             Déléguée
           </Badge>

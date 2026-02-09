@@ -70,3 +70,9 @@ export const statusIcons: Partial<Record<ActionStatus, typeof CheckCircle2>> = {
   delegated: Users,
   rejected: XCircle,
 };
+
+/* ── Shared badge sizing tokens ── */
+/** Compact badges for cards in lists */
+export const badgeSizeCard = 'gap-1 text-[11px] font-medium px-2 py-0 h-5';
+/** Slightly larger badges for the detail sheet */
+export const badgeSizeDetail = 'gap-1 text-xs font-medium px-2.5 py-0.5 h-6';
