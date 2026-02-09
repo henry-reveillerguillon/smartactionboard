@@ -24,10 +24,10 @@ const generatedSchema = z.object({
     .array(
       z.object({
         category: z.enum(["STOCK", "CLIENT", "MERCH"]),
-        title: z.string().trim().min(1).max(80),
-        subtitle: z.string().trim().min(1).max(140),
-        reason: z.string().trim().min(1).max(220),
-        instruction: z.string().trim().min(1).max(420),
+        title: z.string().trim().min(1).max(60),
+        subtitle: z.string().trim().min(1).max(100),
+        reason: z.string().trim().min(1).max(300),
+        instruction: z.string().trim().min(1).max(500),
         tags: z.array(z.string().trim().min(1).max(24)).max(8).optional(),
         revenue_impact: z.number().finite().optional(),
       }),
@@ -102,27 +102,32 @@ serve(async (req) => {
     }
 
     const system =
-      "Vous générez EXACTEMENT 3 actions concrètes pour un responsable de magasin, pour aujourd'hui. " +
-      "N'utilisez que ces catégories: STOCK, CLIENT, MERCH. " +
-      "Écrivez en français, ton professionnel. Titres courts, consignes claires et spécifiques. " +
-      "Incluez une estimation réaliste de revenue_impact en euros.";
+      "Tu es un assistant pour responsables de magasin de prêt-à-porter. Tu génères EXACTEMENT 3 tâches concrètes pour la journée.\n\n" +
+      "RÈGLES DE RÉDACTION STRICTES :\n" +
+      "- **title** : verbe d'action + objet précis, max 8 mots. Ex : « Réapprovisionner les jeans slim taille 38 »\n" +
+      "- **subtitle** : contexte factuel en une phrase courte. Ex : « Plus que 2 unités en stock, top vente cette semaine »\n" +
+      "- **reason** (Pourquoi ?) : explication simple du problème ou de l'opportunité en 1-2 phrases. Utilise des données chiffrées si disponibles. Pas de jargon marketing.\n" +
+      "- **instruction** (Que faire ?) : étapes numérotées (1, 2, 3…), concrètes et réalisables en moins de 30 min. Précise les quantités, les emplacements, les personnes à contacter si pertinent.\n\n" +
+      "LANGUE : français courant, phrases courtes, pas de sigles non expliqués (IV, CA…), pas de termes techniques inutiles.\n" +
+      "CATÉGORIES : STOCK, CLIENT, MERCH uniquement.\n" +
+      "revenue_impact : estimation réaliste en euros du gain potentiel.";
 
     const userPrompt =
-      "À partir de cet historique récent (JSON), générez 3 'tâches du jour' pour aujourd'hui qui complètent ce qui a été fait et ciblent les manques. " +
-      "Évitez de répéter les mêmes titres. Privilégiez des tâches urgentes et à fort levier.\n\n" +
+      "Voici l'historique récent des actions (JSON). Génère 3 nouvelles tâches du jour qui :\n" +
+      "- Complètent ce qui a été fait et ciblent les manques\n" +
+      "- Ne répètent PAS les mêmes titres ou sujets\n" +
+      "- Sont compréhensibles par n'importe quel vendeur sans formation spéciale\n" +
+      "- Donnent des instructions pas-à-pas actionnables\n\n" +
       JSON.stringify(
         (recentActions ?? []).map((a: any) => ({
           category: a.category,
-          title: truncateText(a.title, 80),
-          subtitle: truncateText(a.subtitle, 140),
-          reason: truncateText(a.reason, 220),
-          instruction: truncateText(a.instruction, 420),
+          title: truncateText(a.title, 60),
+          subtitle: truncateText(a.subtitle, 100),
           status: a.status,
           source: a.source,
           day: a.day,
           completed_at: a.completed_at,
           revenue_impact: typeof a.revenue_impact === "number" ? a.revenue_impact : null,
-          tags: Array.isArray(a.tags) ? (a.tags as unknown[]).slice(0, 8).map((t) => truncateText(t, 24)) : [],
         })),
       );
 
@@ -149,12 +154,12 @@ serve(async (req) => {
                     type: "object",
                     properties: {
                       category: { type: "string", enum: ["STOCK", "CLIENT", "MERCH"] },
-                      title: { type: "string" },
-                      subtitle: { type: "string" },
-                      reason: { type: "string" },
-                      instruction: { type: "string" },
+                      title: { type: "string", description: "Verbe d'action + objet précis, max 8 mots" },
+                      subtitle: { type: "string", description: "Contexte factuel en une phrase courte" },
+                      reason: { type: "string", description: "Pourquoi cette tâche est importante, en 1-2 phrases simples avec des chiffres" },
+                      instruction: { type: "string", description: "Étapes numérotées (1, 2, 3…) concrètes et réalisables en moins de 30 min" },
                       tags: { type: "array", items: { type: "string" } },
-                      revenue_impact: { type: "number" },
+                      revenue_impact: { type: "number", description: "Gain potentiel estimé en euros" },
                     },
                     required: ["category", "title", "subtitle", "reason", "instruction"],
                     additionalProperties: false,
@@ -230,10 +235,10 @@ serve(async (req) => {
       day: new Date().toISOString().slice(0, 10),
       source: "ai",
       category: a.category,
-      title: truncateText(a.title, 80),
-      subtitle: truncateText(a.subtitle, 140),
-      reason: truncateText(a.reason, 220),
-      instruction: truncateText(a.instruction, 420),
+      title: truncateText(a.title, 60),
+      subtitle: truncateText(a.subtitle, 100),
+      reason: truncateText(a.reason, 300),
+      instruction: truncateText(a.instruction, 500),
       status: "pending",
       tags: (a.tags ?? []).slice(0, 8).map((t) => truncateText(t, 24)),
       revenue_impact: typeof a.revenue_impact === "number" && Number.isFinite(a.revenue_impact) ? a.revenue_impact : null,
