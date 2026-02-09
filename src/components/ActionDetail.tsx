@@ -14,7 +14,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
-import { categoryConfig, priorityConfig, statusIcons } from '@/lib/actionUIConfig';
+import { categoryConfig, priorityConfig, statusIcons, badgeSizeDetail } from '@/lib/actionUIConfig';
 
 interface ActionDetailProps {
   action: Action;
@@ -61,24 +61,24 @@ const ActionDetail = ({
         <SheetHeader className="px-5 pt-2 pb-4 text-left">
           {/* Meta row: priority + category + status — shared config */}
           <div className="flex items-center gap-2 flex-wrap mb-3">
-            <Badge variant="outline" className={`gap-1 text-xs font-medium ${priorityConf.pillClass}`}>
-              <PriorityIcon className="w-3 h-3" />
+            <Badge variant="outline" className={`${badgeSizeDetail} ${priorityConf.pillClass}`}>
+              <PriorityIcon className="w-3.5 h-3.5" />
               {priorityConf.label}
             </Badge>
 
-            <Badge variant="secondary" className={`gap-1 text-xs font-medium ${config.bgColor} ${config.color} border-0`}>
-              <CategoryIcon className="w-3 h-3" />
+            <Badge variant="secondary" className={`${badgeSizeDetail} ${config.bgColor} ${config.color} border-0`}>
+              <CategoryIcon className="w-3.5 h-3.5" />
               {config.label}
             </Badge>
 
-            <Badge className={`gap-1 text-xs font-medium border-0 ${statusConf.bgColor} ${statusConf.color}`}>
-              {StatusIcon && <StatusIcon className="w-3 h-3" />}
+            <Badge className={`${badgeSizeDetail} border-0 ${statusConf.bgColor} ${statusConf.color}`}>
+              {StatusIcon && <StatusIcon className="w-3.5 h-3.5" />}
               {statusConf.label}
             </Badge>
 
             {isDelegated && action.status !== 'delegated' && (
-              <Badge variant="outline" className="gap-1 text-xs font-medium border-primary/30 text-primary bg-primary/5">
-                <Users className="w-3 h-3" />
+              <Badge variant="outline" className={`${badgeSizeDetail} border-primary/30 text-primary bg-primary/5`}>
+                <Users className="w-3.5 h-3.5" />
                 Déléguée
               </Badge>
             )}
