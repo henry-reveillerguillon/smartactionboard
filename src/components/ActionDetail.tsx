@@ -1,6 +1,6 @@
 import {
   TrendingUp, Lightbulb, Database, Users,
-  Clock, XCircle,
+  Clock, XCircle, Timer,
 } from 'lucide-react';
 import { Action, ActionStatus, ActionPriority, getDataSourceLabel, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
 import { Button } from '@/components/ui/button';
@@ -96,18 +96,32 @@ const ActionDetail = ({
 
         {/* Scrollable content */}
         <div className="flex-1 overflow-auto px-5 py-4 space-y-3">
-          {/* Revenue impact */}
-          {action.revenue_impact && action.revenue_impact > 0 && (
-            <section className="flex items-center gap-3 bg-success/5 rounded-xl p-4 border border-success/20">
-              <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center shrink-0">
-                <TrendingUp className="w-5 h-5 text-success" />
-              </div>
-              <div className="flex-1">
-                <p className="text-xs text-muted-foreground font-medium">Impact estimé</p>
-                <p className="text-xl font-bold text-success">+{action.revenue_impact}€</p>
-              </div>
-            </section>
-          )}
+          {/* Time estimate + Revenue impact */}
+          <div className="flex gap-3">
+            {action.estimated_minutes && action.estimated_minutes > 0 && (
+              <section className="flex-1 flex items-center gap-3 bg-muted/50 rounded-xl p-4 border border-border">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                  <Timer className="w-5 h-5 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs text-muted-foreground font-medium">Durée estimée</p>
+                  <p className="text-xl font-bold text-foreground">~{action.estimated_minutes} min</p>
+                </div>
+              </section>
+            )}
+
+            {action.revenue_impact && action.revenue_impact > 0 && (
+              <section className="flex-1 flex items-center gap-3 bg-success/5 rounded-xl p-4 border border-success/20">
+                <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center shrink-0">
+                  <TrendingUp className="w-5 h-5 text-success" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs text-muted-foreground font-medium">Impact estimé</p>
+                  <p className="text-xl font-bold text-success">+{action.revenue_impact}€</p>
+                </div>
+              </section>
+            )}
+          </div>
 
           {/* Context / Reason */}
           <section className="bg-card rounded-xl p-4 border border-border">
