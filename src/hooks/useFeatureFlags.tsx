@@ -1,0 +1,76 @@
+import { useState, useEffect, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+
+export interface FeatureFlags {
+  feature_weather: boolean;
+  feature_delegation: boolean;
+  feature_brief: boolean;
+}
+
+const defaultFlags: FeatureFlags = {
+  feature_weather: true,
+  feature_delegation: true,
+  feature_brief: true,
+};
+
+export function useFeatureFlags() {
+  const { user } = useAuth();
+  const [flags, setFlags] = useState<FeatureFlags>(defaultFlags);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const fetchFlags = useCallback(async () => {
+    if (!user?.id) return;
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("user_preferences")
+        .select("feature_weather, feature_delegation, feature_brief")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (data) {
+        setFlags({
+          feature_weather: data.feature_weather ?? true,
+          feature_delegation: data.feature_delegation ?? true,
+          feature_brief: data.feature_brief ?? true,
+        });
+      }
+    } catch (e) {
+      console.error("Failed to fetch feature flags", e);
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    fetchFlags();
+  }, [fetchFlags]);
+
+  const updateFlag = useCallback(
+    async (key: keyof FeatureFlags, value: boolean) => {
+      if (!user?.id) return;
+      setSaving(true);
+      const prev = { ...flags };
+      setFlags((f) => ({ ...f, [key]: value }));
+
+      try {
+        const { error } = await supabase
+          .from("user_preferences")
+          .upsert({ user_id: user.id, [key]: value }, { onConflict: "user_id" });
+        if (error) throw error;
+      } catch (e) {
+        console.error("Failed to update feature flag", e);
+        setFlags(prev);
+      } finally {
+        setSaving(false);
+      }
+    },
+    [user?.id, flags],
+  );
+
+  return { flags, loading, saving, updateFlag };
+}
