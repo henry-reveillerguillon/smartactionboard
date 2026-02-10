@@ -27,6 +27,7 @@ export interface Action {
   scope?: ActionScope;
   tags?: string[];
   revenue_impact?: number;
+  estimated_minutes?: number;
   day?: string; // YYYY-MM-DD
   source?: 'seed' | 'ai';
   completed_at?: string;

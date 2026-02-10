@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ChevronRight, CheckCircle2, Users } from 'lucide-react';
+import { ChevronRight, CheckCircle2, Users, Clock } from 'lucide-react';
 import { Action, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -122,11 +122,21 @@ const ActionCard = ({
             </p>
           )}
 
-          {/* Revenue impact */}
-          {!isTerminal && action.revenue_impact && action.revenue_impact > 0 && (
-            <p className="text-xs text-success font-medium mt-1.5">
-              +{action.revenue_impact}€ potentiel
-            </p>
+          {/* Revenue impact + Time estimate */}
+          {!isTerminal && (
+            <div className="flex items-center gap-3 mt-1.5">
+              {action.estimated_minutes && action.estimated_minutes > 0 && (
+                <p className="text-xs text-muted-foreground font-medium flex items-center gap-1">
+                  <Clock className="w-3 h-3" />
+                  ~{action.estimated_minutes} min
+                </p>
+              )}
+              {action.revenue_impact && action.revenue_impact > 0 && (
+                <p className="text-xs text-success font-medium">
+                  +{action.revenue_impact}€ potentiel
+                </p>
+              )}
+            </div>
           )}
         </div>
 
