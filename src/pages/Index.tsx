@@ -27,6 +27,7 @@ import ActionDetail from "@/components/ActionDetail";
 import { supabase } from "@/integrations/supabase/client";
 import { useBriefRole } from "@/hooks/useBriefRole";
 import { useDailyPriorityReminder } from "@/hooks/useDailyPriorityReminder";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -92,6 +93,7 @@ const Index = () => {
     refetch: refetchActions,
     completedActions: dbCompleted,
   } = useActions();
+  const { flags: featureFlags } = useFeatureFlags();
 
   // Trigger daily priority reminder on first connection of the day
   useDailyPriorityReminder();
@@ -444,15 +446,17 @@ const Index = () => {
         subtitle="Magasin"
         left={<SidebarTrigger className="mt-0.5" />}
         right={
-          <WeatherPill
-            storeLabel={activeStoreLabel}
-            label={headerWeatherLabel}
-            onRefresh={refreshWeather}
-            onOpenDetails={openWeatherDetails}
-            refreshing={refreshingWeather}
-            meta={weatherUpdatedAt ? `MAJ ${formatHHMM(weatherUpdatedAt)}` : undefined}
-            className="w-full sm:w-[320px]"
-          />
+          featureFlags.feature_weather ? (
+            <WeatherPill
+              storeLabel={activeStoreLabel}
+              label={headerWeatherLabel}
+              onRefresh={refreshWeather}
+              onOpenDetails={openWeatherDetails}
+              refreshing={refreshingWeather}
+              meta={weatherUpdatedAt ? `MAJ ${formatHHMM(weatherUpdatedAt)}` : undefined}
+              className="w-full sm:w-[320px]"
+            />
+          ) : null
         }
       />
 
@@ -514,16 +518,18 @@ const Index = () => {
             {/* Left column: Brief status + Actions */}
             <div className="lg:col-span-7 space-y-4">
               {/* Brief status compact */}
-              <div
-                className={`flex items-center gap-3 rounded-xl px-4 py-2.5 ${
-                  isLate ? "bg-destructive/10" : "bg-success/10"
-                }`}
-              >
-                <Clock className={`h-4 w-4 shrink-0 ${isLate ? "text-destructive" : "text-success"}`} />
-                <p className={`text-sm font-medium ${isLate ? "text-destructive" : "text-success"}`}>
-                  Brief à {briefTime} — <span className="font-semibold">{isLate ? "En retard" : "À l'heure"}</span>
-                </p>
-              </div>
+              {featureFlags.feature_brief && (
+                <div
+                  className={`flex items-center gap-3 rounded-xl px-4 py-2.5 ${
+                    isLate ? "bg-destructive/10" : "bg-success/10"
+                  }`}
+                >
+                  <Clock className={`h-4 w-4 shrink-0 ${isLate ? "text-destructive" : "text-success"}`} />
+                  <p className={`text-sm font-medium ${isLate ? "text-destructive" : "text-success"}`}>
+                    Brief à {briefTime} — <span className="font-semibold">{isLate ? "En retard" : "À l'heure"}</span>
+                  </p>
+                </div>
+              )}
 
               {/* Actions section */}
               <section className="space-y-3">
@@ -602,7 +608,7 @@ const Index = () => {
                           onUndo={action.status === "done" ? () => undoDone(action.id) : undefined}
                           onComplete={action.status === "pending" ? () => void markDone(action.id) : undefined}
                           onDelegate={
-                            isManager && action.status === "pending"
+                            isManager && featureFlags.feature_delegation && action.status === "pending"
                               ? async () => {
                                   const { error } = await delegateAction(action.id);
                                   if (error) {
@@ -611,7 +617,7 @@ const Index = () => {
                                 }
                               : undefined
                           }
-                          canDelegate={isManager}
+                          canDelegate={isManager && featureFlags.feature_delegation}
                         />
                       </motion.div>
                     ))
@@ -724,86 +730,87 @@ const Index = () => {
             }
             setActiveActionId(null);
           }}
-          canDelegate={isManager}
+          canDelegate={isManager && featureFlags.feature_delegation}
           isManager={isManager}
         />
       )}
 
-      {/* Drawer Détails météo */}
-      <Sheet open={weatherDetailsOpen} onOpenChange={setWeatherDetailsOpen}>
-        <SheetContent side="bottom" className="rounded-t-2xl">
-          <div className="space-y-4">
-            <SheetHeader>
-              <SheetTitle>Détails météo</SheetTitle>
-              <SheetDescription>
-                {activeStoreLabel} • {headerWeatherLabel.city}
-              </SheetDescription>
-            </SheetHeader>
+      {featureFlags.feature_weather && (
+        <Sheet open={weatherDetailsOpen} onOpenChange={setWeatherDetailsOpen}>
+          <SheetContent side="bottom" className="rounded-t-2xl">
+            <div className="space-y-4">
+              <SheetHeader>
+                <SheetTitle>Détails météo</SheetTitle>
+                <SheetDescription>
+                  {activeStoreLabel} • {headerWeatherLabel.city}
+                </SheetDescription>
+              </SheetHeader>
 
-            <div className="rounded-2xl border border-border bg-card p-4">
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-foreground">Maintenant</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Température : <span className="font-medium text-foreground">{headerWeatherLabel.tempC}°C</span>
-                    {weatherDetails?.apparentC != null ? (
-                      <>
-                        {" "}
-                        • Ressenti : <span className="font-medium text-foreground">{weatherDetails.apparentC}°C</span>
-                      </>
-                    ) : null}
-                  </p>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Dernière mise à jour : {weatherUpdatedAt ? formatHHMM(weatherUpdatedAt) : "—"}
-                  </p>
+              <div className="rounded-2xl border border-border bg-card p-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">Maintenant</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Température : <span className="font-medium text-foreground">{headerWeatherLabel.tempC}°C</span>
+                      {weatherDetails?.apparentC != null ? (
+                        <>
+                          {" "}
+                          • Ressenti : <span className="font-medium text-foreground">{weatherDetails.apparentC}°C</span>
+                        </>
+                      ) : null}
+                    </p>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Dernière mise à jour : {weatherUpdatedAt ? formatHHMM(weatherUpdatedAt) : "—"}
+                    </p>
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="rounded-full"
+                    onClick={() => void refreshWeather({ force: true })}
+                  >
+                    Actualiser
+                  </Button>
                 </div>
+              </div>
 
+              <div className="rounded-2xl border border-border bg-card p-4">
+                <p className="text-sm font-semibold text-foreground">Prochaines 3h</p>
+                {weatherDetailsLoading ? (
+                  <p className="mt-2 text-sm text-muted-foreground">Chargement…</p>
+                ) : weatherDetailsError ? (
+                  <p className="mt-2 text-sm text-muted-foreground">{weatherDetailsError}</p>
+                ) : weatherDetails?.nextHours?.length ? (
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    {weatherDetails.nextHours.map((h) => (
+                      <div key={h.time.toISOString()} className="rounded-xl bg-secondary px-3 py-2">
+                        <p className="text-xs font-medium text-muted-foreground">{formatHHMM(h.time)}</p>
+                        <p className="mt-1 text-sm font-semibold text-foreground">{h.tempC}°C</p>
+                        <p className="text-xs text-muted-foreground">Ress. {h.apparentC}°C</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-sm text-muted-foreground">Aucune donnée.</p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-2">
                 <Button
                   type="button"
                   variant="secondary"
-                  size="sm"
-                  className="rounded-full"
-                  onClick={() => void refreshWeather({ force: true })}
+                  className="btn-thumb"
+                  onClick={() => setWeatherDetailsOpen(false)}
                 >
-                  Actualiser
+                  Fermer
                 </Button>
               </div>
             </div>
-
-            <div className="rounded-2xl border border-border bg-card p-4">
-              <p className="text-sm font-semibold text-foreground">Prochaines 3h</p>
-              {weatherDetailsLoading ? (
-                <p className="mt-2 text-sm text-muted-foreground">Chargement…</p>
-              ) : weatherDetailsError ? (
-                <p className="mt-2 text-sm text-muted-foreground">{weatherDetailsError}</p>
-              ) : weatherDetails?.nextHours?.length ? (
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  {weatherDetails.nextHours.map((h) => (
-                    <div key={h.time.toISOString()} className="rounded-xl bg-secondary px-3 py-2">
-                      <p className="text-xs font-medium text-muted-foreground">{formatHHMM(h.time)}</p>
-                      <p className="mt-1 text-sm font-semibold text-foreground">{h.tempC}°C</p>
-                      <p className="text-xs text-muted-foreground">Ress. {h.apparentC}°C</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-2 text-sm text-muted-foreground">Aucune donnée.</p>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                className="btn-thumb"
-                onClick={() => setWeatherDetailsOpen(false)}
-              >
-                Fermer
-              </Button>
-            </div>
-          </div>
-        </SheetContent>
-      </Sheet>
+          </SheetContent>
+        </Sheet>
+      )}
     </div>
   );
 };
