@@ -137,19 +137,19 @@ const ActionCard = ({
 
       {/* Quick actions */}
       {showQuickActions && (
-        <div className="mt-3 pt-3 border-t border-border/50 flex gap-2 justify-end">
+        <div className="mt-3 pt-3 border-t border-border/50 flex gap-2">
           {canDelegate && !isDelegated && typeof onDelegate === 'function' && (
             <Button
               type="button"
               variant="outline"
-              size="sm"
-              className="h-7 text-xs"
+              size="default"
+              className="flex-1 text-sm"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelegate();
               }}
             >
-              <Users className="w-3.5 h-3.5 mr-1.5" />
+              <Users className="w-4 h-4 mr-2" />
               Déléguer
             </Button>
           )}
@@ -158,14 +158,14 @@ const ActionCard = ({
             <Button
               type="button"
               variant="success"
-              size="sm"
-              className="h-7 text-xs"
+              size="default"
+              className="flex-1 text-sm"
               onClick={(e) => {
                 e.stopPropagation();
                 onComplete();
               }}
             >
-              <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
+              <CheckCircle2 className="w-4 h-4 mr-2" />
               Fait
             </Button>
           )}
