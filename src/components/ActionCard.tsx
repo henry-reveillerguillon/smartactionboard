@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ChevronRight, CheckCircle2, Users, Clock } from 'lucide-react';
+import { ChevronRight, CheckCircle2, Users, Clock, XCircle } from 'lucide-react';
 import { Action, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +12,7 @@ interface ActionCardProps {
   onUndo?: () => void;
   onComplete?: () => void;
   onDelegate?: () => void;
+  onReject?: () => void;
   canDelegate?: boolean;
 }
 
@@ -22,6 +23,7 @@ const ActionCard = ({
   onUndo,
   onComplete,
   onDelegate,
+  onReject,
   canDelegate = true,
 }: ActionCardProps) => {
   const config = categoryConfig[action.category];
@@ -29,7 +31,7 @@ const ActionCard = ({
   const isTerminal = isTerminalStatus(action.status);
   const isDone = action.status === 'done';
   const isDelegated = isDelegatedAction(action);
-  const showQuickActions = !isTerminal && (typeof onComplete === 'function' || (canDelegate && typeof onDelegate === 'function'));
+  const showQuickActions = !isTerminal && (typeof onComplete === 'function' || typeof onReject === 'function' || (canDelegate && typeof onDelegate === 'function'));
 
   const priority = (action.priority ?? 'operational') as ActionPriority;
   const priorityConf = priorityConfig[priority];
@@ -148,6 +150,21 @@ const ActionCard = ({
       {/* Quick actions */}
       {showQuickActions && (
         <div className="mt-3 pt-3 border-t border-border/50 flex gap-2">
+          {typeof onReject === 'function' && (
+            <Button
+              type="button"
+              variant="outline"
+              size="default"
+              className="flex-1 text-sm text-destructive border-destructive/30 hover:bg-destructive/10"
+              onClick={(e) => {
+                e.stopPropagation();
+                onReject();
+              }}
+            >
+              <XCircle className="w-4 h-4 mr-2" />
+              Rejeter
+            </Button>
+          )}
           {canDelegate && !isDelegated && typeof onDelegate === 'function' && (
             <Button
               type="button"

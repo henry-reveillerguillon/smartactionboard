@@ -609,6 +609,11 @@ const Index = () => {
                               : undefined
                           }
                           canDelegate={isManager && featureFlags.feature_delegation}
+                          onReject={
+                            action.status === "pending"
+                              ? () => setActiveActionId(action.id)
+                              : undefined
+                          }
                         />
                       </motion.div>
                     ))
