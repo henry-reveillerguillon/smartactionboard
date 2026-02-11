@@ -20,6 +20,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           day: string
+          estimated_minutes: number | null
           id: string
           instruction: string
           manager_user_id: string | null
@@ -40,6 +41,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           day?: string
+          estimated_minutes?: number | null
           id?: string
           instruction: string
           manager_user_id?: string | null
@@ -60,6 +62,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           day?: string
+          estimated_minutes?: number | null
           id?: string
           instruction?: string
           manager_user_id?: string | null

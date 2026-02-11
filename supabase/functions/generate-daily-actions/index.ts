@@ -30,6 +30,7 @@ const generatedSchema = z.object({
         instruction: z.string().trim().min(1).max(500),
         tags: z.array(z.string().trim().min(1).max(24)).max(8).optional(),
         revenue_impact: z.number().finite().optional(),
+        estimated_minutes: z.number().int().min(5).max(60).optional(),
       }),
     )
     .length(3),
@@ -110,7 +111,8 @@ serve(async (req) => {
       "- **instruction** (Que faire ?) : étapes numérotées (1, 2, 3…), concrètes et réalisables en moins de 30 min. Précise les quantités, les emplacements, les personnes à contacter si pertinent.\n\n" +
       "LANGUE : français courant, phrases courtes, pas de sigles non expliqués (IV, CA…), pas de termes techniques inutiles.\n" +
       "CATÉGORIES : STOCK, CLIENT, MERCH uniquement.\n" +
-      "revenue_impact : estimation réaliste en euros du gain potentiel.";
+      "revenue_impact : estimation réaliste en euros du gain potentiel.\n" +
+      "estimated_minutes : durée estimée de la tâche en minutes (entre 5 et 30).";
 
     const userPrompt =
       "Voici l'historique récent des actions (JSON). Génère 3 nouvelles tâches du jour qui :\n" +
@@ -160,8 +162,9 @@ serve(async (req) => {
                       instruction: { type: "string", description: "Étapes numérotées (1, 2, 3…) concrètes et réalisables en moins de 30 min" },
                       tags: { type: "array", items: { type: "string" } },
                       revenue_impact: { type: "number", description: "Gain potentiel estimé en euros" },
+                      estimated_minutes: { type: "integer", description: "Durée estimée en minutes (5-30)" },
                     },
-                    required: ["category", "title", "subtitle", "reason", "instruction"],
+                    required: ["category", "title", "subtitle", "reason", "instruction", "estimated_minutes"],
                     additionalProperties: false,
                   },
                 },
@@ -242,6 +245,7 @@ serve(async (req) => {
       status: "pending",
       tags: (a.tags ?? []).slice(0, 8).map((t) => truncateText(t, 24)),
       revenue_impact: typeof a.revenue_impact === "number" && Number.isFinite(a.revenue_impact) ? a.revenue_impact : null,
+      estimated_minutes: typeof a.estimated_minutes === "number" && Number.isFinite(a.estimated_minutes) ? a.estimated_minutes : null,
     }));
 
     const { data: inserted, error: insertError } = await supabase
