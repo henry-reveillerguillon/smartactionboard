@@ -64,7 +64,8 @@ export const useActions = () => {
       instruction: action.instruction,
       status: action.status,
       tags: action.tags || [],
-      revenue_impact: 120
+      revenue_impact: 120,
+      estimated_minutes: action.estimated_minutes ?? null,
     }));
 
     const { data, error } = await supabase
@@ -88,6 +89,7 @@ export const useActions = () => {
     status: dbAction.status as ActionStatus,
     tags: dbAction.tags,
     revenue_impact: dbAction.revenue_impact,
+    estimated_minutes: dbAction.estimated_minutes,
     day: dbAction.day,
     source: dbAction.source,
     completed_at: dbAction.completed_at,
