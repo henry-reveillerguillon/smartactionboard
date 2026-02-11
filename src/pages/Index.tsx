@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { UserRound, ChevronRight, Clock, Sparkles, Users, User } from "lucide-react";
+import { UserRound, ChevronRight, Clock, RefreshCw, Users, User } from "lucide-react";
 import { type WeatherKind } from "@/components/WeatherCitySelect";
 import { WeatherPill } from "@/components/WeatherPill";
 import { getStoredBriefTime } from "@/lib/weatherPrefs";
@@ -28,6 +28,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useBriefRole } from "@/hooks/useBriefRole";
 import { useDailyPriorityReminder } from "@/hooks/useDailyPriorityReminder";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { useDailyActionGenerator } from "@/hooks/useDailyActionGenerator";
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -94,7 +95,7 @@ const Index = () => {
     completedActions: dbCompleted,
   } = useActions();
   const { flags: featureFlags } = useFeatureFlags();
-
+  const { generate: generateActions, loading: generating } = useDailyActionGenerator({ onGenerated: refetchActions });
   // Trigger daily priority reminder on first connection of the day
   useDailyPriorityReminder();
 
@@ -191,7 +192,7 @@ const Index = () => {
     [activeActionId, todaysActions],
   );
 
-  const [generating, setGenerating] = useState(false);
+  const [autoGenTriggered, setAutoGenTriggered] = useState(false);
 
   const isManager = !roleLoading && role === "manager";
 
@@ -366,6 +367,15 @@ const Index = () => {
   useEffect(() => {
     if (!authLoading && !user) navigate("/auth");
   }, [authLoading, navigate, user]);
+
+  // Auto-generate tasks on first load if none exist for today
+  useEffect(() => {
+    if (actionsLoading || autoGenTriggered || generating) return;
+    if (allTodaysActions.length === 0 && user) {
+      setAutoGenTriggered(true);
+      void generateActions();
+    }
+  }, [actionsLoading, autoGenTriggered, generating, allTodaysActions.length, user, generateActions]);
 
   // (multi-magasins supprimé) : plus de verrouillage par store_memberships
 
@@ -543,36 +553,17 @@ const Index = () => {
                       onValueChange={(v) => v && setScopeFilter(v as "all" | "personal" | "delegated")}
                       className="bg-secondary/50 p-0.5 rounded-lg"
                     ></ToggleGroup>
-                    {isManager && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="h-7 text-xs"
-                        onClick={async () => {
-                          if (generating) return;
-                          setGenerating(true);
-                          try {
-                            const { error } = await supabase.functions.invoke("generate-daily-actions", { body: {} });
-                            if (error) throw error;
-                            await refetchActions();
-                            toast({ title: "Brief généré", description: "3 tâches du jour ont été mises à jour." });
-                          } catch (e) {
-                            console.error("generate daily actions failed", e);
-                            toast({
-                              title: "Erreur",
-                              description: "Impossible de générer les tâches.",
-                              variant: "destructive",
-                            });
-                          } finally {
-                            setGenerating(false);
-                          }
-                        }}
-                      >
-                        <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-                        {generating ? "..." : "IA"}
-                      </Button>
-                    )}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-7 text-xs"
+                      disabled={generating}
+                      onClick={() => void generateActions()}
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${generating ? "animate-spin" : ""}`} />
+                      {generating ? "Génération…" : "Actualiser"}
+                    </Button>
                   </div>
                 </div>
 
