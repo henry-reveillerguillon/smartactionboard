@@ -1,4 +1,4 @@
-import { Home, BarChart3, User, Users, Store, Bell } from "lucide-react";
+import { Home, BarChart3, User, Users, Store, Bell, Building2 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Badge } from "@/components/ui/badge";
@@ -51,8 +51,19 @@ export function AppSidebar() {
     },
   ];
 
+  const siegeItems: MenuItem[] = [
+    {
+      title: "Vue d'ensemble",
+      url: "/siege",
+      icon: Building2,
+      show: !loading && role === "siege",
+    },
+  ];
+
   const isManager = !loading && role === "manager";
+  const isSiege = !loading && role === "siege";
   const showManagerGroup = isManager || managerItems.some((i) => i.show);
+  const showSiegeGroup = isSiege || siegeItems.some((i) => i.show);
 
   const closeOnMobile = () => {
     if (isMobile) setOpenMobile(false);
@@ -100,6 +111,38 @@ export function AppSidebar() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   {managerItems
+                    .filter((i) => i.show)
+                    .map((item) => (
+                      <SidebarMenuItem key={item.url}>
+                        <SidebarMenuButton asChild>
+                          <NavLink
+                            to={item.url}
+                            onClick={closeOnMobile}
+                            className="hover:bg-sidebar-accent/60"
+                            activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                          >
+                            <item.icon className="h-4 w-4" />
+                            <span>{item.title}</span>
+                          </NavLink>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        ) : null}
+
+        {showSiegeGroup ? (
+          <>
+            <Separator className="my-2" />
+            <SidebarGroup>
+              <SidebarGroupLabel className="flex items-center justify-between">
+                <span>Siège</span>
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {siegeItems
                     .filter((i) => i.show)
                     .map((item) => (
                       <SidebarMenuItem key={item.url}>

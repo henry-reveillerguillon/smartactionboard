@@ -369,6 +369,7 @@ export type Database = {
       ensure_user_role_row: { Args: { _user_id: string }; Returns: undefined }
       get_user_store_id: { Args: { _user_id: string }; Returns: string }
       is_manager: { Args: { _user_id: string }; Returns: boolean }
+      is_siege: { Args: { _user_id: string }; Returns: boolean }
       is_store_member: {
         Args: { _manager_user_id: string; _store_id: string; _user_id: string }
         Returns: boolean

@@ -3,10 +3,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import type { UserRole } from '@/lib/briefTone';
 
-type DbRole = 'manager' | 'equipe';
+type DbRole = 'manager' | 'equipe' | 'siege';
 
 function normalizeRole(role: string | null | undefined): UserRole {
-  return role === 'equipe' ? 'equipe' : 'manager';
+  if (role === 'equipe') return 'equipe';
+  if (role === 'siege') return 'siege';
+  return 'manager';
 }
 
 export function useUserRole() {
