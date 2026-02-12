@@ -15,7 +15,7 @@ function json(status: number, body: unknown) {
 }
 
 const bodySchema = z.object({
-  role: z.enum(["manager", "equipe"]),
+  role: z.enum(["manager", "equipe", "siege"]),
   inviteCode: z.string().trim().min(1).max(80).optional(),
 });
 
@@ -48,7 +48,7 @@ serve(async (req) => {
     if (claimsError || !claimsData?.claims?.sub) return json(401, { error: "Unauthorized" });
     const userId = claimsData.claims.sub as string;
 
-    if (role === "manager") {
+    if (role === "manager" || role === "siege") {
       if (!managerInvite) {
         console.error("set-role-with-invite: MANAGER_INVITE_CODE missing");
         return json(500, { error: "Server not configured" });

@@ -16,6 +16,7 @@ import Stores from "./pages/Stores";
 import Notifications from "./pages/Notifications";
 import Logout from "./pages/Logout";
 import NotFound from "./pages/NotFound";
+import Siege from "./pages/Siege";
 import { RequireAuth } from "@/components/RequireAuth";
 import { RequireOnboarding } from "@/components/RequireOnboarding";
 import Onboarding from "./pages/Onboarding";
@@ -107,6 +108,19 @@ const AnimatedRoutes = () => {
               <RequireAuth>
                 <RequireOnboarding>
                   <Stores />
+                </RequireOnboarding>
+              </RequireAuth>
+            </PageTransition>
+          }
+        />
+
+        <Route
+          path="/siege"
+          element={
+            <PageTransition>
+              <RequireAuth>
+                <RequireOnboarding>
+                  <Siege />
                 </RequireOnboarding>
               </RequireAuth>
             </PageTransition>

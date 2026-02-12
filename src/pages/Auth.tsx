@@ -14,7 +14,7 @@ import { Card } from "@/components/ui/card";
 const emailSchema = z.string().email("Veuillez saisir une adresse e-mail valide");
 const passwordSchema = z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères");
 
-const signupRoleSchema = z.enum(["manager", "equipe"]);
+const signupRoleSchema = z.enum(["manager", "equipe", "siege"]);
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const [signupRole, setSignupRole] = useState<"manager" | "equipe">("equipe");
+  const [signupRole, setSignupRole] = useState<"manager" | "equipe" | "siege">("equipe");
 
   // Redirect if already logged in
   useEffect(() => {

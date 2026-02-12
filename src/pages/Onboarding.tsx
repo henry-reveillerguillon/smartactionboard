@@ -19,17 +19,17 @@ const onboardingSchema = z
     firstName: z.string().trim().min(1, "Le prénom est requis").max(30, "30 caractères max"),
     lastName: z.string().trim().min(1, "Le nom est requis").max(30, "30 caractères max"),
     storeId: z.string().trim().min(1, "Choisis un magasin"),
-    role: z.enum(["manager", "equipe"]).default("equipe"),
+    role: z.enum(["manager", "equipe", "siege"]).default("equipe"),
     managerInviteCode: z.string().trim().max(80).optional(),
-    briefRole: z.enum(["manager", "equipe"]).default("equipe"),
+    briefRole: z.enum(["manager", "equipe", "siege"]).default("equipe"),
   })
   .superRefine((val, ctx) => {
-    if (val.role === "manager") {
+    if (val.role === "manager" || val.role === "siege") {
       const code = (val.managerInviteCode ?? "").trim();
       if (!code) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Code manager requis",
+          message: "Code d'invitation requis",
           path: ["managerInviteCode"],
         });
       }
@@ -47,7 +47,7 @@ export default function Onboarding() {
 
   const from = (location.state as any)?.from?.pathname as string | undefined;
   const prefRoleRaw = (location.state as any)?.prefRole;
-  const prefRole = prefRoleRaw === "manager" || prefRoleRaw === "equipe" ? prefRoleRaw : undefined;
+  const prefRole = prefRoleRaw === "manager" || prefRoleRaw === "equipe" || prefRoleRaw === "siege" ? prefRoleRaw : undefined;
 
   const form = useForm<OnboardingValues>({
     resolver: zodResolver(onboardingSchema),
@@ -138,7 +138,7 @@ export default function Onboarding() {
     const { error: roleErr } = await supabase.functions.invoke("set-role-with-invite", {
       body: {
         role: values.role,
-        inviteCode: values.role === "manager" ? (values.managerInviteCode ?? "").trim() : undefined,
+        inviteCode: (values.role === "manager" || values.role === "siege") ? (values.managerInviteCode ?? "").trim() : undefined,
       },
     });
     if (roleErr) {
@@ -279,7 +279,7 @@ export default function Onboarding() {
                         </div>
                       </div>
 
-                      <div className="mt-3 grid grid-cols-2 gap-2">
+                      <div className="mt-3 grid grid-cols-3 gap-2">
                         <Button
                           type="button"
                           variant={field.value === "manager" ? "default" : "secondary"}
@@ -294,19 +294,26 @@ export default function Onboarding() {
                         >
                           Équipe
                         </Button>
+                        <Button
+                          type="button"
+                          variant={field.value === "siege" ? "default" : "secondary"}
+                          onClick={() => field.onChange("siege")}
+                        >
+                          Siège
+                        </Button>
                       </div>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
 
-                {form.watch("role") === "manager" ? (
+                {(form.watch("role") === "manager" || form.watch("role") === "siege") ? (
                   <FormField
                     control={form.control}
                     name="managerInviteCode"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Code manager</FormLabel>
+                        <FormLabel>Code d'invitation</FormLabel>
                         <FormControl>
                           <Input
                             placeholder="Code d’invitation"
