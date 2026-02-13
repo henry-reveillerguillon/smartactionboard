@@ -183,6 +183,13 @@ const Index = () => {
   const hasMoreTasks = allTodaysActions.length > 3;
 
   const completedCount = useMemo(() => allTodaysActions.filter((a) => a.status === "done").length, [allTodaysActions]);
+  const remainingMinutes = useMemo(
+    () =>
+      allTodaysActions
+        .filter((a) => a.status !== "done" && a.status !== "rejected")
+        .reduce((sum, a) => sum + (a.estimated_minutes ?? 0), 0),
+    [allTodaysActions],
+  );
   const total = allTodaysActions.length || 3;
   const progressPct = Math.round((completedCount / total) * 100);
 
@@ -510,6 +517,20 @@ const Index = () => {
                 <p className="text-xl font-bold text-success">+{performance.todayGain}€</p>
                 <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Gain</p>
               </div>
+              {remainingMinutes > 0 && (
+                <>
+                  <div className="w-px h-8 bg-border" />
+                  <div className="text-center">
+                    <p className="text-xl font-bold text-muted-foreground flex items-center gap-1 justify-center">
+                      <Clock className="w-4 h-4" />
+                      {remainingMinutes >= 60
+                        ? `${Math.floor(remainingMinutes / 60)}h${remainingMinutes % 60 > 0 ? String(remainingMinutes % 60).padStart(2, "0") : ""}`
+                        : `${remainingMinutes}min`}
+                    </p>
+                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Restant</p>
+                  </div>
+                </>
+              )}
             </div>
           </motion.section>
 
