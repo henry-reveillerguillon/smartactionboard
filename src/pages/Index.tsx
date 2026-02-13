@@ -639,7 +639,9 @@ const Index = () => {
                           canDelegate={isManager && featureFlags.feature_delegation}
                           onReject={
                             action.status === "pending"
-                              ? () => setActiveActionId(action.id)
+                              ? async (reason: string) => {
+                                  await updateActionStatus(action.id, "rejected", reason);
+                                }
                               : undefined
                           }
                         />
