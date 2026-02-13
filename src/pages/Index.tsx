@@ -221,9 +221,13 @@ const Index = () => {
   const markDone = useCallback(
     async (id: string) => {
       const { error } = await updateActionStatus(id, "done");
-      if (!error) triggerConfetti();
+      if (!error) {
+        triggerConfetti();
+        const action = dbActions.find((a) => a.id === id);
+        toast({ title: "Action terminée", description: `+${action?.revenue_impact ?? 0}€ de gain estimé`, variant: "success" as any });
+      }
     },
-    [triggerConfetti, updateActionStatus],
+    [triggerConfetti, updateActionStatus, dbActions],
   );
 
   const undoDone = useCallback(
@@ -746,6 +750,7 @@ const Index = () => {
               }
               if (status === "done") {
                 triggerConfetti();
+                toast({ title: "Action terminée", description: `+${activeAction.revenue_impact ?? 0}€ de gain estimé`, variant: "success" as any });
               }
             }
             setActiveActionId(null);
