@@ -493,6 +493,9 @@ const Index = () => {
                   <>Bonjour {firstName}</>
                 )}
               </h1>
+              <p className="text-sm text-muted-foreground capitalize">
+                {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
+              </p>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={`${activeStoreLabel}:${headerWeatherLabel.kind}`}
