@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Bell, Check, CheckCheck } from "lucide-react";
 
 import { AppHeader } from "@/components/AppHeader";
+import { RefreshButton } from "@/components/RefreshButton";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,7 @@ function formatWhen(iso: string) {
 }
 
 export default function Notifications() {
-  const { notifications, loading, unreadCount, markAsRead, markAllAsRead } = useNotifications();
+  const { notifications, loading, unreadCount, markAsRead, markAllAsRead, refetch } = useNotifications();
 
   const hasAny = notifications.length > 0;
   const subtitle = useMemo(() => {
@@ -37,23 +38,26 @@ export default function Notifications() {
         subtitle={subtitle}
         left={<SidebarTrigger className="mt-0.5" />}
         right={
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={loading || unreadCount === 0}
-            onClick={async () => {
-              try {
-                await markAllAsRead();
-                toast({ title: "OK", description: "Toutes les notifications ont été marquées comme lues." });
-              } catch (e) {
-                console.error(e);
-                toast({ title: "Échec", description: "Impossible de marquer tout comme lu." });
-              }
-            }}
-          >
-            <CheckCheck className="mr-2 h-4 w-4" />
-            Tout marquer comme lu
-          </Button>
+          <div className="flex items-center gap-1">
+            <RefreshButton onClick={() => refetch()} loading={loading} />
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={loading || unreadCount === 0}
+              onClick={async () => {
+                try {
+                  await markAllAsRead();
+                  toast({ title: "OK", description: "Toutes les notifications ont été marquées comme lues." });
+                } catch (e) {
+                  console.error(e);
+                  toast({ title: "Échec", description: "Impossible de marquer tout comme lu." });
+                }
+              }}
+            >
+              <CheckCheck className="mr-2 h-4 w-4" />
+              Tout marquer comme lu
+            </Button>
+          </div>
         }
       />
 
