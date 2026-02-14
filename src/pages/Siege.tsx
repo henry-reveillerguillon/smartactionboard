@@ -1,37 +1,70 @@
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppHeader } from "@/components/AppHeader";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Building2, Users, CheckCircle2, Clock, TrendingUp } from "lucide-react";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Progress } from "@/components/ui/progress";
+import {
+  Building2, Users, CheckCircle2, Clock, TrendingUp,
+  AlertTriangle, ChevronDown, ChevronUp, BarChart3,
+} from "lucide-react";
 import { format, subDays } from "date-fns";
 import { fr } from "date-fns/locale";
-import { motion } from "framer-motion";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/hooks/useAuth";
+import { useNavigate } from "react-router-dom";
 
 type StoreRow = { id: string; label: string; city_id: string };
-type ProfileRow = { user_id: string; first_name: string | null; last_name: string | null; display_name: string | null; store_id: string | null };
-type ActionRow = { id: string; status: string; title: string; store_id: string | null; user_id: string; day: string; completed_at: string | null; revenue_impact: number | null };
+type ProfileRow = {
+  user_id: string;
+  first_name: string | null;
+  last_name: string | null;
+  display_name: string | null;
+  store_id: string | null;
+};
+type ActionRow = {
+  id: string;
+  status: string;
+  title: string;
+  store_id: string | null;
+  user_id: string;
+  day: string;
+  completed_at: string | null;
+  revenue_impact: number | null;
+  priority: string;
+};
 
-const CHART_COLORS = [
-  "hsl(var(--primary))",
-  "hsl(var(--chart-2))",
-  "hsl(var(--chart-3))",
-  "hsl(var(--chart-4))",
-  "hsl(var(--chart-5))",
-  "hsl(142 76% 36%)",
-  "hsl(38 92% 50%)",
-  "hsl(280 65% 60%)",
-];
+const profileName = (p: ProfileRow) => {
+  if (p.first_name || p.last_name)
+    return `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim();
+  return p.display_name ?? "—";
+};
 
 export default function Siege() {
+  const { profile } = useAuth();
+  const navigate = useNavigate();
   const today = format(new Date(), "yyyy-MM-dd");
+  const weekStart = format(subDays(new Date(), 6), "yyyy-MM-dd");
 
+  const [expandedStoreId, setExpandedStoreId] = useState<string | null>(null);
+
+  const firstName = useMemo(() => {
+    const v = (profile?.first_name ?? "").trim();
+    return v.length ? v : "là";
+  }, [profile?.first_name]);
+
+  // ─── Queries ───────────────────────────────────────────
   const storesQuery = useQuery({
     queryKey: ["siege-stores"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("stores").select("id, label, city_id").order("label");
+      const { data, error } = await supabase
+        .from("stores")
+        .select("id, label, city_id")
+        .order("label");
       if (error) throw error;
       return (data ?? []) as StoreRow[];
     },
@@ -40,7 +73,9 @@ export default function Siege() {
   const profilesQuery = useQuery({
     queryKey: ["siege-profiles"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("user_id, first_name, last_name, display_name, store_id");
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("user_id, first_name, last_name, display_name, store_id");
       if (error) throw error;
       return (data ?? []) as ProfileRow[];
     },
@@ -49,20 +84,21 @@ export default function Siege() {
   const actionsQuery = useQuery({
     queryKey: ["siege-actions", today],
     queryFn: async () => {
-      const { data, error } = await supabase.from("actions").select("id, status, title, store_id, user_id, day, completed_at, revenue_impact").eq("day", today);
+      const { data, error } = await supabase
+        .from("actions")
+        .select("id, status, title, store_id, user_id, day, completed_at, revenue_impact, priority")
+        .eq("day", today);
       if (error) throw error;
       return (data ?? []) as ActionRow[];
     },
   });
 
-  // Fetch last 7 days of actions for charts
-  const weekStart = format(subDays(new Date(), 6), "yyyy-MM-dd");
   const weekActionsQuery = useQuery({
     queryKey: ["siege-week-actions", weekStart, today],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("actions")
-        .select("id, status, store_id, user_id, day, revenue_impact")
+        .select("id, status, store_id, user_id, day, revenue_impact, priority")
         .gte("day", weekStart)
         .lte("day", today);
       if (error) throw error;
@@ -74,264 +110,427 @@ export default function Siege() {
   const profiles = profilesQuery.data ?? [];
   const actions = actionsQuery.data ?? [];
   const weekActions = weekActionsQuery.data ?? [];
-  const loading = storesQuery.isLoading || profilesQuery.isLoading || actionsQuery.isLoading;
+  const loading =
+    storesQuery.isLoading ||
+    profilesQuery.isLoading ||
+    actionsQuery.isLoading ||
+    weekActionsQuery.isLoading;
 
+  // ─── Global KPIs ──────────────────────────────────────
   const totalDone = actions.filter((a) => a.status === "done").length;
   const totalActions = actions.length;
-  const totalRevenue = actions.filter((a) => a.status === "done").reduce((sum, a) => sum + (a.revenue_impact ?? 0), 0);
+  const totalPending = actions.filter((a) => a.status === "pending" || a.status === "in_progress").length;
+  const totalRevenue = actions
+    .filter((a) => a.status === "done")
+    .reduce((sum, a) => sum + (a.revenue_impact ?? 0), 0);
+  const globalCompletionRate =
+    totalActions > 0 ? Math.round((totalDone / totalActions) * 100) : 0;
 
-  // Build chart data per store (7-day aggregation)
-  const storeChartData = stores.map((store, idx) => {
-    const storeProfileIds = profiles.filter((p) => p.store_id === store.id).map((p) => p.user_id);
-    const storeWeekActions = weekActions.filter(
-      (a) => a.store_id === store.id || storeProfileIds.includes(a.user_id)
-    );
-    const done = storeWeekActions.filter((a) => a.status === "done").length;
-    const total = storeWeekActions.length;
-    const completionRate = total > 0 ? Math.round((done / total) * 100) : 0;
-    const revenue = storeWeekActions
-      .filter((a) => a.status === "done")
-      .reduce((s, a) => s + (a.revenue_impact ?? 0), 0);
+  // Week totals
+  const weekTotalRevenue = weekActions
+    .filter((a) => a.status === "done")
+    .reduce((s, a) => s + (a.revenue_impact ?? 0), 0);
 
-    return {
-      name: store.label.length > 12 ? store.label.slice(0, 12) + "…" : store.label,
-      fullName: store.label,
-      completionRate,
-      revenue,
-      done,
-      total,
-      color: CHART_COLORS[idx % CHART_COLORS.length],
-    };
-  });
+  // Critical tasks count
+  const criticalPending = actions.filter(
+    (a) => a.priority === "critical" && a.status !== "done" && a.status !== "rejected",
+  ).length;
 
-  const profileName = (p: ProfileRow) => {
-    if (p.first_name || p.last_name) return `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim();
-    return p.display_name ?? "—";
-  };
+  // ─── Per-store stats ──────────────────────────────────
+  const storeStats = useMemo(() => {
+    return stores
+      .map((store) => {
+        const storeProfileIds = profiles
+          .filter((p) => p.store_id === store.id)
+          .map((p) => p.user_id);
+        const storeProfiles = profiles.filter((p) => p.store_id === store.id);
+
+        const todayActions = actions.filter(
+          (a) =>
+            a.store_id === store.id || storeProfileIds.includes(a.user_id),
+        );
+        const done = todayActions.filter((a) => a.status === "done").length;
+        const total = todayActions.length;
+        const revenue = todayActions
+          .filter((a) => a.status === "done")
+          .reduce((s, a) => s + (a.revenue_impact ?? 0), 0);
+        const pending = todayActions.filter(
+          (a) => a.status === "pending" || a.status === "in_progress",
+        ).length;
+        const critical = todayActions.filter(
+          (a) =>
+            a.priority === "critical" &&
+            a.status !== "done" &&
+            a.status !== "rejected",
+        ).length;
+        const completionRate =
+          total > 0 ? Math.round((done / total) * 100) : 0;
+
+        // Week
+        const weekStoreActions = weekActions.filter(
+          (a) =>
+            a.store_id === store.id || storeProfileIds.includes(a.user_id),
+        );
+        const weekDone = weekStoreActions.filter(
+          (a) => a.status === "done",
+        ).length;
+        const weekTotal = weekStoreActions.length;
+        const weekRate =
+          weekTotal > 0 ? Math.round((weekDone / weekTotal) * 100) : 0;
+        const weekRevenue = weekStoreActions
+          .filter((a) => a.status === "done")
+          .reduce((s, a) => s + (a.revenue_impact ?? 0), 0);
+
+        return {
+          ...store,
+          storeProfiles,
+          storeProfileIds,
+          todayActions,
+          done,
+          total,
+          revenue,
+          pending,
+          critical,
+          completionRate,
+          weekDone,
+          weekTotal,
+          weekRate,
+          weekRevenue,
+        };
+      })
+      .sort((a, b) => b.revenue - a.revenue);
+  }, [stores, profiles, actions, weekActions]);
+
+  // ─── Stores needing attention (low completion or critical tasks) ─
+  const alertStores = useMemo(
+    () =>
+      storeStats.filter(
+        (s) =>
+          s.critical > 0 || (s.total > 0 && s.completionRate < 30),
+      ),
+    [storeStats],
+  );
+
+  const toggleStore = (id: string) =>
+    setExpandedStoreId((prev) => (prev === id ? null : id));
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <AppHeader
-        title="Siège — Vue d'ensemble"
-        subtitle={`${format(new Date(), "EEEE d MMMM yyyy", { locale: fr })}`}
+        title="Vue d'ensemble"
+        subtitle={format(new Date(), "EEEE d MMMM yyyy", { locale: fr })}
+        left={<SidebarTrigger className="mt-0.5" />}
       />
 
-      <main className="px-4 sm:px-6 pb-8 space-y-6">
-        {/* KPI Summary */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <Card className="p-4 flex flex-col items-center gap-1">
-            <Building2 className="w-5 h-5 text-primary" />
-            <span className="text-2xl font-bold">{stores.length}</span>
-            <span className="text-xs text-muted-foreground">Magasins</span>
-          </Card>
-          <Card className="p-4 flex flex-col items-center gap-1">
-            <Users className="w-5 h-5 text-primary" />
-            <span className="text-2xl font-bold">{profiles.length}</span>
-            <span className="text-xs text-muted-foreground">Collaborateurs</span>
-          </Card>
-          <Card className="p-4 flex flex-col items-center gap-1">
-            <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-            <span className="text-2xl font-bold">{totalDone}/{totalActions}</span>
-            <span className="text-xs text-muted-foreground">Tâches terminées</span>
-          </Card>
-          <Card className="p-4 flex flex-col items-center gap-1">
-            <TrendingUp className="w-5 h-5 text-amber-500" />
-            <span className="text-2xl font-bold">+{totalRevenue}€</span>
-            <span className="text-xs text-muted-foreground">Impact CA</span>
-          </Card>
-        </div>
-
-        {/* Comparative Charts */}
-        {!loading && stores.length > 0 && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* Completion Rate Chart */}
-            <Card className="p-5 space-y-3">
-              <div>
-                <h3 className="text-sm font-semibold text-foreground">Taux de complétion (7 jours)</h3>
-                <p className="text-xs text-muted-foreground">% de tâches terminées par magasin</p>
-              </div>
-              <div className="h-52">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={storeChartData} margin={{ top: 4, right: 4, bottom: 4, left: -12 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis
-                      dataKey="name"
-                      tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
-                      axisLine={{ stroke: "hsl(var(--border))" }}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      domain={[0, 100]}
-                      tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
-                      axisLine={false}
-                      tickLine={false}
-                      tickFormatter={(v) => `${v}%`}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: 8,
-                        fontSize: 12,
-                      }}
-                      formatter={(value: number, _name: string, props: any) => [
-                        `${value}% (${props.payload.done}/${props.payload.total})`,
-                        "Complétion",
-                      ]}
-                      labelFormatter={(label: string, payload: any[]) =>
-                        payload?.[0]?.payload?.fullName ?? label
-                      }
-                    />
-                    <Bar dataKey="completionRate" radius={[6, 6, 0, 0]} maxBarSize={48}>
-                      {storeChartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-
-            {/* Revenue Chart */}
-            <Card className="p-5 space-y-3">
-              <div>
-                <h3 className="text-sm font-semibold text-foreground">Impact CA (7 jours)</h3>
-                <p className="text-xs text-muted-foreground">Chiffre d'affaires généré par les tâches terminées</p>
-              </div>
-              <div className="h-52">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={storeChartData} margin={{ top: 4, right: 4, bottom: 4, left: -12 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis
-                      dataKey="name"
-                      tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
-                      axisLine={{ stroke: "hsl(var(--border))" }}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
-                      axisLine={false}
-                      tickLine={false}
-                      tickFormatter={(v) => `${v}€`}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: 8,
-                        fontSize: 12,
-                      }}
-                      formatter={(value: number) => [`+${value}€`, "Impact CA"]}
-                      labelFormatter={(label: string, payload: any[]) =>
-                        payload?.[0]?.payload?.fullName ?? label
-                      }
-                    />
-                    <Bar dataKey="revenue" radius={[6, 6, 0, 0]} maxBarSize={48}>
-                      {storeChartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-          </div>
-        )}
+      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-8 space-y-6">
+        {/* Welcome */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="space-y-1"
+        >
+          <h1 className="text-lg font-semibold text-foreground">
+            Bonjour {firstName}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Voici l'état d'avancement du réseau pour aujourd'hui.
+          </p>
+        </motion.div>
 
         {loading ? (
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-40 rounded-xl" />
+              <Skeleton key={i} className="h-28 rounded-xl" />
             ))}
           </div>
         ) : (
-          <div className="space-y-6">
-            {stores.map((store, idx) => {
-              const storeProfiles = profiles.filter((p) => p.store_id === store.id);
-              const storeActions = actions.filter((a) => a.store_id === store.id || storeProfiles.some((p) => p.user_id === a.user_id));
-              const done = storeActions.filter((a) => a.status === "done").length;
-              const pending = storeActions.filter((a) => a.status === "pending").length;
-              const revenue = storeActions.filter((a) => a.status === "done").reduce((s, a) => s + (a.revenue_impact ?? 0), 0);
+          <>
+            {/* ─── KPI Cards ─────────────────────────────── */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <Card className="p-4 space-y-1">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Building2 className="w-4 h-4" />
+                  <span className="text-xs font-medium uppercase tracking-wide">Magasins</span>
+                </div>
+                <p className="text-2xl font-bold">{stores.length}</p>
+                <p className="text-xs text-muted-foreground">
+                  {profiles.length} collaborateur{profiles.length !== 1 ? "s" : ""}
+                </p>
+              </Card>
 
-              return (
-                <motion.div
-                  key={store.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.05 }}
-                >
-                  <Card className="p-5 space-y-4">
-                    <div className="flex items-center justify-between">
+              <Card className="p-4 space-y-1">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span className="text-xs font-medium uppercase tracking-wide">Complétion</span>
+                </div>
+                <p className="text-2xl font-bold">{globalCompletionRate}%</p>
+                <Progress value={globalCompletionRate} className="h-1.5 mt-1" />
+                <p className="text-xs text-muted-foreground">
+                  {totalDone}/{totalActions} tâches terminées
+                </p>
+              </Card>
+
+              <Card className="p-4 space-y-1">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <TrendingUp className="w-4 h-4" />
+                  <span className="text-xs font-medium uppercase tracking-wide">CA du jour</span>
+                </div>
+                <p className="text-2xl font-bold text-success">+{totalRevenue}€</p>
+                <p className="text-xs text-muted-foreground">
+                  Semaine : +{weekTotalRevenue}€
+                </p>
+              </Card>
+
+              <Card className={`p-4 space-y-1 ${criticalPending > 0 ? "border-destructive/50" : ""}`}>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <AlertTriangle className={`w-4 h-4 ${criticalPending > 0 ? "text-destructive" : ""}`} />
+                  <span className="text-xs font-medium uppercase tracking-wide">À surveiller</span>
+                </div>
+                <p className={`text-2xl font-bold ${criticalPending > 0 ? "text-destructive" : ""}`}>
+                  {criticalPending}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  tâche{criticalPending !== 1 ? "s" : ""} critique{criticalPending !== 1 ? "s" : ""} en attente
+                </p>
+              </Card>
+            </div>
+
+            {/* ─── Alerts ────────────────────────────────── */}
+            {alertStores.length > 0 && (
+              <Card className="p-4 border-amber-500/30 bg-amber-500/5 space-y-2">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-500" />
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Points d'attention
+                  </h3>
+                </div>
+                <div className="space-y-1">
+                  {alertStores.map((s) => (
+                    <div key={s.id} className="flex items-center justify-between text-sm">
+                      <span className="text-foreground font-medium">{s.label}</span>
                       <div className="flex items-center gap-2">
-                        <Building2 className="w-5 h-5 text-primary" />
-                        <h3 className="font-semibold text-lg">{store.label}</h3>
-                      </div>
-                      <div className="flex gap-2">
-                        <Badge variant="secondary">
-                          <Users className="w-3 h-3 mr-1" />
-                          {storeProfiles.length}
-                        </Badge>
-                        <Badge variant={done === storeActions.length && storeActions.length > 0 ? "default" : "outline"}>
-                          <CheckCircle2 className="w-3 h-3 mr-1" />
-                          {done}/{storeActions.length}
-                        </Badge>
-                        {revenue > 0 && (
-                          <Badge variant="secondary" className="text-amber-600">
-                            +{revenue}€
+                        {s.critical > 0 && (
+                          <Badge variant="destructive" className="text-[10px]">
+                            {s.critical} critique{s.critical !== 1 ? "s" : ""}
+                          </Badge>
+                        )}
+                        {s.total > 0 && s.completionRate < 30 && (
+                          <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-500/40">
+                            {s.completionRate}% complétion
                           </Badge>
                         )}
                       </div>
                     </div>
+                  ))}
+                </div>
+              </Card>
+            )}
 
-                    {/* Team members */}
-                    {storeProfiles.length > 0 ? (
-                      <div className="space-y-2">
-                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Équipe</p>
-                        <div className="grid gap-2 sm:grid-cols-2">
-                          {storeProfiles.map((p) => {
-                            const memberActions = storeActions.filter((a) => a.user_id === p.user_id);
-                            const memberDone = memberActions.filter((a) => a.status === "done").length;
-                            return (
-                              <div key={p.user_id} className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2">
-                                <span className="text-sm font-medium">{profileName(p)}</span>
-                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                  <CheckCircle2 className="w-3 h-3" />
-                                  {memberDone}/{memberActions.length}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="text-sm text-muted-foreground italic">Aucun membre assigné</p>
-                    )}
+            {/* ─── CTA Performance ───────────────────────── */}
+            <Button
+              variant="outline"
+              className="w-full justify-between text-sm"
+              onClick={() => navigate("/stats")}
+            >
+              <span className="flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-primary" />
+                Voir les graphiques et tendances détaillées
+              </span>
+              <ChevronDown className="w-4 h-4 rotate-[-90deg]" />
+            </Button>
 
-                    {/* Today's tasks */}
-                    {storeActions.length > 0 && (
-                      <div className="space-y-2">
-                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Tâches du jour</p>
-                        <div className="space-y-1">
-                          {storeActions.map((a) => (
-                            <div key={a.id} className="flex items-center gap-2 text-sm">
-                              {a.status === "done" ? (
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                              ) : (
-                                <Clock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                              )}
-                              <span className={a.status === "done" ? "line-through text-muted-foreground" : ""}>
-                                {a.title}
+            {/* ─── Store Cards ───────────────────────────── */}
+            <section className="space-y-3">
+              <h2 className="text-base font-semibold text-foreground">
+                État par magasin
+              </h2>
+
+              <div className="space-y-3">
+                {storeStats.map((store, idx) => {
+                  const isExpanded = expandedStoreId === store.id;
+
+                  return (
+                    <motion.div
+                      key={store.id}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.04 }}
+                    >
+                      <Card className="overflow-hidden">
+                        {/* Store header – always visible */}
+                        <button
+                          onClick={() => toggleStore(store.id)}
+                          className="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-muted/30 transition-colors"
+                        >
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                              <Building2 className="w-4 h-4 text-primary" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-foreground truncate">
+                                {store.label}
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                {store.storeProfiles.length} membre{store.storeProfiles.length !== 1 ? "s" : ""} •{" "}
+                                {store.done}/{store.total} tâche{store.total !== 1 ? "s" : ""}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3 shrink-0">
+                            {/* Completion mini bar */}
+                            <div className="hidden sm:flex items-center gap-2 w-28">
+                              <Progress value={store.completionRate} className="h-1.5 flex-1" />
+                              <span className="text-xs font-medium text-muted-foreground w-8 text-right">
+                                {store.completionRate}%
                               </span>
                             </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </div>
+
+                            {store.critical > 0 && (
+                              <Badge variant="destructive" className="text-[10px]">
+                                {store.critical}
+                                <AlertTriangle className="w-3 h-3 ml-0.5" />
+                              </Badge>
+                            )}
+
+                            <span className={`text-sm font-bold ${store.revenue > 0 ? "text-success" : "text-muted-foreground"}`}>
+                              +{store.revenue}€
+                            </span>
+
+                            {isExpanded ? (
+                              <ChevronUp className="w-4 h-4 text-muted-foreground" />
+                            ) : (
+                              <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                            )}
+                          </div>
+                        </button>
+
+                        {/* Expanded detail */}
+                        <AnimatePresence>
+                          {isExpanded && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="px-4 pb-4 pt-1 border-t border-border space-y-4">
+                                {/* Week summary */}
+                                <div className="grid grid-cols-3 gap-3">
+                                  <div className="rounded-lg bg-muted/50 p-3 text-center">
+                                    <p className="text-lg font-bold">{store.weekRate}%</p>
+                                    <p className="text-[10px] text-muted-foreground uppercase">Complétion 7j</p>
+                                  </div>
+                                  <div className="rounded-lg bg-muted/50 p-3 text-center">
+                                    <p className="text-lg font-bold text-success">+{store.weekRevenue}€</p>
+                                    <p className="text-[10px] text-muted-foreground uppercase">CA 7 jours</p>
+                                  </div>
+                                  <div className="rounded-lg bg-muted/50 p-3 text-center">
+                                    <p className="text-lg font-bold">{store.pending}</p>
+                                    <p className="text-[10px] text-muted-foreground uppercase">En attente</p>
+                                  </div>
+                                </div>
+
+                                {/* Team */}
+                                {store.storeProfiles.length > 0 && (
+                                  <div className="space-y-2">
+                                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                                      Équipe
+                                    </p>
+                                    <div className="grid gap-2 sm:grid-cols-2">
+                                      {store.storeProfiles.map((p) => {
+                                        const memberActions = store.todayActions.filter(
+                                          (a) => a.user_id === p.user_id,
+                                        );
+                                        const memberDone = memberActions.filter(
+                                          (a) => a.status === "done",
+                                        ).length;
+                                        const memberTotal = memberActions.length;
+                                        const memberRate =
+                                          memberTotal > 0
+                                            ? Math.round((memberDone / memberTotal) * 100)
+                                            : 0;
+                                        return (
+                                          <div
+                                            key={p.user_id}
+                                            className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2"
+                                          >
+                                            <span className="text-sm font-medium truncate">
+                                              {profileName(p)}
+                                            </span>
+                                            <div className="flex items-center gap-2 shrink-0">
+                                              <Progress value={memberRate} className="h-1 w-12" />
+                                              <span className="text-xs text-muted-foreground">
+                                                {memberDone}/{memberTotal}
+                                              </span>
+                                            </div>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Tasks */}
+                                {store.todayActions.length > 0 && (
+                                  <div className="space-y-2">
+                                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                                      Tâches du jour
+                                    </p>
+                                    <div className="space-y-1.5">
+                                      {store.todayActions.map((a) => (
+                                        <div
+                                          key={a.id}
+                                          className="flex items-center gap-2 text-sm"
+                                        >
+                                          {a.status === "done" ? (
+                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                                          ) : (
+                                            <Clock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                                          )}
+                                          <span
+                                            className={
+                                              a.status === "done"
+                                                ? "line-through text-muted-foreground"
+                                                : ""
+                                            }
+                                          >
+                                            {a.title}
+                                          </span>
+                                          {a.priority === "critical" && (
+                                            <Badge variant="destructive" className="text-[10px] ml-auto">
+                                              Critique
+                                            </Badge>
+                                          )}
+                                          {a.priority === "important" && (
+                                            <Badge variant="outline" className="text-[10px] ml-auto border-amber-500/40 text-amber-600">
+                                              Important
+                                            </Badge>
+                                          )}
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {store.todayActions.length === 0 &&
+                                  store.storeProfiles.length === 0 && (
+                                    <p className="text-sm text-muted-foreground italic text-center py-2">
+                                      Aucune activité pour ce magasin aujourd'hui
+                                    </p>
+                                  )}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </Card>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </section>
+          </>
         )}
       </main>
     </div>
