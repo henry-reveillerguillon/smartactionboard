@@ -143,10 +143,10 @@ const ActionCard = ({
           </div>
 
           <div className="flex-1 min-w-0">
-            <h3 className={`font-semibold text-sm text-foreground leading-tight ${isTerminal ? 'line-through' : ''}`}>
+            <h3 className={`font-semibold text-base text-foreground leading-tight ${isTerminal ? 'line-through' : ''}`}>
               {action.title}
             </h3>
-            <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
+            <p className="text-sm text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
               {action.subtitle}
             </p>
 
