@@ -8,12 +8,12 @@ import { Badge } from '@/components/ui/badge';
 import { ActionStatusSelector } from '@/components/ActionStatusSelector';
 import { Separator } from '@/components/ui/separator';
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from '@/components/ui/sheet';
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+} from '@/components/ui/drawer';
 import { categoryConfig, priorityConfig, statusIcons, badgeSizeDetail } from '@/lib/actionUIConfig';
 
 interface ActionDetailProps {
@@ -50,16 +50,11 @@ const ActionDetail = ({
   const rejectReason = action.tags?.find((t) => t.startsWith('Rejet:'));
 
   return (
-    <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onBack()}>
-      <SheetContent side="bottom" className="h-[85vh] flex flex-col p-0 rounded-t-2xl">
-        {/* Drag handle */}
-        <div className="flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 rounded-full bg-border" />
-        </div>
-
+    <Drawer open={open} onOpenChange={(isOpen) => !isOpen && onBack()}>
+      <DrawerContent className="max-h-[85vh] flex flex-col">
         {/* Header */}
-        <SheetHeader className="px-5 pt-2 pb-4 text-left">
-          {/* Meta row: priority + category + status — shared config */}
+        <DrawerHeader className="px-5 pt-2 pb-4 text-left">
+          {/* Meta row: priority + category + status */}
           <div className="flex items-center gap-2 flex-wrap mb-3">
             <Badge variant="outline" className={`${badgeSizeDetail} ${priorityConf.pillClass}`}>
               <PriorityIcon className="w-3.5 h-3.5" />
@@ -84,13 +79,13 @@ const ActionDetail = ({
             )}
           </div>
 
-          <SheetTitle className="text-lg font-bold leading-tight">
+          <DrawerTitle className="text-lg font-bold leading-tight">
             {action.title}
-          </SheetTitle>
-          <SheetDescription className="text-sm mt-1 leading-relaxed">
+          </DrawerTitle>
+          <DrawerDescription className="text-sm mt-1 leading-relaxed">
             {action.subtitle}
-          </SheetDescription>
-        </SheetHeader>
+          </DrawerDescription>
+        </DrawerHeader>
 
         <Separator />
 
@@ -196,8 +191,8 @@ const ActionDetail = ({
             </Button>
           )}
         </footer>
-      </SheetContent>
-    </Sheet>
+      </DrawerContent>
+    </Drawer>
   );
 };
 
