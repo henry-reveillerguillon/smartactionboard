@@ -31,6 +31,7 @@ import { useBriefRole } from "@/hooks/useBriefRole";
 import { useDailyPriorityReminder } from "@/hooks/useDailyPriorityReminder";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useDailyActionGenerator } from "@/hooks/useDailyActionGenerator";
+import { SiegeDashboardPreview } from "@/components/SiegeDashboardPreview";
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -393,10 +394,7 @@ const Index = () => {
     if (!authLoading && !user) navigate("/auth");
   }, [authLoading, navigate, user]);
 
-  // Siege users are redirected to their dedicated dashboard
-  useEffect(() => {
-    if (!roleLoading && role === "siege") navigate("/siege", { replace: true });
-  }, [roleLoading, role, navigate]);
+  const isSiege = !roleLoading && role === "siege";
 
   // Auto-generate tasks on first load if none exist for today
   useEffect(() => {
@@ -502,7 +500,7 @@ const Index = () => {
 
       <main className="px-4 py-5 sm:px-6">
         <div className="mx-auto w-full max-w-6xl">
-          {/* Hero: Greeting + Quick Stats */}
+          {/* Hero: Greeting */}
           <motion.section
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -527,280 +525,291 @@ const Index = () => {
                   exit={{ opacity: 0 }}
                   className="text-sm text-muted-foreground line-clamp-1"
                 >
-                  {briefLine(briefRole as UserRole, headerWeatherLabel.kind)}
+                  {isSiege
+                    ? "Vue d'ensemble de l'activité de vos magasins."
+                    : briefLine(briefRole as UserRole, headerWeatherLabel.kind)}
                 </motion.p>
               </AnimatePresence>
             </div>
 
-            {/* Quick stats */}
-            <div className="flex items-center gap-4 shrink-0">
-              <div className="text-center">
-                <p className="text-xl font-bold text-primary">{progressPct}%</p>
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Progression</p>
+            {/* Quick stats (hidden for siege – they have their own KPIs) */}
+            {!isSiege && (
+              <div className="flex items-center gap-4 shrink-0">
+                <div className="text-center">
+                  <p className="text-xl font-bold text-primary">{progressPct}%</p>
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Progression</p>
+                </div>
+                {featureFlags.feature_business_impact && (
+                  <>
+                    <div className="w-px h-8 bg-border" />
+                    <div className="text-center">
+                      <p className="text-xl font-bold text-success">+{performance.todayGain}€</p>
+                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Gain</p>
+                    </div>
+                  </>
+                )}
+                {featureFlags.feature_time_estimate && remainingMinutes > 0 && (
+                  <>
+                    <div className="w-px h-8 bg-border" />
+                    <div className="text-center">
+                      <p className="text-xl font-bold text-muted-foreground flex items-center gap-1 justify-center">
+                        <Clock className="w-4 h-4" />
+                        {remainingMinutes >= 60
+                          ? `${Math.floor(remainingMinutes / 60)}h${remainingMinutes % 60 > 0 ? String(remainingMinutes % 60).padStart(2, "0") : ""}`
+                          : `${remainingMinutes}min`}
+                      </p>
+                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Restant</p>
+                    </div>
+                  </>
+                )}
               </div>
-              {featureFlags.feature_business_impact && (
-                <>
-                  <div className="w-px h-8 bg-border" />
-                  <div className="text-center">
-                    <p className="text-xl font-bold text-success">+{performance.todayGain}€</p>
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Gain</p>
-                  </div>
-                </>
-              )}
-              {featureFlags.feature_time_estimate && remainingMinutes > 0 && (
-                <>
-                  <div className="w-px h-8 bg-border" />
-                  <div className="text-center">
-                    <p className="text-xl font-bold text-muted-foreground flex items-center gap-1 justify-center">
-                      <Clock className="w-4 h-4" />
-                      {remainingMinutes >= 60
-                        ? `${Math.floor(remainingMinutes / 60)}h${remainingMinutes % 60 > 0 ? String(remainingMinutes % 60).padStart(2, "0") : ""}`
-                        : `${remainingMinutes}min`}
-                    </p>
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Restant</p>
-                  </div>
-                </>
-              )}
-            </div>
+            )}
           </motion.section>
 
-          {/* Progress bar */}
-          <div className="progress-container h-2 mb-4">
-            <motion.div
-              className="progress-bar"
-              initial={{ width: 0 }}
-              animate={{ width: `${progressPct}%` }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-            />
-          </div>
+          {/* Siege dashboard preview */}
+          {isSiege ? (
+            <SiegeDashboardPreview />
+          ) : (
+            <>
+              {/* Progress bar */}
+              <div className="progress-container h-2 mb-4">
+                <motion.div
+                  className="progress-bar"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progressPct}%` }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                />
+              </div>
 
-          {/* Main layout: on md+ with active action, show split view */}
-          <div className={`grid gap-6 ${
-            !isMobile && activeAction
-              ? 'md:grid-cols-2'
-              : 'grid-cols-1 lg:grid-cols-12'
-          }`}>
-            {/* Left column: Brief status + Actions */}
-            <div className={`${!isMobile && activeAction ? '' : 'lg:col-span-7'} space-y-4`}>
-              {/* Brief status compact */}
-              {featureFlags.feature_brief && (
-                <div
-                  className={`flex items-center gap-3 rounded-xl px-4 py-2.5 ${
-                    isLate ? "bg-destructive/10" : "bg-success/10"
-                  }`}
-                >
-                  <Clock className={`h-4 w-4 shrink-0 ${isLate ? "text-destructive" : "text-success"}`} />
-                  <p className={`text-sm font-medium ${isLate ? "text-destructive" : "text-success"}`}>
-                    Brief à {briefTime} — <span className="font-semibold">{isLate ? "En retard" : "À l'heure"}</span>
-                  </p>
-                </div>
-              )}
-
-              {/* Actions section */}
-              <section className="space-y-3">
-                {/* Header with filter + generate button */}
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <h2 className="text-base font-semibold text-foreground">Actions du jour</h2>
-                  <div className="flex items-center gap-2">
-                    <ToggleGroup
-                      type="single"
-                      value={scopeFilter}
-                      onValueChange={(v) => v && setScopeFilter(v as "all" | "personal" | "delegated")}
-                      className="bg-secondary/50 p-0.5 rounded-lg"
-                    ></ToggleGroup>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="h-7 text-xs"
-                      disabled={generating}
-                      onClick={() => void generateActions()}
+              {/* Main layout: on md+ with active action, show split view */}
+              <div className={`grid gap-6 ${
+                !isMobile && activeAction
+                  ? 'md:grid-cols-2'
+                  : 'grid-cols-1 lg:grid-cols-12'
+              }`}>
+                {/* Left column: Brief status + Actions */}
+                <div className={`${!isMobile && activeAction ? '' : 'lg:col-span-7'} space-y-4`}>
+                  {/* Brief status compact */}
+                  {featureFlags.feature_brief && (
+                    <div
+                      className={`flex items-center gap-3 rounded-xl px-4 py-2.5 ${
+                        isLate ? "bg-destructive/10" : "bg-success/10"
+                      }`}
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${generating ? "animate-spin" : ""}`} />
-                      {generating ? "Génération…" : "Actualiser"}
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Légende criticité */}
-                <div className="flex items-center gap-4 flex-wrap text-[11px] text-muted-foreground">
-                  <span className="flex items-center gap-1 text-priority-critical font-medium">
-                    <AlertTriangle className="w-3 h-3" /> Critique — action à fort impact, à traiter en priorité
-                  </span>
-                  <span className="flex items-center gap-1 text-priority-important font-medium">
-                    <AlertCircle className="w-3 h-3" /> Important — impact modéré, à planifier rapidement
-                  </span>
-                  <span className="flex items-center gap-1 text-priority-normal font-medium">
-                    <Minus className="w-3 h-3" /> Normal — tâche courante, à intégrer au fil de la journée
-                  </span>
-                </div>
-
-                {/* Action cards */}
-                <div className="space-y-2.5">
-                  {actionsLoading ? (
-                    <Card className="rounded-xl p-4 border border-border">
-                      <div className="h-4 w-32 rounded bg-secondary animate-pulse" />
-                      <div className="mt-2 h-3 w-full rounded bg-secondary animate-pulse" />
-                      <div className="mt-1.5 h-3 w-2/3 rounded bg-secondary animate-pulse" />
-                    </Card>
-                  ) : todaysActions.length === 0 ? (
-                    <Card className="rounded-xl p-6 border border-border text-center">
-                      <p className="text-sm font-medium text-foreground">Aucune tâche pour aujourd'hui</p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {isManager
-                          ? 'Clique sur "IA" pour générer ton brief.'
-                          : "Ton manager mettra les tâches à disposition."}
+                      <Clock className={`h-4 w-4 shrink-0 ${isLate ? "text-destructive" : "text-success"}`} />
+                      <p className={`text-sm font-medium ${isLate ? "text-destructive" : "text-success"}`}>
+                        Brief à {briefTime} — <span className="font-semibold">{isLate ? "En retard" : "À l'heure"}</span>
                       </p>
-                    </Card>
-                  ) : (
-                    todaysActions.map((action, idx) => (
-                      <motion.div
-                        key={action.id}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.04 }}
-                      >
-                        <ActionCard
-                          action={action}
-                          index={idx}
-                          isSelected={activeActionId === action.id}
-                          onClick={() => setActiveActionId(action.id)}
-                          onUndo={action.status === "done" ? () => undoDone(action.id) : undefined}
-                          onComplete={action.status === "pending" ? () => void markDone(action.id) : undefined}
-                          onDelegate={
-                            isManager && featureFlags.feature_delegation && action.status === "pending"
-                              ? async () => {
-                                  const { error } = await delegateAction(action.id);
-                                  if (error) {
-                                    toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
-                                  }
-                                }
-                              : undefined
-                          }
-                          canDelegate={isManager && featureFlags.feature_delegation}
-                          onReject={
-                            action.status === "pending"
-                              ? async (reason: string) => {
-                                  await updateActionStatus(action.id, "rejected", reason);
-                                }
-                              : undefined
-                          }
-                          showTimeEstimate={featureFlags.feature_time_estimate}
-                          showBusinessImpact={featureFlags.feature_business_impact}
-                        />
-                      </motion.div>
-                    ))
-                  )}
-                </div>
-                {/* Show more / less button */}
-                {hasMoreTasks && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full text-xs text-muted-foreground hover:text-foreground"
-                    onClick={() => setShowAllTasks(!showAllTasks)}
-                  >
-                    {showAllTasks ? `Voir moins` : `Voir les ${allTodaysActions.length - 3} autres tâches`}
-                    <ChevronRight className={`w-4 h-4 ml-1 transition-transform ${showAllTasks ? "rotate-90" : ""}`} />
-                  </Button>
-                )}
-              </section>
-
-              {/* Bravo celebration */}
-              <AnimatePresence>
-                {completedCount >= 3 && completedCount === allTodaysActions.length && allTodaysActions.length > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    className="text-center py-6"
-                  >
-                    <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-success/10 flex items-center justify-center">
-                      <span className="text-2xl">🚀</span>
                     </div>
-                    <h3 className="text-lg font-semibold text-foreground">Bravo {firstName} !</h3>
-                    <p className="text-sm text-muted-foreground">Toutes les tâches sont terminées.</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+                  )}
 
-            {/* Right column: Detail panel (tablet+) or Chart + History */}
-            {!isMobile && activeAction ? (
-              <ActionDetailInline
-                action={activeAction}
-                onClose={() => setActiveActionId(null)}
-                onStatusChange={async (status, rejectReason) => {
-                  if (status === "delegated") {
-                    const { error } = await delegateAction(activeAction.id);
-                    if (error) {
-                      toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
-                      return;
-                    }
-                  } else {
-                    const { error } = await updateActionStatus(activeAction.id, status, rejectReason);
-                    if (error) {
-                      toast({ title: "Échec", description: "Impossible de mettre à jour le statut." });
-                      return;
-                    }
-                    if (status === "done") {
-                      triggerConfetti();
-                      toast({ title: "Action terminée", description: `+${activeAction.revenue_impact ?? 0}€ de gain estimé`, variant: "success" as any });
-                    }
-                  }
-                  setActiveActionId(null);
-                }}
-                canDelegate={isManager && featureFlags.feature_delegation}
-                isManager={isManager}
-              />
-            ) : featureFlags.feature_progression ? (
-            <div className="lg:col-span-5 space-y-4">
-              <ProgressionChart series={performance.series} />
-
-              <section className="space-y-3">
-                <h2 className="text-base font-semibold text-foreground">Historique récent</h2>
-                <div className="space-y-2 lg:max-h-[calc(100vh-280px)] lg:overflow-y-auto lg:pr-2">
-                  {performance.series
-                    .slice()
-                    .reverse()
-                    .map((day) => {
-                      const dayKey = `${new Date().getFullYear()}-${day.label}`;
-                      const isToday = day.label === todayKey.slice(5);
-                      return (
-                        <Card
-                          key={day.label}
-                          onClick={() => navigate("/stats")}
-                          className={`rounded-xl border bg-card p-3 transition-all cursor-pointer hover:border-primary/50 ${
-                            isToday ? "border-primary/30 bg-primary/5" : "border-border"
-                          }`}
+                  {/* Actions section */}
+                  <section className="space-y-3">
+                    {/* Header with filter + generate button */}
+                    <div className="flex items-center justify-between gap-3 flex-wrap">
+                      <h2 className="text-base font-semibold text-foreground">Actions du jour</h2>
+                      <div className="flex items-center gap-2">
+                        <ToggleGroup
+                          type="single"
+                          value={scopeFilter}
+                          onValueChange={(v) => v && setScopeFilter(v as "all" | "personal" | "delegated")}
+                          className="bg-secondary/50 p-0.5 rounded-lg"
+                        ></ToggleGroup>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="h-7 text-xs"
+                          disabled={generating}
+                          onClick={() => void generateActions()}
                         >
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="min-w-0 flex-1">
-                              <p className="text-sm font-medium text-foreground">
-                                {isToday ? "Aujourd'hui" : day.label}
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <p
-                                className={`text-base font-bold ${day.value > 0 ? "text-success" : "text-muted-foreground"}`}
-                              >
-                                +{day.value}€
-                              </p>
-                              <ChevronRight className="w-4 h-4 text-muted-foreground/50" />
-                            </div>
-                          </div>
+                          <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${generating ? "animate-spin" : ""}`} />
+                          {generating ? "Génération…" : "Actualiser"}
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Légende criticité */}
+                    <div className="flex items-center gap-4 flex-wrap text-[11px] text-muted-foreground">
+                      <span className="flex items-center gap-1 text-priority-critical font-medium">
+                        <AlertTriangle className="w-3 h-3" /> Critique — action à fort impact, à traiter en priorité
+                      </span>
+                      <span className="flex items-center gap-1 text-priority-important font-medium">
+                        <AlertCircle className="w-3 h-3" /> Important — impact modéré, à planifier rapidement
+                      </span>
+                      <span className="flex items-center gap-1 text-priority-normal font-medium">
+                        <Minus className="w-3 h-3" /> Normal — tâche courante, à intégrer au fil de la journée
+                      </span>
+                    </div>
+
+                    {/* Action cards */}
+                    <div className="space-y-2.5">
+                      {actionsLoading ? (
+                        <Card className="rounded-xl p-4 border border-border">
+                          <div className="h-4 w-32 rounded bg-secondary animate-pulse" />
+                          <div className="mt-2 h-3 w-full rounded bg-secondary animate-pulse" />
+                          <div className="mt-1.5 h-3 w-2/3 rounded bg-secondary animate-pulse" />
                         </Card>
-                      );
-                    })}
+                      ) : todaysActions.length === 0 ? (
+                        <Card className="rounded-xl p-6 border border-border text-center">
+                          <p className="text-sm font-medium text-foreground">Aucune tâche pour aujourd'hui</p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {isManager
+                              ? 'Clique sur "IA" pour générer ton brief.'
+                              : "Ton manager mettra les tâches à disposition."}
+                          </p>
+                        </Card>
+                      ) : (
+                        todaysActions.map((action, idx) => (
+                          <motion.div
+                            key={action.id}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: idx * 0.04 }}
+                          >
+                            <ActionCard
+                              action={action}
+                              index={idx}
+                              isSelected={activeActionId === action.id}
+                              onClick={() => setActiveActionId(action.id)}
+                              onUndo={action.status === "done" ? () => undoDone(action.id) : undefined}
+                              onComplete={action.status === "pending" ? () => void markDone(action.id) : undefined}
+                              onDelegate={
+                                isManager && featureFlags.feature_delegation && action.status === "pending"
+                                  ? async () => {
+                                      const { error } = await delegateAction(action.id);
+                                      if (error) {
+                                        toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
+                                      }
+                                    }
+                                  : undefined
+                              }
+                              canDelegate={isManager && featureFlags.feature_delegation}
+                              onReject={
+                                action.status === "pending"
+                                  ? async (reason: string) => {
+                                      await updateActionStatus(action.id, "rejected", reason);
+                                    }
+                                  : undefined
+                              }
+                              showTimeEstimate={featureFlags.feature_time_estimate}
+                              showBusinessImpact={featureFlags.feature_business_impact}
+                            />
+                          </motion.div>
+                        ))
+                      )}
+                    </div>
+                    {/* Show more / less button */}
+                    {hasMoreTasks && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="w-full text-xs text-muted-foreground hover:text-foreground"
+                        onClick={() => setShowAllTasks(!showAllTasks)}
+                      >
+                        {showAllTasks ? `Voir moins` : `Voir les ${allTodaysActions.length - 3} autres tâches`}
+                        <ChevronRight className={`w-4 h-4 ml-1 transition-transform ${showAllTasks ? "rotate-90" : ""}`} />
+                      </Button>
+                    )}
+                  </section>
+
+                  {/* Bravo celebration */}
+                  <AnimatePresence>
+                    {completedCount >= 3 && completedCount === allTodaysActions.length && allTodaysActions.length > 0 && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        className="text-center py-6"
+                      >
+                        <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-success/10 flex items-center justify-center">
+                          <span className="text-2xl">🚀</span>
+                        </div>
+                        <h3 className="text-lg font-semibold text-foreground">Bravo {firstName} !</h3>
+                        <p className="text-sm text-muted-foreground">Toutes les tâches sont terminées.</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
-                <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => navigate("/stats")}>
-                  Voir l'historique complet
-                  <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </section>
-            </div>
-            ) : null}
-          </div>
+
+                {/* Right column: Detail panel (tablet+) or Chart + History */}
+                {!isMobile && activeAction ? (
+                  <ActionDetailInline
+                    action={activeAction}
+                    onClose={() => setActiveActionId(null)}
+                    onStatusChange={async (status, rejectReason) => {
+                      if (status === "delegated") {
+                        const { error } = await delegateAction(activeAction.id);
+                        if (error) {
+                          toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
+                          return;
+                        }
+                      } else {
+                        const { error } = await updateActionStatus(activeAction.id, status, rejectReason);
+                        if (error) {
+                          toast({ title: "Échec", description: "Impossible de mettre à jour le statut." });
+                          return;
+                        }
+                        if (status === "done") {
+                          triggerConfetti();
+                          toast({ title: "Action terminée", description: `+${activeAction.revenue_impact ?? 0}€ de gain estimé`, variant: "success" as any });
+                        }
+                      }
+                      setActiveActionId(null);
+                    }}
+                    canDelegate={isManager && featureFlags.feature_delegation}
+                    isManager={isManager}
+                  />
+                ) : featureFlags.feature_progression ? (
+                <div className="lg:col-span-5 space-y-4">
+                  <ProgressionChart series={performance.series} />
+
+                  <section className="space-y-3">
+                    <h2 className="text-base font-semibold text-foreground">Historique récent</h2>
+                    <div className="space-y-2 lg:max-h-[calc(100vh-280px)] lg:overflow-y-auto lg:pr-2">
+                      {performance.series
+                        .slice()
+                        .reverse()
+                        .map((day) => {
+                          const dayKey = `${new Date().getFullYear()}-${day.label}`;
+                          const isToday = day.label === todayKey.slice(5);
+                          return (
+                            <Card
+                              key={day.label}
+                              onClick={() => navigate("/stats")}
+                              className={`rounded-xl border bg-card p-3 transition-all cursor-pointer hover:border-primary/50 ${
+                                isToday ? "border-primary/30 bg-primary/5" : "border-border"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-3">
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-sm font-medium text-foreground">
+                                    {isToday ? "Aujourd'hui" : day.label}
+                                  </p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <p
+                                    className={`text-base font-bold ${day.value > 0 ? "text-success" : "text-muted-foreground"}`}
+                                  >
+                                    +{day.value}€
+                                  </p>
+                                  <ChevronRight className="w-4 h-4 text-muted-foreground/50" />
+                                </div>
+                              </div>
+                            </Card>
+                          );
+                        })}
+                    </div>
+                    <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => navigate("/stats")}>
+                      Voir l'historique complet
+                      <ChevronRight className="w-4 h-4 ml-1" />
+                    </Button>
+                  </section>
+                </div>
+                ) : null}
+              </div>
+            </>
+          )}
         </div>
       </main>
 
