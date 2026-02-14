@@ -19,16 +19,17 @@ import { fr } from "date-fns/locale";
 
 export default function Stats() {
   const { role, loading: roleLoading } = useUserRole();
-  const { flags: featureFlags } = useFeatureFlags();
+  const { flags: featureFlags, loading: flagsLoading } = useFeatureFlags();
   const navigate = useNavigate();
   const { actions, loading } = useActions();
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   
 
   useEffect(() => {
-    if (!roleLoading && role === "siege") navigate("/siege-stats", { replace: true });
-    if (!featureFlags.feature_history) navigate("/", { replace: true });
-  }, [roleLoading, role, navigate, featureFlags.feature_history]);
+    if (roleLoading || flagsLoading) return;
+    if (role === "siege") navigate("/siege-stats", { replace: true });
+    else if (!featureFlags.feature_history) navigate("/", { replace: true });
+  }, [roleLoading, flagsLoading, role, navigate, featureFlags.feature_history]);
 
   const todayKey = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
 
