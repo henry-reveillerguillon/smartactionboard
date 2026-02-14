@@ -73,13 +73,15 @@ export function AppSidebar() {
       .join("") ||
     (user?.email?.charAt(0).toUpperCase() ?? "?");
 
+  const isSiegeRole = !loading && role === "siege";
+
   const navItems: MenuItem[] = [
     { title: "Tableau de bord", url: "/", icon: Home, show: true },
     {
-      title: !loading && role === "siege" ? "Performance réseau" : "Performance",
+      title: "Historique",
       url: "/stats",
       icon: BarChart3,
-      show: featureFlags.feature_history,
+      show: featureFlags.feature_history && !isSiegeRole,
     },
     {
       title: "Notifications",
@@ -87,6 +89,21 @@ export function AppSidebar() {
       icon: Bell,
       show: featureFlags.in_app_notifications_enabled,
       badge: unreadCount,
+    },
+  ];
+
+  const siegeItems: MenuItem[] = [
+    {
+      title: "Performance réseau",
+      url: "/siege-stats",
+      icon: BarChart3,
+      show: isSiegeRole,
+    },
+    {
+      title: "Gestion des équipes",
+      url: "/siege-team",
+      icon: Users,
+      show: isSiegeRole,
     },
   ];
 
@@ -99,17 +116,9 @@ export function AppSidebar() {
     },
   ];
 
-  const siegeItems: MenuItem[] = [
-    {
-      title: "Gestion des équipes",
-      url: "/siege-team",
-      icon: Users,
-      show: !loading && role === "siege",
-    },
-  ];
 
   const isManager = !loading && role === "manager";
-  const isSiege = !loading && role === "siege";
+  const isSiege = isSiegeRole;
   const showManagerGroup = isManager || managerItems.some((i) => i.show);
   const showSiegeGroup = isSiege || siegeItems.some((i) => i.show);
 
