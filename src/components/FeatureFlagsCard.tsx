@@ -19,7 +19,7 @@ const flagsMeta: Array<{
     label: "Météo",
     description: "Afficher la météo du magasin sur le tableau de bord",
     icon: Cloud,
-    roles: ["manager", "equipe"],
+    roles: ["manager", "equipe", "siege"],
   },
   {
     key: "feature_delegation" as const,
