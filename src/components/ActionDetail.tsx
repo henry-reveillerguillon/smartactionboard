@@ -77,7 +77,7 @@ const ActionDetail = ({
             {action.title}
           </DrawerTitle>
           <DrawerDescription className="text-sm mt-1 leading-relaxed">
-            <span className="text-muted-foreground">{config.label} · </span>{action.subtitle}
+            {action.subtitle}
           </DrawerDescription>
         </DrawerHeader>
 
@@ -139,6 +139,17 @@ const ActionDetail = ({
                   {action.instruction}
                 </p>
               </div>
+            </div>
+          </section>
+
+          {/* Data source */}
+          <section className={`flex items-center gap-3 rounded-xl px-4 py-3 border ${config.bgColor} border-transparent`}>
+            <div className={`w-8 h-8 rounded-lg ${config.bgColor} flex items-center justify-center shrink-0`}>
+              <CategoryIcon className={`w-4 h-4 ${config.color}`} />
+            </div>
+            <div>
+              <p className="text-[11px] text-muted-foreground font-medium">Source de données</p>
+              <p className={`text-sm font-semibold ${config.color}`}>{config.label}</p>
             </div>
           </section>
 
