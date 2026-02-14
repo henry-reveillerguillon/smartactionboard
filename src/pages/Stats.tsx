@@ -7,7 +7,8 @@ import ActionCard from "@/components/ActionCard";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Calendar, RotateCcw } from "lucide-react";
+import { Calendar, RotateCcw } from "lucide-react";
+import { Slider } from "@/components/ui/slider";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useNavigate } from "react-router-dom";
 import { format, subDays } from "date-fns";
@@ -92,12 +93,11 @@ export default function Stats() {
       />
 
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-8 space-y-5">
-        {/* ─── Mobile day picker (vertical grid) ─── */}
-        <div className="lg:hidden space-y-3">
+        {/* ─── Day slider ─── */}
+        <div className="lg:hidden space-y-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-primary" />
-              Sélectionner un jour
+            <h2 className="text-sm font-semibold text-foreground capitalize">
+              {formatDayFull(displayDay)}
             </h2>
             {selectedDay && selectedDay !== todayKey && (
               <Button
@@ -112,41 +112,17 @@ export default function Stats() {
             )}
           </div>
 
-          <div className="grid grid-cols-4 gap-2">
-            {daysDesc.map((day) => {
-              const agg = doneByDay.get(day) ?? { revenue: 0, done: 0, total: 0 };
-              const isSelected = day === displayDay;
-              const isToday = day === todayKey;
-              const allDone = agg.total > 0 && agg.done === agg.total;
-
-              return (
-                <button
-                  key={day}
-                  onClick={() => setSelectedDay(day)}
-                  className={`
-                    flex flex-col items-center gap-0.5 rounded-xl px-2 py-2
-                    border transition-all text-center
-                    ${isSelected
-                      ? "border-primary bg-primary/10 ring-1 ring-primary/20"
-                      : "border-border bg-card hover:border-primary/30"
-                    }
-                  `}
-                >
-                  <span className={`text-xs font-medium capitalize ${isSelected ? "text-primary" : "text-foreground"}`}>
-                    {formatDayShort(day)}
-                  </span>
-                  <span className={`text-[10px] ${agg.revenue > 0 ? "text-success font-semibold" : "text-muted-foreground"}`}>
-                    {agg.revenue > 0 ? `+${agg.revenue}€` : "—"}
-                  </span>
-                  {allDone && (
-                    <CheckCircle2 className="w-3 h-3 text-success" />
-                  )}
-                  {!allDone && agg.total > 0 && (
-                    <span className="text-[9px] text-muted-foreground">{agg.done}/{agg.total}</span>
-                  )}
-                </button>
-              );
-            })}
+          <Slider
+            min={0}
+            max={performance.days.length - 1}
+            step={1}
+            value={[performance.days.indexOf(displayDay) === -1 ? performance.days.length - 1 : performance.days.indexOf(displayDay)]}
+            onValueChange={([v]) => setSelectedDay(performance.days[v])}
+            className="w-full"
+          />
+          <div className="flex justify-between text-[10px] text-muted-foreground">
+            <span>{formatDayShort(performance.days[0])}</span>
+            <span>Aujourd'hui</span>
           </div>
         </div>
 
