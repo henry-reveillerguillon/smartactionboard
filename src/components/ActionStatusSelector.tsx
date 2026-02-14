@@ -26,7 +26,6 @@ const statusOptions: Array<{
   icon: typeof CheckCircle2;
   variant: 'default' | 'outline' | 'success' | 'destructive';
 }> = [
-  { status: 'in_progress', icon: Clock, variant: 'outline' },
   { status: 'done', icon: CheckCircle2, variant: 'success' },
   { status: 'delegated', icon: Users, variant: 'outline' },
   { status: 'rejected', icon: XCircle, variant: 'destructive' },
