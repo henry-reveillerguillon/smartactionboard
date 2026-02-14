@@ -29,13 +29,7 @@ type MenuItem = {
   badge?: number;
 };
 
-function NavItem({
-  item,
-  closeOnMobile,
-}: {
-  item: MenuItem;
-  closeOnMobile: () => void;
-}) {
+function NavItem({ item, closeOnMobile }: { item: MenuItem; closeOnMobile: () => void }) {
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild>
@@ -72,15 +66,28 @@ export function AppSidebar() {
     if (fn) return fn;
     return user?.email?.split("@")[0] ?? "Profil";
   })();
-  const initials = [profile?.first_name, profile?.last_name]
-    .filter(Boolean)
-    .map((n) => n!.charAt(0).toUpperCase())
-    .join("") || (user?.email?.charAt(0).toUpperCase() ?? "?");
+  const initials =
+    [profile?.first_name, profile?.last_name]
+      .filter(Boolean)
+      .map((n) => n!.charAt(0).toUpperCase())
+      .join("") ||
+    (user?.email?.charAt(0).toUpperCase() ?? "?");
 
   const navItems: MenuItem[] = [
     { title: "Tableau de bord", url: "/", icon: Home, show: true },
-    { title: !loading && role === "siege" ? "Performance réseau" : "Performance", url: "/stats", icon: BarChart3, show: featureFlags.feature_history },
-    { title: "Notifications", url: "/notifications", icon: Bell, show: featureFlags.in_app_notifications_enabled, badge: unreadCount },
+    {
+      title: !loading && role === "siege" ? "Performance réseau" : "Performance",
+      url: "/stats",
+      icon: BarChart3,
+      show: featureFlags.feature_history,
+    },
+    {
+      title: "Notifications",
+      url: "/notifications",
+      icon: Bell,
+      show: featureFlags.in_app_notifications_enabled,
+      badge: unreadCount,
+    },
   ];
 
   const managerItems: MenuItem[] = [
@@ -122,7 +129,9 @@ export function AppSidebar() {
           </div>
           <div>
             <p className="text-sm font-bold text-sidebar-foreground tracking-tight">NovaRetail</p>
-            <p className="text-[10px] font-medium uppercase tracking-widest text-sidebar-foreground/40">Smart Actions</p>
+            <p className="text-[10px] font-medium uppercase tracking-widest text-sidebar-foreground/40">
+              Smart Action Board
+            </p>
           </div>
         </div>
 
@@ -196,9 +205,7 @@ export function AppSidebar() {
         >
           <Avatar className="h-8 w-8 border border-sidebar-border">
             <AvatarImage src={avatarUrl ?? undefined} alt={displayName} />
-            <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
-              {initials}
-            </AvatarFallback>
+            <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">{initials}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-sidebar-foreground truncate">{displayName}</p>
