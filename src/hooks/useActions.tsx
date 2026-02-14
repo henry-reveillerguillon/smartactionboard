@@ -112,13 +112,6 @@ export const useActions = () => {
         const existingTags = existingAction?.tags ?? [];
         updates.tags = [...existingTags.filter(t => !t.startsWith('Rejet:')), `Rejet: ${rejectReason}`];
       }
-    } else if (status === 'impossible') {
-      updates.completed_at = new Date().toISOString();
-      if (rejectReason) {
-        const existingAction = actions.find(a => a.id === actionId);
-        const existingTags = existingAction?.tags ?? [];
-        updates.tags = [...existingTags.filter(t => !t.startsWith('Impossible:')), `Impossible: ${rejectReason}`];
-      }
     } else if (status === 'pending' || status === 'in_progress') {
       updates.completed_at = null;
     }

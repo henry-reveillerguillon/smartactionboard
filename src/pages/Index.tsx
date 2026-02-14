@@ -665,13 +665,6 @@ const Index = () => {
                                 }
                               : undefined
                           }
-                          onImpossible={
-                            action.status === "pending"
-                              ? async (reason: string) => {
-                                  await updateActionStatus(action.id, "impossible", reason);
-                                }
-                              : undefined
-                          }
                           showTimeEstimate={featureFlags.feature_time_estimate}
                           showBusinessImpact={featureFlags.feature_business_impact}
                         />

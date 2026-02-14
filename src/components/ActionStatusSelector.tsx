@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { CheckCircle2, Users, XCircle, Ban, Loader2 } from 'lucide-react';
+import { CheckCircle2, Users, XCircle, Loader2, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ActionStatus, actionStatusConfig, impossibleReasons } from '@/types/action';
+import { ActionStatus, actionStatusConfig, rejectReasons } from '@/types/action';
 import {
   Dialog,
   DialogContent,
@@ -13,6 +13,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 
 interface ActionStatusSelectorProps {
   currentStatus: ActionStatus;
@@ -30,7 +31,6 @@ const statusOptions: Array<{
   { status: 'done', icon: CheckCircle2, variant: 'success' },
   { status: 'delegated', icon: Users, variant: 'outline' },
   { status: 'rejected', icon: XCircle, variant: 'destructive' },
-  { status: 'impossible', icon: Ban, variant: 'outline' },
 ];
 
 export function ActionStatusSelector({
@@ -41,19 +41,14 @@ export function ActionStatusSelector({
   loading = false,
 }: ActionStatusSelectorProps) {
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
-  const [impossibleDialogOpen, setImpossibleDialogOpen] = useState(false);
-  const [rejectReason, setRejectReason] = useState('');
-  const [selectedImpossibleReason, setSelectedImpossibleReason] = useState<string | null>(null);
-  const [impossibleComment, setImpossibleComment] = useState('');
+  const [selectedRejectReason, setSelectedRejectReason] = useState<string | null>(null);
+  const [rejectComment, setRejectComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const { flags } = useFeatureFlags();
 
   const handleStatusClick = async (status: ActionStatus) => {
     if (status === 'rejected') {
       setRejectDialogOpen(true);
-      return;
-    }
-    if (status === 'impossible') {
-      setImpossibleDialogOpen(true);
       return;
     }
     
@@ -64,22 +59,14 @@ export function ActionStatusSelector({
 
   const handleRejectConfirm = async () => {
     setSubmitting(true);
-    await onStatusChange('rejected', rejectReason.trim() || undefined);
-    setSubmitting(false);
-    setRejectDialogOpen(false);
-    setRejectReason('');
-  };
-
-  const handleImpossibleConfirm = async () => {
-    setSubmitting(true);
-    const feedback = [selectedImpossibleReason, impossibleComment.trim()]
+    const feedback = [selectedRejectReason, rejectComment.trim()]
       .filter(Boolean)
       .join(' — ');
-    await onStatusChange('impossible', feedback || undefined);
+    await onStatusChange('rejected', feedback || undefined);
     setSubmitting(false);
-    setImpossibleDialogOpen(false);
-    setSelectedImpossibleReason(null);
-    setImpossibleComment('');
+    setRejectDialogOpen(false);
+    setSelectedRejectReason(null);
+    setRejectComment('');
   };
 
   // Filter options based on permissions
@@ -101,13 +88,11 @@ export function ActionStatusSelector({
             <Button
               key={status}
               type="button"
-              variant={status === 'impossible' ? 'outline' : variant}
+              variant={variant}
               size="sm"
               disabled={isDisabled}
               onClick={() => handleStatusClick(status)}
-              className={`flex-1 sm:flex-none gap-1.5 ${
-                status === 'impossible' ? 'border-warning/40 text-warning hover:bg-warning/10' : ''
-              }`}
+              className="flex-1 sm:flex-none gap-1.5"
             >
               {submitting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -126,19 +111,50 @@ export function ActionStatusSelector({
           <DialogHeader>
             <DialogTitle>Rejeter cette action</DialogTitle>
             <DialogDescription>
-              Indiquez la raison du rejet. Cette information sera utilisée pour améliorer les futures recommandations.
+              Sélectionnez un motif pour enrichir les futures recommandations.
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-3 py-2">
-            <Label htmlFor="reject-reason">Raison du rejet (optionnel)</Label>
-            <Textarea
-              id="reject-reason"
-              placeholder="Ex: Non pertinent pour ce magasin, Déjà traité, Hors saison..."
-              value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
-              rows={3}
-            />
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label>Motif</Label>
+              <div className="flex flex-wrap gap-2">
+                {rejectReasons.map((reason) => (
+                  <Badge
+                    key={reason}
+                    variant="outline"
+                    className={`cursor-pointer transition-colors px-3 py-1.5 text-xs ${
+                      selectedRejectReason === reason
+                        ? 'bg-destructive/15 text-destructive border-destructive/50'
+                        : 'hover:bg-muted'
+                    }`}
+                    onClick={() =>
+                      setSelectedRejectReason(
+                        selectedRejectReason === reason ? null : reason
+                      )
+                    }
+                  >
+                    {reason}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            {flags.feature_reject_comment && (
+              <div className="space-y-2">
+                <Label htmlFor="reject-comment" className="flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  Commentaire (optionnel)
+                </Label>
+                <Textarea
+                  id="reject-comment"
+                  placeholder="Précisions supplémentaires..."
+                  value={rejectComment}
+                  onChange={(e) => setRejectComment(e.target.value)}
+                  rows={2}
+                />
+              </div>
+            )}
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">
@@ -147,7 +163,8 @@ export function ActionStatusSelector({
               variant="outline"
               onClick={() => {
                 setRejectDialogOpen(false);
-                setRejectReason('');
+                setSelectedRejectReason(null);
+                setRejectComment('');
               }}
             >
               Annuler
@@ -164,83 +181,6 @@ export function ActionStatusSelector({
                 <XCircle className="w-4 h-4 mr-2" />
               )}
               Confirmer le rejet
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Impossible reason dialog */}
-      <Dialog open={impossibleDialogOpen} onOpenChange={setImpossibleDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Marquer comme impossible</DialogTitle>
-            <DialogDescription>
-              Sélectionnez un motif pour enrichir les futures recommandations.
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label>Motif (optionnel)</Label>
-              <div className="flex flex-wrap gap-2">
-                {impossibleReasons.map((reason) => (
-                  <Badge
-                    key={reason}
-                    variant="outline"
-                    className={`cursor-pointer transition-colors px-3 py-1.5 text-xs ${
-                      selectedImpossibleReason === reason
-                        ? 'bg-warning/15 text-warning border-warning/50'
-                        : 'hover:bg-muted'
-                    }`}
-                    onClick={() =>
-                      setSelectedImpossibleReason(
-                        selectedImpossibleReason === reason ? null : reason
-                      )
-                    }
-                  >
-                    {reason}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="impossible-comment">Commentaire (optionnel)</Label>
-              <Textarea
-                id="impossible-comment"
-                placeholder="Précisions supplémentaires..."
-                value={impossibleComment}
-                onChange={(e) => setImpossibleComment(e.target.value)}
-                rows={2}
-              />
-            </div>
-          </div>
-
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setImpossibleDialogOpen(false);
-                setSelectedImpossibleReason(null);
-                setImpossibleComment('');
-              }}
-            >
-              Annuler
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="border-warning/40 text-warning hover:bg-warning/10"
-              onClick={handleImpossibleConfirm}
-              disabled={submitting}
-            >
-              {submitting ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              ) : (
-                <Ban className="w-4 h-4 mr-2" />
-              )}
-              Confirmer
             </Button>
           </DialogFooter>
         </DialogContent>
