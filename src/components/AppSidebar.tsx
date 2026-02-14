@@ -1,4 +1,4 @@
-import { Home, BarChart3, User, Users, Store, Bell, Building2 } from "lucide-react";
+import { Home, BarChart3, User, Store, Bell, Building2 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
@@ -39,12 +39,6 @@ export function AppSidebar() {
   ];
 
   const managerItems: MenuItem[] = [
-    {
-      title: "Équipe",
-      url: "/team",
-      icon: Users,
-      show: !loading && role === "manager",
-    },
     {
       title: "Gestion magasin",
       url: "/stores",
