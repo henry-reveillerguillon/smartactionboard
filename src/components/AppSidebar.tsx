@@ -1,4 +1,4 @@
-import { Home, BarChart3, User, Users, Store, Bell, Building2, LogOut, Sparkles, Moon, Sun } from "lucide-react";
+import { Home, BarChart3, Users, Store, Bell, Sparkles, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { NavLink } from "@/components/NavLink";
 import { useUserRole } from "@/hooks/useUserRole";
