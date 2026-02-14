@@ -490,7 +490,7 @@ const Index = () => {
     <div className="min-h-dvh bg-background text-foreground">
       {/* Header */}
       <AppHeader
-        title="Tableau de bord"
+        title="Mon magasin"
         subtitle={new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
         left={<SidebarTrigger className="mt-0.5" />}
         right={
