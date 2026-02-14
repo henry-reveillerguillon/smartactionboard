@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { LogOut, Trash2, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { toast } from "@/hooks/use-toast";
-import { AppHeader } from "@/components/AppHeader";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useStores } from "@/hooks/useStores";
@@ -89,14 +88,31 @@ const Profile = () => {
     }
   };
 
+  const displayName = (() => {
+    const parts = [profile?.first_name, profile?.last_name].map(s => (s ?? "").trim()).filter(Boolean);
+    if (parts.length) return parts.join(" ");
+    return user?.email?.split("@")[0] ?? "Profil";
+  })();
+
   return (
     <div className="min-h-dvh bg-background text-foreground overflow-x-hidden">
-      <AppHeader
-        title="Profil"
-        subtitle={roleLoading || authLoading ? "Chargement…" : `${roleLabel} • ${storeName}`}
-        left={<SidebarTrigger className="mt-0.5" />}
-        right={null}
-      />
+      <header className="safe-top px-5 pb-5 pt-4 bg-gradient-to-b from-card to-card/80 border-b border-border/60 backdrop-blur-sm">
+        <div className="flex items-center gap-3">
+          <SidebarTrigger className="shrink-0" />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-base font-bold text-foreground truncate tracking-tight">
+              {authLoading ? (
+                <span className="inline-block h-5 w-32 rounded bg-secondary animate-pulse" />
+              ) : (
+                displayName
+              )}
+            </h1>
+            <p className="text-xs text-muted-foreground mt-0.5 truncate capitalize">
+              {roleLoading ? "Chargement…" : `${roleLabel} • ${storeName}`}
+            </p>
+          </div>
+        </div>
+      </header>
 
       <main className="px-4 sm:px-6 py-6 space-y-5 max-w-2xl mx-auto">
         <ProfileIdentityCard
