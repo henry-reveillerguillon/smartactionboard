@@ -7,9 +7,11 @@ import ActionCard from "@/components/ActionCard";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, RotateCcw } from "lucide-react";
-import { Slider } from "@/components/ui/slider";
+import { Calendar as CalendarIcon, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
 import { useUserRole } from "@/hooks/useUserRole";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { format, subDays } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -93,47 +95,77 @@ export default function Stats() {
       />
 
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-8 space-y-5">
-        {/* ─── Day slider ─── */}
-        <div className="lg:hidden space-y-2">
+        {/* ─── Mobile day picker ─── */}
+        <div className="lg:hidden space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-foreground capitalize">
-              {formatDayFull(displayDay)}
-            </h2>
-            {selectedDay && selectedDay !== todayKey && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="gap-2 text-sm font-semibold capitalize">
+                  <CalendarIcon className="w-4 h-4 text-primary" />
+                  {formatDayFull(displayDay)}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={new Date(displayDay)}
+                  onSelect={(date) => {
+                    if (date) setSelectedDay(format(date, "yyyy-MM-dd"));
+                  }}
+                  disabled={(date) => {
+                    const d = format(date, "yyyy-MM-dd");
+                    return !performance.days.includes(d);
+                  }}
+                  initialFocus
+                  className={cn("p-3 pointer-events-auto")}
+                />
+              </PopoverContent>
+            </Popover>
+
+            <div className="flex items-center gap-1">
+              {/* Prev / Next day buttons */}
               <Button
                 variant="ghost"
-                size="sm"
-                className="text-xs h-7 gap-1"
-                onClick={() => setSelectedDay(null)}
+                size="icon"
+                className="h-8 w-8"
+                disabled={performance.days.indexOf(displayDay) <= 0}
+                onClick={() => {
+                  const idx = performance.days.indexOf(displayDay);
+                  if (idx > 0) setSelectedDay(performance.days[idx - 1]);
+                }}
               >
-                <RotateCcw className="w-3 h-3" />
-                Aujourd'hui
+                <ChevronLeft className="w-4 h-4" />
               </Button>
-            )}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                disabled={displayDay === todayKey}
+                onClick={() => {
+                  const idx = performance.days.indexOf(displayDay);
+                  if (idx < performance.days.length - 1) setSelectedDay(performance.days[idx + 1]);
+                }}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+              {selectedDay && selectedDay !== todayKey && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-xs h-8 gap-1"
+                  onClick={() => setSelectedDay(null)}
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Auj.
+                </Button>
+              )}
+            </div>
           </div>
 
-          <Slider
-            min={0}
-            max={performance.days.length - 1}
-            step={1}
-            value={[performance.days.indexOf(displayDay) === -1 ? performance.days.length - 1 : performance.days.indexOf(displayDay)]}
-            onValueChange={([v]) => setSelectedDay(performance.days[v])}
-            className="w-full"
-          />
-          <div className="flex justify-between text-[10px] text-muted-foreground">
-            <span>{formatDayShort(performance.days[0])}</span>
-            <span>Aujourd'hui</span>
-          </div>
-        </div>
-
-        {/* ─── Day summary card (mobile) ─── */}
-        <div className="lg:hidden">
+          {/* Day summary */}
           <Card className="p-4 flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-foreground capitalize">
-                {formatDayFull(displayDay)}
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground">
                 {dayAgg.done}/{dayAgg.total} action{dayAgg.total !== 1 ? "s" : ""} terminée{dayAgg.done !== 1 ? "s" : ""}
               </p>
             </div>
