@@ -71,6 +71,11 @@ export default function Stores() {
     if (!authLoading && !user) navigate("/auth");
   }, [authLoading, navigate, user]);
 
+  // Siege users should use their dedicated store list
+  useEffect(() => {
+    if (!roleLoading && role === "siege") navigate("/siege-stores", { replace: true });
+  }, [roleLoading, role, navigate]);
+
   const isManager = role === "manager";
 
   // Hydrate drafts from current store

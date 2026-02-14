@@ -28,19 +28,22 @@ export default function SiegeStores() {
     if (!roleLoading && role !== "siege") navigate("/", { replace: true });
   }, [roleLoading, role, navigate]);
 
-  // Fetch member counts per store
+  // Fetch member counts per store (using profiles.store_id, the current source of truth)
   useEffect(() => {
     async function fetchCounts() {
       setLoadingMembers(true);
       try {
         const { data, error } = await supabase
-          .from("store_memberships")
-          .select("store_id");
+          .from("profiles")
+          .select("store_id")
+          .not("store_id", "is", null);
         if (error) throw error;
 
         const map = new Map<string, number>();
         for (const row of data ?? []) {
-          map.set(row.store_id, (map.get(row.store_id) ?? 0) + 1);
+          if (row.store_id) {
+            map.set(row.store_id, (map.get(row.store_id) ?? 0) + 1);
+          }
         }
         setMemberCounts(map);
       } catch (e) {
