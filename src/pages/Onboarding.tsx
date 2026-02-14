@@ -1,6 +1,4 @@
-import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,6 +11,8 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
+import { motion, AnimatePresence } from "framer-motion";
+import { User, Store, Shield, ChevronRight, ChevronLeft, Sparkles, Check } from "lucide-react";
 
 const onboardingSchema = z
   .object({
@@ -21,7 +21,6 @@ const onboardingSchema = z
     storeId: z.string().trim().min(1, "Choisis un magasin"),
     role: z.enum(["manager", "equipe", "siege"]).default("equipe"),
     managerInviteCode: z.string().trim().max(80).optional(),
-    briefRole: z.enum(["manager", "equipe", "siege"]).default("equipe"),
   })
   .superRefine((val, ctx) => {
     if (val.role === "manager" || val.role === "siege") {
@@ -38,12 +37,18 @@ const onboardingSchema = z
 
 type OnboardingValues = z.infer<typeof onboardingSchema>;
 
+const steps = [
+  { id: "identity", label: "Identité", icon: User },
+  { id: "store", label: "Magasin", icon: Store },
+  { id: "role", label: "Rôle", icon: Shield },
+] as const;
+
 export default function Onboarding() {
   const { user, profile, loading, refreshProfile } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [step, setStep] = useState(0);
 
   const from = (location.state as any)?.from?.pathname as string | undefined;
   const prefRoleRaw = (location.state as any)?.prefRole;
@@ -57,7 +62,6 @@ export default function Onboarding() {
       storeId: "",
       role: prefRole ?? "equipe",
       managerInviteCode: "",
-      briefRole: "equipe",
     },
     mode: "onSubmit",
   });
@@ -72,7 +76,6 @@ export default function Onboarding() {
   });
 
   useEffect(() => {
-    // Pre-fill when profile is loaded.
     if (profile) {
       form.reset({
         firstName: (profile.first_name ?? "").trim(),
@@ -80,23 +83,35 @@ export default function Onboarding() {
         storeId: (profile.store_id ?? "").trim(),
         role: prefRole ?? "equipe",
         managerInviteCode: "",
-        briefRole: "equipe",
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile, prefRole]);
 
-  // Must be authenticated to onboard (route is already behind RequireAuth, but keep this safe).
   if (!loading && !user) {
     return <Navigate to="/auth" replace />;
   }
 
   const isSubmitting = form.formState.isSubmitting;
 
+  const canAdvance = () => {
+    const values = form.getValues();
+    if (step === 0) return values.firstName.trim().length > 0 && values.lastName.trim().length > 0;
+    if (step === 1) return values.storeId.trim().length > 0;
+    return true;
+  };
+
+  const nextStep = () => {
+    if (step < steps.length - 1 && canAdvance()) setStep(step + 1);
+  };
+
+  const prevStep = () => {
+    if (step > 0) setStep(step - 1);
+  };
+
   const onSubmit = async (values: OnboardingValues) => {
     if (!user) return;
 
-    // 1) Upsert-ish profile write (select then insert/update) to avoid relying on unique constraints.
     const { data: existingProfile, error: selectError } = await supabase
       .from("profiles")
       .select("id")
@@ -104,11 +119,7 @@ export default function Onboarding() {
       .maybeSingle();
 
     if (selectError) {
-      toast({
-        title: "Erreur",
-        description: "Impossible de charger ton profil. Réessaie.",
-        variant: "destructive",
-      });
+      toast({ title: "Erreur", description: "Impossible de charger ton profil. Réessaie.", variant: "destructive" });
       return;
     }
 
@@ -125,16 +136,10 @@ export default function Onboarding() {
 
     const { error: writeError } = await write;
     if (writeError) {
-      toast({
-        title: "Erreur",
-        description: "Impossible d’enregistrer ton onboarding. Réessaie.",
-        variant: "destructive",
-      });
+      toast({ title: "Erreur", description: "Impossible d'enregistrer ton onboarding. Réessaie.", variant: "destructive" });
       return;
     }
 
-    // 2) Apply role selection.
-    // NOTE: direct role writes are blocked by RLS. We must go through a backend function.
     const { error: roleErr } = await supabase.functions.invoke("set-role-with-invite", {
       body: {
         role: values.role,
@@ -142,200 +147,322 @@ export default function Onboarding() {
       },
     });
     if (roleErr) {
-      let msg = "Impossible d’appliquer le rôle. Réessaie.";
-      // Try to extract the JSON error returned by the function.
+      let msg = "Impossible d'appliquer le rôle. Réessaie.";
       const anyErr = roleErr as any;
       if (anyErr?.context && typeof anyErr.context.json === "function") {
         try {
           const body = await anyErr.context.json();
           if (body?.error === "Invalid invite code") msg = "Code manager invalide";
-        } catch {
-          // ignore
-        }
+        } catch { /* ignore */ }
       }
       toast({ title: "Erreur", description: msg, variant: "destructive" });
       return;
     }
 
-    // 4) Mark onboarding complete last (prevents being considered onboarded if role failed).
     await supabase
       .from("profiles")
       .update({ onboarding_completed_at: new Date().toISOString() })
       .eq("user_id", user.id);
 
-    // Ensure auth context sees the updated onboarding_completed_at (prevents redirect loops).
     await refreshProfile();
 
-    toast({
-      title: "C’est bon",
-      description: "Profil enregistré.",
-    });
-
+    toast({ title: "C'est bon", description: "Profil enregistré." });
     navigate(from || "/", { replace: true });
   };
 
+  const firstName = form.watch("firstName");
+
+  const roles = [
+    { value: "equipe" as const, label: "Équipe", desc: "Consulter et réaliser les tâches du magasin" },
+    { value: "manager" as const, label: "Manager", desc: "Gérer l'équipe et piloter les performances" },
+    { value: "siege" as const, label: "Siège", desc: "Vision globale sur tous les magasins" },
+  ];
+
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <AppHeader title="Onboarding" subtitle="Quelques infos pour personnaliser ton expérience" />
+    <div className="min-h-dvh bg-background text-foreground flex flex-col">
+      {/* Top accent bar */}
+      <div className="h-1 bg-gradient-to-r from-primary via-info to-success" />
 
-      <main className="px-4 sm:px-6 py-6">
-        <Card className="mx-auto w-full max-w-md rounded-2xl border-border bg-card p-5">
-          <h2 className="text-base font-semibold text-foreground">Finalise ton compte</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Renseigne ton nom et ton magasin de référence.</p>
-
-          <div className="mt-5">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Prénom</FormLabel>
-                        <FormControl>
-                          <Input
-                            autoComplete="given-name"
-                            inputMode="text"
-                            maxLength={30}
-                            placeholder="Ex: Julie"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="lastName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Nom</FormLabel>
-                        <FormControl>
-                          <Input
-                            autoComplete="family-name"
-                            inputMode="text"
-                            maxLength={30}
-                            placeholder="Ex: Martin"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="storeId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Magasin de référence</FormLabel>
-                      <Select
-                        value={field.value}
-                        onValueChange={(v) => field.onChange(v)}
-                        disabled={storesQuery.isLoading || storesQuery.isError}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue
-                              placeholder={
-                                storesQuery.isLoading
-                                  ? "Chargement…"
-                                  : storesQuery.isError
-                                    ? "Erreur de chargement"
-                                    : "Choisir un magasin"
-                              }
-                            />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {(storesQuery.data ?? []).map((s) => (
-                            <SelectItem key={s.id} value={s.id}>
-                              {s.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="role"
-                  render={({ field }) => (
-                    <FormItem className="rounded-xl border border-border bg-background/40 p-4">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="min-w-0">
-                          <FormLabel>Ton rôle</FormLabel>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            “Manager” nécessite un code d’invitation.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-3 grid grid-cols-3 gap-2">
-                        <Button
-                          type="button"
-                          variant={field.value === "manager" ? "default" : "secondary"}
-                          onClick={() => field.onChange("manager")}
-                        >
-                          Manager
-                        </Button>
-                        <Button
-                          type="button"
-                          variant={field.value === "equipe" ? "default" : "secondary"}
-                          onClick={() => field.onChange("equipe")}
-                        >
-                          Équipe
-                        </Button>
-                        <Button
-                          type="button"
-                          variant={field.value === "siege" ? "default" : "secondary"}
-                          onClick={() => field.onChange("siege")}
-                        >
-                          Siège
-                        </Button>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {(form.watch("role") === "manager" || form.watch("role") === "siege") ? (
-                  <FormField
-                    control={form.control}
-                    name="managerInviteCode"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Code d'invitation</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Code d’invitation"
-                            autoComplete="one-time-code"
-                            inputMode="text"
-                            maxLength={80}
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                ) : null}
-
-                <Button type="submit" className="w-full" disabled={isSubmitting}>
-                  {isSubmitting ? "Enregistrement…" : "Terminer"}
-                </Button>
-              </form>
-            </Form>
+      <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-8">
+        {/* Logo / Branding */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="mb-8 text-center"
+        >
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
+            <Sparkles className="w-7 h-7 text-primary" />
           </div>
-        </Card>
+          <h1 className="text-2xl font-bold text-foreground">
+            {step === 0 && "Bienvenue sur NovaRetail"}
+            {step === 1 && `Ravi de te connaître, ${firstName || "…"}`}
+            {step === 2 && "Dernière étape"}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1.5 max-w-xs mx-auto">
+            {step === 0 && "Dis-nous qui tu es pour personnaliser ton expérience."}
+            {step === 1 && "Quel magasin souhaites-tu suivre ?"}
+            {step === 2 && "Choisis ton rôle pour adapter l'interface."}
+          </p>
+        </motion.div>
+
+        {/* Step indicators */}
+        <div className="flex items-center gap-2 mb-8">
+          {steps.map((s, i) => {
+            const StepIcon = s.icon;
+            const isActive = i === step;
+            const isDone = i < step;
+            return (
+              <div key={s.id} className="flex items-center gap-2">
+                {i > 0 && (
+                  <div className={`w-8 h-px transition-colors duration-300 ${isDone ? "bg-primary" : "bg-border"}`} />
+                )}
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300 ${
+                    isActive
+                      ? "bg-primary text-primary-foreground shadow-md shadow-primary/25"
+                      : isDone
+                        ? "bg-primary/15 text-primary"
+                        : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {isDone ? <Check className="w-4 h-4" /> : <StepIcon className="w-4 h-4" />}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Step content */}
+        <div className="w-full max-w-sm">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <AnimatePresence mode="wait">
+                {step === 0 && (
+                  <motion.div
+                    key="step-0"
+                    initial={{ opacity: 0, x: 30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -30 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-4"
+                  >
+                    <FormField
+                      control={form.control}
+                      name="firstName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Prénom</FormLabel>
+                          <FormControl>
+                            <Input
+                              autoComplete="given-name"
+                              autoFocus
+                              inputMode="text"
+                              maxLength={30}
+                              placeholder="Ex: Julie"
+                              className="h-12 text-base"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="lastName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Nom</FormLabel>
+                          <FormControl>
+                            <Input
+                              autoComplete="family-name"
+                              inputMode="text"
+                              maxLength={30}
+                              placeholder="Ex: Martin"
+                              className="h-12 text-base"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </motion.div>
+                )}
+
+                {step === 1 && (
+                  <motion.div
+                    key="step-1"
+                    initial={{ opacity: 0, x: 30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -30 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <FormField
+                      control={form.control}
+                      name="storeId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Magasin de référence</FormLabel>
+                          <Select
+                            value={field.value}
+                            onValueChange={(v) => field.onChange(v)}
+                            disabled={storesQuery.isLoading || storesQuery.isError}
+                          >
+                            <FormControl>
+                              <SelectTrigger className="h-12 text-base">
+                                <SelectValue
+                                  placeholder={
+                                    storesQuery.isLoading
+                                      ? "Chargement…"
+                                      : storesQuery.isError
+                                        ? "Erreur de chargement"
+                                        : "Choisir un magasin"
+                                  }
+                                />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {(storesQuery.data ?? []).map((s) => (
+                                <SelectItem key={s.id} value={s.id}>
+                                  {s.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </motion.div>
+                )}
+
+                {step === 2 && (
+                  <motion.div
+                    key="step-2"
+                    initial={{ opacity: 0, x: 30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -30 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-4"
+                  >
+                    <FormField
+                      control={form.control}
+                      name="role"
+                      render={({ field }) => (
+                        <FormItem>
+                          <div className="space-y-2">
+                            {roles.map((r) => (
+                              <button
+                                key={r.value}
+                                type="button"
+                                onClick={() => field.onChange(r.value)}
+                                className={`w-full text-left rounded-xl border-2 p-4 transition-all duration-200 ${
+                                  field.value === r.value
+                                    ? "border-primary bg-primary/5 shadow-sm"
+                                    : "border-border bg-card hover:border-primary/30"
+                                }`}
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div>
+                                    <p className="font-semibold text-foreground">{r.label}</p>
+                                    <p className="text-sm text-muted-foreground mt-0.5">{r.desc}</p>
+                                  </div>
+                                  <div
+                                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
+                                      field.value === r.value
+                                        ? "border-primary bg-primary"
+                                        : "border-muted-foreground/30"
+                                    }`}
+                                  >
+                                    {field.value === r.value && (
+                                      <Check className="w-3 h-3 text-primary-foreground" />
+                                    )}
+                                  </div>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {(form.watch("role") === "manager" || form.watch("role") === "siege") && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                      >
+                        <FormField
+                          control={form.control}
+                          name="managerInviteCode"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Code d'invitation</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="Saisis ton code"
+                                  autoComplete="one-time-code"
+                                  inputMode="text"
+                                  maxLength={80}
+                                  className="h-12 text-base"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </motion.div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Navigation buttons */}
+              <div className="mt-8 flex gap-3">
+                {step > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={prevStep}
+                    className="h-12"
+                  >
+                    <ChevronLeft className="w-4 h-4 mr-1" />
+                    Retour
+                  </Button>
+                )}
+
+                {step < steps.length - 1 ? (
+                  <Button
+                    type="button"
+                    className="flex-1 h-12 text-base"
+                    disabled={!canAdvance()}
+                    onClick={nextStep}
+                  >
+                    Continuer
+                    <ChevronRight className="w-4 h-4 ml-1" />
+                  </Button>
+                ) : (
+                  <Button
+                    type="submit"
+                    className="flex-1 h-12 text-base"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? "Enregistrement…" : "Commencer"}
+                    {!isSubmitting && <Sparkles className="w-4 h-4 ml-2" />}
+                  </Button>
+                )}
+              </div>
+            </form>
+          </Form>
+        </div>
+
+        {/* Step counter */}
+        <p className="mt-6 text-xs text-muted-foreground">
+          Étape {step + 1} sur {steps.length}
+        </p>
       </main>
     </div>
   );
