@@ -93,6 +93,7 @@ export default function Stats() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <AppHeader
+        eyebrow="Statistiques"
         title="Historique"
         subtitle="Jour par jour"
         left={<SidebarTrigger className="mt-0.5" />}

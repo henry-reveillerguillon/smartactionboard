@@ -34,6 +34,7 @@ export default function Notifications() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <AppHeader
+        eyebrow="Centre"
         title="Notifications"
         subtitle={subtitle}
         left={<SidebarTrigger className="mt-0.5" />}
