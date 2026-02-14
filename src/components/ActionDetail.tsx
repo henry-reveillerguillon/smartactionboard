@@ -1,6 +1,6 @@
 import {
   TrendingUp, Lightbulb, Database, Users,
-  Clock, XCircle, Timer,
+  Clock, XCircle, Timer, Ban,
 } from 'lucide-react';
 import { Action, ActionStatus, ActionPriority, getDataSourceLabel, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
 import { Button } from '@/components/ui/button';
@@ -48,6 +48,7 @@ const ActionDetail = ({
   const PriorityIcon = priorityConf.icon;
 
   const rejectReason = action.tags?.find((t) => t.startsWith('Rejet:'));
+  const impossibleReason = action.tags?.find((t) => t.startsWith('Impossible:'));
 
   return (
     <Drawer open={open} onOpenChange={(isOpen) => !isOpen && onBack()}>
@@ -155,13 +156,22 @@ const ActionDetail = ({
             <span className="text-xs font-medium text-foreground">{dataSource}</span>
           </section>
 
-          {/* Reject reason */}
           {rejectReason && (
             <section className="flex items-start gap-3 bg-destructive/5 rounded-xl p-4 border border-destructive/20">
               <XCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs font-medium text-destructive mb-0.5">Motif du rejet</p>
                 <p className="text-sm text-muted-foreground">{rejectReason.replace('Rejet: ', '')}</p>
+              </div>
+            </section>
+          )}
+
+          {impossibleReason && (
+            <section className="flex items-start gap-3 bg-warning/5 rounded-xl p-4 border border-warning/20">
+              <Ban className="w-4 h-4 text-warning shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-medium text-warning mb-0.5">Motif d'impossibilité</p>
+                <p className="text-sm text-muted-foreground">{impossibleReason.replace('Impossible: ', '')}</p>
               </div>
             </section>
           )}

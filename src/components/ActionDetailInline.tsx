@@ -1,6 +1,6 @@
 import {
   TrendingUp, Lightbulb, Database, Users,
-  Clock, XCircle, Timer, X,
+  Clock, XCircle, Timer, X, Ban,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Action, ActionStatus, ActionPriority, getDataSourceLabel, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
@@ -42,6 +42,7 @@ const ActionDetailInline = ({
   const PriorityIcon = priorityConf.icon;
 
   const rejectReason = action.tags?.find((t) => t.startsWith('Rejet:'));
+  const impossibleReason = action.tags?.find((t) => t.startsWith('Impossible:'));
 
   return (
     <AnimatePresence mode="wait">
@@ -150,6 +151,16 @@ const ActionDetailInline = ({
               <div>
                 <p className="text-xs font-medium text-destructive mb-0.5">Motif du rejet</p>
                 <p className="text-sm text-muted-foreground">{rejectReason.replace('Rejet: ', '')}</p>
+              </div>
+            </section>
+          )}
+
+          {impossibleReason && (
+            <section className="flex items-start gap-3 bg-warning/5 rounded-xl p-3 border border-warning/20">
+              <Ban className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-medium text-warning mb-0.5">Motif d'impossibilité</p>
+                <p className="text-sm text-muted-foreground">{impossibleReason.replace('Impossible: ', '')}</p>
               </div>
             </section>
           )}

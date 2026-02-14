@@ -44,6 +44,10 @@
     --info: 207 90% 54%;
     --info-foreground: 0 0% 100%;
 
+    /* Warning Amber - Impossible */
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
     /* Category Colors */
     --category-stock: 0 84% 60%;
     --category-client: 207 90% 54%;
@@ -101,6 +105,9 @@
 
     --info: 207 80% 50%;
     --info-foreground: 0 0% 100%;
+
+    --warning: 38 80% 45%;
+    --warning-foreground: 0 0% 100%;
 
     --category-stock: 0 63% 50%;
     --category-client: 207 80% 50%;
