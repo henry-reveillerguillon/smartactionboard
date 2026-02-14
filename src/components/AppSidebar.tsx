@@ -1,4 +1,4 @@
-import { Home, BarChart3, User, Store, Bell, Building2 } from "lucide-react";
+import { Home, BarChart3, User, Users, Store, Bell, Building2 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
@@ -47,11 +47,19 @@ export function AppSidebar() {
     },
   ];
 
-  const siegeItems: MenuItem[] = [];
+  const siegeItems: MenuItem[] = [
+    {
+      title: "Gestion des équipes",
+      url: "/siege-team",
+      icon: Users,
+      show: !loading && role === "siege",
+    },
+  ];
 
   const isManager = !loading && role === "manager";
+  const isSiege = !loading && role === "siege";
   const showManagerGroup = isManager || managerItems.some((i) => i.show);
-  const showSiegeGroup = siegeItems.some((i) => i.show);
+  const showSiegeGroup = isSiege || siegeItems.some((i) => i.show);
 
   const closeOnMobile = () => {
     if (isMobile) setOpenMobile(false);
