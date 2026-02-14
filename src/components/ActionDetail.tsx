@@ -61,10 +61,6 @@ const ActionDetail = ({
               {priorityConf.label}
             </Badge>
 
-            <Badge variant="secondary" className={`${badgeSizeDetail} ${config.bgColor} ${config.color} border-0`}>
-              <CategoryIcon className="w-3.5 h-3.5" />
-              {config.label}
-            </Badge>
 
 
 
@@ -81,7 +77,7 @@ const ActionDetail = ({
             {action.title}
           </DrawerTitle>
           <DrawerDescription className="text-sm mt-1 leading-relaxed">
-            {action.subtitle}
+            <span className="text-muted-foreground">{config.label} · </span>{action.subtitle}
           </DrawerDescription>
         </DrawerHeader>
 
