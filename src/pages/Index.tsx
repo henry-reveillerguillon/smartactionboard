@@ -671,6 +671,8 @@ const Index = () => {
                                 }
                               : undefined
                           }
+                          showTimeEstimate={featureFlags.feature_time_estimate}
+                          showBusinessImpact={featureFlags.feature_business_impact}
                         />
                       </motion.div>
                     ))
@@ -737,7 +739,7 @@ const Index = () => {
                 canDelegate={isManager && featureFlags.feature_delegation}
                 isManager={isManager}
               />
-            ) : (
+            ) : featureFlags.feature_progression ? (
             <div className="lg:col-span-5 space-y-4">
               <ProgressionChart series={performance.series} />
 
@@ -783,7 +785,7 @@ const Index = () => {
                 </Button>
               </section>
             </div>
-            )}
+            ) : null}
           </div>
         </div>
       </main>
