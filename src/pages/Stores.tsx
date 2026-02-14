@@ -13,6 +13,8 @@ import {
 import { z } from "zod";
 import { motion, AnimatePresence } from "framer-motion";
 
+import { RefreshButton } from "@/components/RefreshButton";
+
 import { AppHeader } from "@/components/AppHeader";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
@@ -237,9 +239,7 @@ export default function Stores() {
         left={<SidebarTrigger className="mt-0.5" />}
         right={
           isManager ? (
-            <Button size="sm" variant="ghost" onClick={refreshTeam} disabled={teamLoading}>
-              <RefreshCw className={`w-4 h-4 ${teamLoading ? "animate-spin" : ""}`} />
-            </Button>
+            <RefreshButton onClick={refreshTeam} loading={teamLoading} />
           ) : null
         }
       />
