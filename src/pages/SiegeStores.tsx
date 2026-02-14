@@ -1,6 +1,6 @@
 import { Navigate } from "react-router-dom";
 
-// Merged into the main Siege vue d'ensemble page
+// Merged into the main dashboard
 export default function SiegeStores() {
-  return <Navigate to="/siege" replace />;
+  return <Navigate to="/" replace />;
 }

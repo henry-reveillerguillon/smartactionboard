@@ -53,19 +53,11 @@ export function AppSidebar() {
     },
   ];
 
-  const siegeItems: MenuItem[] = [
-    {
-      title: "Vue d'ensemble",
-      url: "/siege",
-      icon: Building2,
-      show: !loading && role === "siege",
-    },
-  ];
+  const siegeItems: MenuItem[] = [];
 
   const isManager = !loading && role === "manager";
-  const isSiege = !loading && role === "siege";
   const showManagerGroup = isManager || managerItems.some((i) => i.show);
-  const showSiegeGroup = isSiege || siegeItems.some((i) => i.show);
+  const showSiegeGroup = siegeItems.some((i) => i.show);
 
   const closeOnMobile = () => {
     if (isMobile) setOpenMobile(false);

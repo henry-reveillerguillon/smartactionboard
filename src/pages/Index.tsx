@@ -32,7 +32,7 @@ import { useBriefRole } from "@/hooks/useBriefRole";
 import { useDailyPriorityReminder } from "@/hooks/useDailyPriorityReminder";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useDailyActionGenerator } from "@/hooks/useDailyActionGenerator";
-import { SiegeDashboardPreview } from "@/components/SiegeDashboardPreview";
+import { SiegeDashboardContent } from "@/components/SiegeDashboardContent";
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -564,9 +564,10 @@ const Index = () => {
             )}
           </motion.section>
 
-          {/* Siege dashboard preview */}
           {isSiege ? (
-            <SiegeDashboardPreview />
+            <div className="space-y-6">
+              <SiegeDashboardContent />
+            </div>
           ) : (
             <>
               {/* Progress bar */}
