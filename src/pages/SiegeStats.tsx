@@ -176,7 +176,6 @@ export default function SiegeStats() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <AppHeader
-        eyebrow="Siège"
         title="Performance réseau"
         subtitle={format(new Date(), "EEEE d MMMM yyyy", { locale: fr })}
         left={<SidebarTrigger className="mt-0.5" />}
