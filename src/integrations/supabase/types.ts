@@ -303,6 +303,7 @@ export type Database = {
           feature_business_impact: boolean
           feature_delegation: boolean
           feature_progression: boolean
+          feature_reject_comment: boolean
           feature_time_estimate: boolean
           feature_weather: boolean
           id: string
@@ -320,6 +321,7 @@ export type Database = {
           feature_business_impact?: boolean
           feature_delegation?: boolean
           feature_progression?: boolean
+          feature_reject_comment?: boolean
           feature_time_estimate?: boolean
           feature_weather?: boolean
           id?: string
@@ -337,6 +339,7 @@ export type Database = {
           feature_business_impact?: boolean
           feature_delegation?: boolean
           feature_progression?: boolean
+          feature_reject_comment?: boolean
           feature_time_estimate?: boolean
           feature_weather?: boolean
           id?: string

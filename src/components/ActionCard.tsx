@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronRight, CheckCircle2, Users, Clock, XCircle, Ban } from 'lucide-react';
-import { Action, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig, impossibleReasons } from '@/types/action';
+import { ChevronRight, CheckCircle2, Users, Clock, XCircle } from 'lucide-react';
+import { Action, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig, rejectReasons } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { categoryConfig, priorityConfig, statusIcons, badgeSizeCard } from '@/lib/actionUIConfig';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
+import { MessageSquare } from 'lucide-react';
 
 interface ActionCardProps {
   action: Action;
@@ -17,7 +20,6 @@ interface ActionCardProps {
   onComplete?: () => void;
   onDelegate?: () => void;
   onReject?: (reason: string) => void;
-  onImpossible?: (reason: string) => void;
   canDelegate?: boolean;
   showTimeEstimate?: boolean;
   showBusinessImpact?: boolean;
@@ -32,23 +34,21 @@ const ActionCard = ({
   onComplete,
   onDelegate,
   onReject,
-  onImpossible,
   canDelegate = true,
   showTimeEstimate = true,
   showBusinessImpact = true,
 }: ActionCardProps) => {
   const [rejectOpen, setRejectOpen] = useState(false);
-  const [rejectReason, setRejectReason] = useState('');
-  const [impossibleOpen, setImpossibleOpen] = useState(false);
-  const [selectedImpossibleReason, setSelectedImpossibleReason] = useState<string | null>(null);
-  const [impossibleComment, setImpossibleComment] = useState('');
+  const [selectedRejectReason, setSelectedRejectReason] = useState<string | null>(null);
+  const [rejectComment, setRejectComment] = useState('');
+  const { flags } = useFeatureFlags();
 
   const config = categoryConfig[action.category];
   const CategoryIcon = config.icon;
   const isTerminal = isTerminalStatus(action.status);
   const isDone = action.status === 'done';
   const isDelegated = isDelegatedAction(action);
-  const showQuickActions = !isTerminal && (typeof onComplete === 'function' || typeof onReject === 'function' || typeof onImpossible === 'function' || (canDelegate && typeof onDelegate === 'function'));
+  const showQuickActions = !isTerminal && (typeof onComplete === 'function' || typeof onReject === 'function' || (canDelegate && typeof onDelegate === 'function'));
 
   const priority = (action.priority ?? 'normal') as ActionPriority;
   const priorityConf = priorityConfig[priority];
@@ -57,20 +57,13 @@ const ActionCard = ({
   const StatusIcon = statusIcons[action.status];
 
   const handleRejectConfirm = () => {
-    if (!rejectReason.trim()) return;
-    onReject?.(rejectReason.trim());
-    setRejectOpen(false);
-    setRejectReason('');
-  };
-
-  const handleImpossibleConfirm = () => {
-    const feedback = [selectedImpossibleReason, impossibleComment.trim()]
+    const feedback = [selectedRejectReason, rejectComment.trim()]
       .filter(Boolean)
       .join(' — ');
-    onImpossible?.(feedback || 'Non spécifié');
-    setImpossibleOpen(false);
-    setSelectedImpossibleReason(null);
-    setImpossibleComment('');
+    onReject?.(feedback || 'Non spécifié');
+    setRejectOpen(false);
+    setSelectedRejectReason(null);
+    setRejectComment('');
   };
 
   return (
@@ -157,11 +150,6 @@ const ActionCard = ({
                 {action.tags.find(t => t.startsWith('Rejet:'))}
               </p>
             )}
-            {action.status === 'impossible' && action.tags?.find(t => t.startsWith('Impossible:')) && (
-              <p className="text-[11px] text-warning mt-1.5">
-                {action.tags.find(t => t.startsWith('Impossible:'))}
-              </p>
-            )}
 
             {!isTerminal && (showTimeEstimate || showBusinessImpact) && (
               <div className="flex items-center gap-3 mt-1.5">
@@ -218,21 +206,6 @@ const ActionCard = ({
                 Déléguer
               </Button>
             )}
-            {typeof onImpossible === 'function' && (
-              <Button
-                type="button"
-                variant="outline"
-                size="default"
-                className="flex-1 text-sm text-warning border-warning/30 hover:bg-warning/10"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setImpossibleOpen(true);
-                }}
-              >
-                <Ban className="w-4 h-4 mr-2" />
-                Impossible
-              </Button>
-            )}
 
             {typeof onComplete === 'function' && (
               <Button
@@ -265,85 +238,60 @@ const ActionCard = ({
               {action.title}
             </DialogDescription>
           </DialogHeader>
-          <div className="py-2">
-            <Textarea
-              placeholder="Motif du rejet (obligatoire)…"
-              value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
-              className="min-h-[80px] resize-none"
-              autoFocus
-            />
-          </div>
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="ghost" onClick={() => setRejectOpen(false)}>
-              Annuler
-            </Button>
-            <Button
-              variant="destructive"
-              disabled={!rejectReason.trim()}
-              onClick={handleRejectConfirm}
-            >
-              Confirmer le rejet
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Impossible dialog */}
-      <Dialog open={impossibleOpen} onOpenChange={setImpossibleOpen}>
-        <DialogContent className="sm:max-w-md" onClick={(e) => e.stopPropagation()}>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Ban className="w-5 h-5 text-warning" />
-              Marquer comme impossible
-            </DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground">
-              {action.title}
-            </DialogDescription>
-          </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="flex flex-wrap gap-2">
-              {impossibleReasons.map((reason) => (
-                <Badge
-                  key={reason}
-                  variant="outline"
-                  className={`cursor-pointer transition-colors px-3 py-1.5 text-xs ${
-                    selectedImpossibleReason === reason
-                      ? 'bg-warning/15 text-warning border-warning/50'
-                      : 'hover:bg-muted'
-                  }`}
-                  onClick={() =>
-                    setSelectedImpossibleReason(
-                      selectedImpossibleReason === reason ? null : reason
-                    )
-                  }
-                >
-                  {reason}
-                </Badge>
-              ))}
+            <div className="space-y-2">
+              <Label>Motif</Label>
+              <div className="flex flex-wrap gap-2">
+                {rejectReasons.map((reason) => (
+                  <Badge
+                    key={reason}
+                    variant="outline"
+                    className={`cursor-pointer transition-colors px-3 py-1.5 text-xs ${
+                      selectedRejectReason === reason
+                        ? 'bg-destructive/15 text-destructive border-destructive/50'
+                        : 'hover:bg-muted'
+                    }`}
+                    onClick={() =>
+                      setSelectedRejectReason(
+                        selectedRejectReason === reason ? null : reason
+                      )
+                    }
+                  >
+                    {reason}
+                  </Badge>
+                ))}
+              </div>
             </div>
-            <Textarea
-              placeholder="Commentaire (optionnel)…"
-              value={impossibleComment}
-              onChange={(e) => setImpossibleComment(e.target.value)}
-              className="min-h-[60px] resize-none"
-            />
+
+            {flags.feature_reject_comment && (
+              <div className="space-y-2">
+                <Label htmlFor="reject-comment-card" className="flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  Commentaire (optionnel)
+                </Label>
+                <Textarea
+                  id="reject-comment-card"
+                  placeholder="Précisions supplémentaires..."
+                  value={rejectComment}
+                  onChange={(e) => setRejectComment(e.target.value)}
+                  rows={2}
+                />
+              </div>
+            )}
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="ghost" onClick={() => {
-              setImpossibleOpen(false);
-              setSelectedImpossibleReason(null);
-              setImpossibleComment('');
+              setRejectOpen(false);
+              setSelectedRejectReason(null);
+              setRejectComment('');
             }}>
               Annuler
             </Button>
             <Button
-              variant="outline"
-              className="border-warning/40 text-warning hover:bg-warning/10"
-              onClick={handleImpossibleConfirm}
+              variant="destructive"
+              onClick={handleRejectConfirm}
             >
-              <Ban className="w-4 h-4 mr-2" />
-              Confirmer
+              Confirmer le rejet
             </Button>
           </DialogFooter>
         </DialogContent>

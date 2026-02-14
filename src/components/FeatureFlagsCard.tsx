@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3 } from "lucide-react";
+import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3, MessageSquare } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 
@@ -39,6 +39,12 @@ const flagsMeta = [
     label: "Historique progression",
     description: "Afficher le graphique et l'historique de progression",
     icon: BarChart3,
+  },
+  {
+    key: "feature_reject_comment" as const,
+    label: "Commentaire de rejet",
+    description: "Permettre d'ajouter un commentaire libre lors du rejet",
+    icon: MessageSquare,
   },
 ];
 
