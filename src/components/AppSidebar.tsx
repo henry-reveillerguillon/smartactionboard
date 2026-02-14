@@ -224,6 +224,22 @@ export function AppSidebar() {
         {/* Dark mode toggle */}
         <ThemeToggle />
 
+        {/* Notifications shortcut */}
+        <NavLink
+          to="/notifications"
+          onClick={closeOnMobile}
+          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/70 transition-all duration-200 hover:bg-primary/8 hover:text-sidebar-foreground w-full"
+          activeClassName="bg-primary/10 text-primary font-semibold"
+        >
+          <Bell className="h-[18px] w-[18px] shrink-0" />
+          <span className="flex-1 truncate">Notifications</span>
+          {(unreadCount ?? 0) > 0 && (
+            <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          )}
+        </NavLink>
+
         <NavLink
           to="/profile"
           onClick={closeOnMobile}
