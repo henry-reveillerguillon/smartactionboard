@@ -94,9 +94,19 @@ export function usePushNotifications() {
 
   // Subscribe to push notifications
   const subscribe = useCallback(async () => {
-    if (!isSupported || !user?.id || !vapidKeyRef.current) {
-      console.error("Push notifications not supported or VAPID key missing");
+    if (!isSupported || !user?.id) {
+      console.warn("Push notifications not supported or user not logged in");
       return false;
+    }
+
+    if (!vapidKeyRef.current) {
+      console.warn("VAPID key not yet loaded, retrying fetch…");
+      const { data, error } = await supabase.functions.invoke("get-vapid-public-key");
+      if (error || !data?.vapidPublicKey) {
+        console.error("Failed to fetch VAPID key:", error);
+        return false;
+      }
+      vapidKeyRef.current = data.vapidPublicKey;
     }
 
     setIsLoading(true);
@@ -126,15 +136,18 @@ export function usePushNotifications() {
       const p256dh = subscriptionJson.keys?.p256dh || "";
       const auth = subscriptionJson.keys?.auth || "";
 
-      const { error } = await supabase.from("push_subscriptions").upsert(
-        {
-          user_id: user.id,
-          endpoint: subscription.endpoint,
-          p256dh,
-          auth,
-        },
-        { onConflict: "user_id,endpoint" }
-      );
+      // Delete existing subscription for this user first, then insert
+      await supabase
+        .from("push_subscriptions")
+        .delete()
+        .eq("user_id", user.id);
+
+      const { error } = await supabase.from("push_subscriptions").insert({
+        user_id: user.id,
+        endpoint: subscription.endpoint,
+        p256dh,
+        auth,
+      });
 
       if (error) {
         console.error("Failed to save push subscription:", error);
