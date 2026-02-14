@@ -24,6 +24,8 @@ import { PerformanceWidget } from "@/components/PerformanceWidget";
 import { ProgressionChart } from "@/components/ProgressionChart";
 import ActionCard from "@/components/ActionCard";
 import ActionDetail from "@/components/ActionDetail";
+import ActionDetailInline from "@/components/ActionDetailInline";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
 import { useBriefRole } from "@/hooks/useBriefRole";
 import { useDailyPriorityReminder } from "@/hooks/useDailyPriorityReminder";
@@ -98,6 +100,7 @@ const Index = () => {
   const { generate: generateActions, loading: generating } = useDailyActionGenerator({ onGenerated: refetchActions });
   // Trigger daily priority reminder on first connection of the day
   useDailyPriorityReminder();
+  const isMobile = useIsMobile();
 
   const [cityWeatherId, setCityWeatherId] = useState<string>(() => cityWeatherOptions[0].id);
   const [briefTime, setBriefTime] = useState(() => getStoredBriefTime("08:30"));
@@ -551,10 +554,14 @@ const Index = () => {
             />
           </div>
 
-          {/* Two-column layout on large screens */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Main layout: on md+ with active action, show split view */}
+          <div className={`grid gap-6 ${
+            !isMobile && activeAction
+              ? 'md:grid-cols-2'
+              : 'grid-cols-1 lg:grid-cols-12'
+          }`}>
             {/* Left column: Brief status + Actions */}
-            <div className="lg:col-span-7 space-y-4">
+            <div className={`${!isMobile && activeAction ? '' : 'lg:col-span-7'} space-y-4`}>
               {/* Brief status compact */}
               {featureFlags.feature_brief && (
                 <div
@@ -682,7 +689,35 @@ const Index = () => {
               </AnimatePresence>
             </div>
 
-            {/* Right column: Chart + History overview */}
+            {/* Right column: Detail panel (tablet+) or Chart + History */}
+            {!isMobile && activeAction ? (
+              <ActionDetailInline
+                action={activeAction}
+                onClose={() => setActiveActionId(null)}
+                onStatusChange={async (status, rejectReason) => {
+                  if (status === "delegated") {
+                    const { error } = await delegateAction(activeAction.id);
+                    if (error) {
+                      toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
+                      return;
+                    }
+                  } else {
+                    const { error } = await updateActionStatus(activeAction.id, status, rejectReason);
+                    if (error) {
+                      toast({ title: "Échec", description: "Impossible de mettre à jour le statut." });
+                      return;
+                    }
+                    if (status === "done") {
+                      triggerConfetti();
+                      toast({ title: "Action terminée", description: `+${activeAction.revenue_impact ?? 0}€ de gain estimé`, variant: "success" as any });
+                    }
+                  }
+                  setActiveActionId(null);
+                }}
+                canDelegate={isManager && featureFlags.feature_delegation}
+                isManager={isManager}
+              />
+            ) : (
             <div className="lg:col-span-5 space-y-4">
               <ProgressionChart series={performance.series} />
 
@@ -728,11 +763,12 @@ const Index = () => {
                 </Button>
               </section>
             </div>
+            )}
           </div>
         </div>
       </main>
 
-      {activeAction && (
+      {isMobile && activeAction && (
         <ActionDetail
           action={activeAction}
           open={!!activeAction}
