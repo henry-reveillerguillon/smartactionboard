@@ -1,0 +1,313 @@
+import { useState, useRef } from "react";
+import { Camera, Loader2, Trash2, Store, PencilLine, X, Save } from "lucide-react";
+import { motion } from "framer-motion";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { toast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const profileSchema = z.object({
+  firstName: z.string().trim().min(1, "Le prénom est requis").max(30, "30 caractères maximum"),
+  lastName: z.string().trim().max(30, "30 caractères maximum").optional(),
+});
+
+type ProfileFormValues = z.infer<typeof profileSchema>;
+
+interface ProfileIdentityCardProps {
+  roleLabel: string;
+  storeName: string;
+  storesLoading: boolean;
+}
+
+export function ProfileIdentityCard({ roleLabel, storeName, storesLoading }: ProfileIdentityCardProps) {
+  const { user, profile, loading: authLoading, refreshProfile } = useAuth();
+  const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const avatarUrl = (profile as any)?.avatar_url as string | null;
+
+  const initials = [profile?.first_name, profile?.last_name]
+    .filter(Boolean)
+    .map((n) => n!.charAt(0).toUpperCase())
+    .join("")
+    || (user?.email?.charAt(0).toUpperCase() ?? "?");
+
+  const displayName = (() => {
+    const fn = (profile?.first_name ?? "").trim();
+    if (fn) return fn;
+    const dn = (profile?.display_name ?? "").trim();
+    if (dn) return dn;
+    return user?.email?.split("@")[0] ?? "Profil";
+  })();
+
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      firstName: (profile?.first_name ?? "").trim(),
+      lastName: (profile?.last_name ?? "").trim(),
+    },
+    mode: "onChange",
+  });
+
+  // Sync form when profile changes
+  const prevFirstName = useRef(profile?.first_name);
+  const prevLastName = useRef(profile?.last_name);
+  if (profile?.first_name !== prevFirstName.current || profile?.last_name !== prevLastName.current) {
+    prevFirstName.current = profile?.first_name;
+    prevLastName.current = profile?.last_name;
+    form.reset({
+      firstName: (profile?.first_name ?? "").trim(),
+      lastName: (profile?.last_name ?? "").trim(),
+    });
+  }
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast({ title: "Format invalide", description: "Veuillez choisir une image.", variant: "destructive" });
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast({ title: "Fichier trop volumineux", description: "Maximum 2 Mo.", variant: "destructive" });
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
+      const path = `${user.id}/avatar.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(path, file, { upsert: true, contentType: file.type });
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(path);
+      const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: publicUrl })
+        .eq("user_id", user.id);
+      if (updateError) throw updateError;
+
+      await refreshProfile();
+      toast({ title: "Photo mise à jour" });
+    } catch (err: any) {
+      console.error("avatar upload failed", err);
+      toast({ title: "Échec de l'envoi", description: "Veuillez réessayer.", variant: "destructive" });
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const handleDeleteAvatar = async () => {
+    if (!user) return;
+    setDeleting(true);
+    try {
+      const { data: files } = await supabase.storage.from("avatars").list(user.id);
+      if (files && files.length > 0) {
+        await supabase.storage.from("avatars").remove(files.map((f) => `${user.id}/${f.name}`));
+      }
+      const { error } = await supabase
+        .from("profiles")
+        .update({ avatar_url: null })
+        .eq("user_id", user.id);
+      if (error) throw error;
+      await refreshProfile();
+      toast({ title: "Photo supprimée" });
+    } catch (err: any) {
+      console.error("avatar delete failed", err);
+      toast({ title: "Échec de la suppression", variant: "destructive" });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const onSubmit = async (values: ProfileFormValues) => {
+    setSaving(true);
+    try {
+      if (!user) return;
+      const { error } = await supabase
+        .from("profiles")
+        .update({ first_name: values.firstName.trim(), last_name: (values.lastName ?? "").trim() })
+        .eq("user_id", user.id);
+      if (error) throw error;
+      await refreshProfile();
+      toast({ title: "Profil mis à jour" });
+      setEditing(false);
+    } catch {
+      toast({ title: "Échec de la mise à jour", description: "Veuillez réessayer." });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const avatarBusy = uploading || deleting;
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="bg-card rounded-2xl p-5 border border-border"
+    >
+      {/* Avatar + Identity row */}
+      <div className="flex items-start gap-4">
+        {/* Avatar with hover overlay */}
+        <div className="relative group shrink-0">
+          <Avatar className="w-16 h-16 text-lg border-2 border-border">
+            <AvatarImage src={avatarUrl ?? undefined} alt="Photo de profil" />
+            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+          <button
+            type="button"
+            disabled={avatarBusy}
+            onClick={() => fileInputRef.current?.click()}
+            className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer disabled:cursor-wait"
+            aria-label="Changer la photo"
+          >
+            {uploading ? (
+              <Loader2 className="w-5 h-5 text-white animate-spin" />
+            ) : (
+              <Camera className="w-5 h-5 text-white" />
+            )}
+          </button>
+        </div>
+
+        {/* Identity info */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="font-semibold text-foreground truncate text-base">
+                {authLoading ? (
+                  <span className="inline-block h-5 w-40 rounded bg-secondary animate-pulse" />
+                ) : (
+                  displayName
+                )}
+              </p>
+              <p className="text-sm text-muted-foreground">{roleLabel}</p>
+              <div className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+                <Store className="w-3.5 h-3.5" />
+                {storesLoading ? (
+                  <span className="inline-block h-4 w-28 rounded bg-secondary animate-pulse" />
+                ) : (
+                  <span className="truncate">{storeName}</span>
+                )}
+              </div>
+            </div>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setEditing((v) => !v)}
+              aria-label={editing ? "Fermer l'édition" : "Modifier le profil"}
+              className="text-muted-foreground shrink-0"
+            >
+              {editing ? <X className="w-5 h-5" /> : <PencilLine className="w-5 h-5" />}
+            </Button>
+          </div>
+
+          {/* Avatar action links */}
+          <div className="flex items-center gap-3 mt-2">
+            <button
+              type="button"
+              disabled={avatarBusy}
+              onClick={() => fileInputRef.current?.click()}
+              className="text-xs text-primary hover:underline disabled:opacity-50"
+            >
+              {avatarUrl ? "Changer la photo" : "Ajouter une photo"}
+            </button>
+            {avatarUrl && (
+              <button
+                type="button"
+                disabled={avatarBusy}
+                onClick={handleDeleteAvatar}
+                className="text-xs text-destructive hover:underline disabled:opacity-50"
+              >
+                Supprimer
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Edit form */}
+      {editing && (
+        <div className="mt-5 pt-5 border-t border-border">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="firstName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Prénom</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Ex : Julie" autoComplete="given-name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nom</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Ex : Dupont" autoComplete="family-name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    form.reset({
+                      firstName: (profile?.first_name ?? "").trim(),
+                      lastName: (profile?.last_name ?? "").trim(),
+                    });
+                    setEditing(false);
+                  }}
+                  disabled={saving}
+                >
+                  Annuler
+                </Button>
+                <Button type="submit" disabled={saving || !form.formState.isValid}>
+                  <Save className="w-4 h-4 mr-2" />
+                  {saving ? "Enregistrement…" : "Enregistrer"}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </div>
+      )}
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={handleUpload}
+      />
+    </motion.section>
+  );
+}

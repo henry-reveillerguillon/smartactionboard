@@ -1,11 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Store, User as UserIcon, PencilLine, Save, X, LogOut, Trash2 } from "lucide-react";
+import { LogOut, Trash2 } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,9 +16,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { toast } from "@/hooks/use-toast";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { AppHeader } from "@/components/AppHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -29,65 +24,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { NotificationPreferencesCard } from "@/components/NotificationPreferencesCard";
 import { PushNotificationsCard } from "@/components/PushNotificationsCard";
 import { FeatureFlagsCard } from "@/components/FeatureFlagsCard";
-import { ProfileAvatar } from "@/components/ProfileAvatar";
-
-const profileSchema = z.object({
-  firstName: z.string().trim().min(1, "Le prénom est requis").max(30, "30 caractères maximum"),
-  lastName: z.string().trim().max(30, "30 caractères maximum").optional(),
-});
-
-type ProfileFormValues = z.infer<typeof profileSchema>;
+import { ProfileIdentityCard } from "@/components/ProfileIdentityCard";
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { user, profile, loading: authLoading, refreshProfile, signOut } = useAuth();
+  const { user, profile, loading: authLoading, signOut } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
   const { stores, getStore } = useStores();
 
-  const [editing, setEditing] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [deleting, setDeleting] = useState(false);
-
-  const form = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileSchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-    },
-    mode: "onChange",
-  });
-
-  useEffect(() => {
-    form.reset({
-      firstName: (profile?.first_name ?? "").trim(),
-      lastName: (profile?.last_name ?? "").trim(),
-    });
-  }, [form, profile?.first_name, profile?.last_name]);
-
-  const onSubmit = async (values: ProfileFormValues) => {
-    setSaving(true);
-    try {
-      const nextFirstName = values.firstName.trim();
-      const nextLastName = (values.lastName ?? "").trim();
-
-      if (!user) return;
-      const { error } = await supabase
-        .from("profiles")
-        .update({ first_name: nextFirstName, last_name: nextLastName })
-        .eq("user_id", user.id);
-      if (error) throw error;
-
-      await refreshProfile();
-      toast({ title: "Profil mis à jour", description: "Nom synchronisé." });
-      setEditing(false);
-    } catch (e: any) {
-      console.error("profile update failed", e);
-      toast({ title: "Échec de la mise à jour", description: "Veuillez réessayer." });
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const roleLabel = role === "manager" ? "Manager" : "Équipe";
 
@@ -98,13 +44,6 @@ const Profile = () => {
   }, [getStore, profile?.store_id]);
 
   const storeName = store?.label ?? "—";
-  const displayName = useMemo(() => {
-    const fn = (profile?.first_name ?? "").trim();
-    if (fn) return fn;
-    const dn = (profile?.display_name ?? "").trim();
-    if (dn) return dn;
-    return user?.email?.split("@")[0] ?? "Profil";
-  }, [profile?.display_name, profile?.first_name, user?.email]);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -129,109 +68,11 @@ const Profile = () => {
       />
 
       <main className="px-4 sm:px-6 py-6 space-y-5 max-w-2xl mx-auto">
-        <ProfileAvatar />
-
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-card rounded-2xl p-5 border border-border"
-        >
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-              <UserIcon className="w-5 h-5 text-primary" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm text-muted-foreground">Nom</p>
-                  <p className="font-semibold text-foreground truncate">
-                    {authLoading ? (
-                      <span className="inline-block h-5 w-40 rounded bg-secondary animate-pulse" />
-                    ) : (
-                      displayName
-                    )}
-                    <span className="text-muted-foreground font-medium"> — {roleLabel}</span>
-                  </p>
-                  <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-                    <Store className="w-4 h-4" />
-                    {stores.length === 0 ? (
-                      <span className="inline-block h-4 w-32 rounded bg-secondary animate-pulse" />
-                    ) : (
-                      <span className="truncate">{storeName}</span>
-                    )}
-                  </div>
-                </div>
-
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setEditing((v) => !v)}
-                  aria-label={editing ? "Fermer l’édition" : "Modifier le profil"}
-                  className="text-muted-foreground"
-                >
-                  {editing ? <X className="w-5 h-5" /> : <PencilLine className="w-5 h-5" />}
-                </Button>
-              </div>
-
-              {editing && (
-                <div className="mt-4">
-                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                      <FormField
-                        control={form.control}
-                        name="firstName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Prénom</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Ex : Julie" autoComplete="given-name" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="lastName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Nom</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Ex : Dupont" autoComplete="family-name" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <div className="flex items-center justify-end gap-2">
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          onClick={() => {
-                            form.reset({
-                              firstName: (profile?.first_name ?? "").trim(),
-                              lastName: (profile?.last_name ?? "").trim(),
-                            });
-                            setEditing(false);
-                          }}
-                          disabled={saving}
-                        >
-                          Annuler
-                        </Button>
-                        <Button type="submit" disabled={saving || !form.formState.isValid}>
-                          <Save className="w-4 h-4 mr-2" />
-                          {saving ? "Enregistrement…" : "Enregistrer"}
-                        </Button>
-                      </div>
-                    </form>
-                  </Form>
-                </div>
-              )}
-            </div>
-          </div>
-        </motion.section>
+        <ProfileIdentityCard
+          roleLabel={roleLabel}
+          storeName={storeName}
+          storesLoading={stores.length === 0}
+        />
 
         <motion.section
           initial={{ opacity: 0, y: 8 }}
@@ -262,7 +103,7 @@ const Profile = () => {
                   <AlertDialogHeader>
                     <AlertDialogTitle>Se déconnecter ?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Vous devrez vous reconnecter pour accéder à l’application.
+                      Vous devrez vous reconnecter pour accéder à l'application.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
@@ -323,8 +164,8 @@ const Profile = () => {
         <FeatureFlagsCard />
 
         <NotificationPreferencesCard />
- 
-         <PushNotificationsCard />
+
+        <PushNotificationsCard />
       </main>
     </div>
   );
