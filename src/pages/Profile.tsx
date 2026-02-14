@@ -119,7 +119,7 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground overflow-x-hidden">
       <AppHeader
         title="Profil"
         subtitle={roleLoading || authLoading ? "Chargement…" : `${roleLabel} • ${storeName}`}
@@ -247,7 +247,7 @@ const Profile = () => {
               <p className="text-sm text-muted-foreground mt-0.5 truncate">{user?.email ?? "—"}</p>
             </div>
 
-            <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="secondary" disabled={deleting}>
