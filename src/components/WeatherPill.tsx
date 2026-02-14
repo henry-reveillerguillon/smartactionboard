@@ -1,4 +1,5 @@
-import { Cloud, CloudRain, Snowflake, Sun, RefreshCw } from "lucide-react";
+import { Cloud, CloudRain, Snowflake, Sun, ChevronDown } from "lucide-react";
+import { motion, useMotionValue, useTransform } from "framer-motion";
 
 import { cn } from "@/lib/utils";
 import type { WeatherKind } from "@/components/WeatherCitySelect";
@@ -37,10 +38,23 @@ export function WeatherPill({
   const Icon = weatherIcon[label.kind];
   const gradient = weatherGradient[label.kind];
 
+  const y = useMotionValue(0);
+  const chevronOpacity = useTransform(y, [0, 30], [0, 1]);
+  const chevronScale = useTransform(y, [0, 30], [0.5, 1]);
+
   return (
-    <div
+    <motion.div
+      drag={onOpenDetails ? "y" : false}
+      dragConstraints={{ top: 0, bottom: 0 }}
+      dragElastic={0.4}
+      style={{ y }}
+      onDragEnd={(_, info) => {
+        if (info.offset.y > 40 && onOpenDetails) {
+          onOpenDetails();
+        }
+      }}
       className={cn(
-        "flex items-center gap-2.5 rounded-xl border border-border/50 bg-gradient-to-r px-3.5 py-2 max-w-full transition-all duration-200",
+        "relative flex items-center gap-2.5 rounded-xl border border-border/50 bg-gradient-to-r px-3.5 py-2 max-w-full transition-shadow duration-200 touch-pan-x",
         gradient,
         onOpenDetails && "cursor-pointer hover:shadow-sm hover:border-border active:scale-[0.98]",
         className,
@@ -57,10 +71,20 @@ export function WeatherPill({
       }}
       aria-label={
         onOpenDetails
-          ? `${storeLabel ? `Magasin ${storeLabel}. ` : ""}${label.tempC} degrés à ${label.city}. Ouvrir les détails météo.`
+          ? `${storeLabel ? `Magasin ${storeLabel}. ` : ""}${label.tempC} degrés à ${label.city}. Glissez vers le bas ou tapez pour les détails.`
           : undefined
       }
     >
+      {/* Slide-down hint indicator */}
+      {onOpenDetails && (
+        <motion.div
+          style={{ opacity: chevronOpacity, scale: chevronScale }}
+          className="absolute -bottom-4 left-1/2 -translate-x-1/2 pointer-events-none"
+        >
+          <ChevronDown className="h-4 w-4 text-primary" />
+        </motion.div>
+      )}
+
       {storeLabel ? (
         <span className="text-[11px] font-medium text-muted-foreground max-w-[140px] truncate hidden sm:inline">
           {storeLabel}
@@ -79,6 +103,6 @@ export function WeatherPill({
           <span className="text-[10px] text-muted-foreground/70 truncate block">{meta}</span>
         ) : null}
       </span>
-    </div>
+    </motion.div>
   );
 }
