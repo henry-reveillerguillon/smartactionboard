@@ -127,7 +127,7 @@ const Profile = () => {
         right={null}
       />
 
-      <main className="px-5 py-6 space-y-4">
+      <main className="px-5 py-6 space-y-4 max-w-2xl mx-auto">
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -236,7 +236,7 @@ const Profile = () => {
           transition={{ delay: 0.12 }}
           className="bg-card rounded-2xl p-5 border border-border"
         >
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-semibold text-foreground">Compte</h2>
               {(profile?.first_name || profile?.last_name) && (
@@ -247,7 +247,7 @@ const Profile = () => {
               <p className="text-sm text-muted-foreground mt-0.5 truncate">{user?.email ?? "—"}</p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="secondary" disabled={deleting}>
