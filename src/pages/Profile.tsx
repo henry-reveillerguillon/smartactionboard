@@ -107,7 +107,7 @@ const Profile = () => {
                 displayName
               )}
             </h1>
-            <p className="text-xs text-muted-foreground mt-0.5 truncate capitalize">
+            <p className="text-xs text-muted-foreground mt-0.5 truncate">
               {roleLoading ? "Chargement…" : `${roleLabel} • ${storeName}`}
             </p>
           </div>
