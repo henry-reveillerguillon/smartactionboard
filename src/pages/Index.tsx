@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { UserRound, ChevronRight, Clock, RefreshCw, Users, User } from "lucide-react";
+import { UserRound, ChevronRight, Clock, RefreshCw, Users, User, Info, AlertTriangle, AlertCircle, Minus } from "lucide-react";
 import { type WeatherKind } from "@/components/WeatherCitySelect";
 import { WeatherPill } from "@/components/WeatherPill";
 import { getStoredBriefTime } from "@/lib/weatherPrefs";
@@ -600,6 +600,19 @@ const Index = () => {
                       {generating ? "Génération…" : "Actualiser"}
                     </Button>
                   </div>
+                </div>
+
+                {/* Légende criticité */}
+                <div className="flex items-center gap-4 flex-wrap text-[11px] text-muted-foreground">
+                  <span className="flex items-center gap-1 text-priority-critical font-medium">
+                    <AlertTriangle className="w-3 h-3" /> Critique — action à fort impact, à traiter en priorité
+                  </span>
+                  <span className="flex items-center gap-1 text-priority-important font-medium">
+                    <AlertCircle className="w-3 h-3" /> Important — impact modéré, à planifier rapidement
+                  </span>
+                  <span className="flex items-center gap-1 text-priority-normal font-medium">
+                    <Minus className="w-3 h-3" /> Normal — tâche courante, à intégrer au fil de la journée
+                  </span>
                 </div>
 
                 {/* Action cards */}
