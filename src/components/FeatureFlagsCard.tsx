@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { motion } from "framer-motion";
-import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3, MessageSquare } from "lucide-react";
+import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3, MessageSquare, History } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -51,9 +51,16 @@ const flagsMeta: Array<{
   },
   {
     key: "feature_progression" as const,
-    label: "Historique progression",
-    description: "Afficher le graphique et l'historique de progression",
+    label: "Graphiques",
+    description: "Afficher les graphiques de progression sur le tableau de bord et l'historique",
     icon: BarChart3,
+    roles: ["manager", "equipe"],
+  },
+  {
+    key: "feature_history" as const,
+    label: "Historique",
+    description: "Afficher la page Historique et la section historique récent",
+    icon: History,
     roles: ["manager", "equipe"],
   },
   {

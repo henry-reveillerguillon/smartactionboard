@@ -1,0 +1,1 @@
+ALTER TABLE public.user_preferences ADD COLUMN feature_history boolean NOT NULL DEFAULT true;
