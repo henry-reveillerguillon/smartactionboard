@@ -1,4 +1,5 @@
-import { Home, BarChart3, User, Users, Store, Bell, Building2, LogOut, Sparkles } from "lucide-react";
+import { Home, BarChart3, User, Users, Store, Bell, Building2, LogOut, Sparkles, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 import { NavLink } from "@/components/NavLink";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
@@ -50,6 +51,20 @@ function NavItem({ item, closeOnMobile }: { item: MenuItem; closeOnMobile: () =>
         </NavLink>
       </SidebarMenuButton>
     </SidebarMenuItem>
+  );
+}
+
+function ThemeToggle() {
+  const { theme, setTheme } = useTheme();
+  const isDark = theme === "dark";
+  return (
+    <button
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/70 transition-all duration-200 hover:bg-primary/8 hover:text-sidebar-foreground w-full"
+    >
+      {isDark ? <Sun className="h-[18px] w-[18px] shrink-0" /> : <Moon className="h-[18px] w-[18px] shrink-0" />}
+      <span className="truncate">{isDark ? "Mode clair" : "Mode sombre"}</span>
+    </button>
   );
 }
 
@@ -205,7 +220,10 @@ export function AppSidebar() {
       </SidebarContent>
 
       {/* User footer */}
-      <SidebarFooter className="border-t border-sidebar-border/60 p-3">
+      <SidebarFooter className="border-t border-sidebar-border/60 p-3 space-y-2">
+        {/* Dark mode toggle */}
+        <ThemeToggle />
+
         <NavLink
           to="/profile"
           onClick={closeOnMobile}
