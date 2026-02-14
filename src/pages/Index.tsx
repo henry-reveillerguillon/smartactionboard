@@ -415,7 +415,7 @@ const Index = () => {
     }
   }, [actionsLoading, autoGenTriggered, generating, allTodaysActions.length, user, generateActions, isManager]);
 
-  // (multi-magasins supprimé) : plus de verrouillage par store_memberships
+
 
   // Reset live weather when switching cities; user refreshes manually (per UX choice)
   useEffect(() => {
