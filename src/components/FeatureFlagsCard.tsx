@@ -1,93 +1,79 @@
-import { useMemo } from "react";
-import { motion } from "framer-motion";
-import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3, MessageSquare, History, Bell } from "lucide-react";
+import { useMemo, useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3, MessageSquare, History, Bell, Save } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { Button } from "@/components/ui/button";
+import { useFeatureFlags, FeatureFlags } from "@/hooks/useFeatureFlags";
 import { useUserRole } from "@/hooks/useUserRole";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
 
 type RoleKey = "manager" | "equipe" | "siege";
 
 const flagsMeta: Array<{
-  key: keyof ReturnType<typeof import("@/hooks/useFeatureFlags").useFeatureFlags>["flags"];
+  key: keyof FeatureFlags;
   label: string;
   description: string;
   icon: typeof Cloud;
-  roles: RoleKey[]; // roles that can see this flag
+  roles: RoleKey[];
 }> = [
-  {
-    key: "feature_weather" as const,
-    label: "Météo",
-    description: "Afficher la météo du magasin sur le tableau de bord",
-    icon: Cloud,
-    roles: ["manager", "equipe", "siege"],
-  },
-  {
-    key: "feature_delegation" as const,
-    label: "Délégation",
-    description: "Permettre la délégation de tâches à l'équipe",
-    icon: Users,
-    roles: ["manager"],
-  },
-  {
-    key: "feature_brief" as const,
-    label: "Brief magasin",
-    description: "Afficher le statut du brief quotidien",
-    icon: Megaphone,
-    roles: ["manager", "equipe"],
-  },
-  {
-    key: "feature_business_impact" as const,
-    label: "Impact business",
-    description: "Afficher l'impact financier estimé sur les cartes d'action",
-    icon: TrendingUp,
-    roles: ["manager", "equipe"],
-  },
-  {
-    key: "feature_time_estimate" as const,
-    label: "Temps estimé",
-    description: "Afficher la durée estimée sur les cartes d'action",
-    icon: Clock,
-    roles: ["manager", "equipe"],
-  },
-  {
-    key: "feature_progression" as const,
-    label: "Graphiques",
-    description: "Afficher les graphiques de progression sur le tableau de bord et l'historique",
-    icon: BarChart3,
-    roles: ["manager", "equipe"],
-  },
-  {
-    key: "feature_history" as const,
-    label: "Historique",
-    description: "Afficher la page Historique et la section historique récent",
-    icon: History,
-    roles: ["manager", "equipe"],
-  },
-  {
-    key: "in_app_notifications_enabled" as const,
-    label: "Notifications",
-    description: "Activer les notifications in-app et push",
-    icon: Bell,
-    roles: ["manager", "equipe", "siege"],
-  },
-  {
-    key: "feature_reject_comment" as const,
-    label: "Commentaire de rejet",
-    description: "Permettre d'ajouter un commentaire libre lors du rejet",
-    icon: MessageSquare,
-    roles: ["manager", "equipe"],
-  },
+  { key: "feature_weather", label: "Météo", description: "Afficher la météo du magasin sur le tableau de bord", icon: Cloud, roles: ["manager", "equipe", "siege"] },
+  { key: "feature_delegation", label: "Délégation", description: "Permettre la délégation de tâches à l'équipe", icon: Users, roles: ["manager"] },
+  { key: "feature_brief", label: "Brief magasin", description: "Afficher le statut du brief quotidien", icon: Megaphone, roles: ["manager", "equipe"] },
+  { key: "feature_business_impact", label: "Impact business", description: "Afficher l'impact financier estimé sur les cartes d'action", icon: TrendingUp, roles: ["manager", "equipe"] },
+  { key: "feature_time_estimate", label: "Temps estimé", description: "Afficher la durée estimée sur les cartes d'action", icon: Clock, roles: ["manager", "equipe"] },
+  { key: "feature_progression", label: "Graphiques", description: "Afficher les graphiques de progression sur le tableau de bord et l'historique", icon: BarChart3, roles: ["manager", "equipe"] },
+  { key: "feature_history", label: "Historique", description: "Afficher la page Historique et la section historique récent", icon: History, roles: ["manager", "equipe"] },
+  { key: "in_app_notifications_enabled", label: "Notifications", description: "Activer les notifications in-app et push", icon: Bell, roles: ["manager", "equipe", "siege"] },
+  { key: "feature_reject_comment", label: "Commentaire de rejet", description: "Permettre d'ajouter un commentaire libre lors du rejet", icon: MessageSquare, roles: ["manager", "equipe"] },
 ];
 
 export function FeatureFlagsCard() {
-  const { flags, loading, saving, updateFlag } = useFeatureFlags();
-
+  const { flags, loading } = useFeatureFlags();
+  const { user } = useAuth();
   const { role } = useUserRole();
+
+  const [draft, setDraft] = useState<FeatureFlags>(flags);
+  const [saving, setSaving] = useState(false);
+
+  // Sync draft when flags load/change from server
+  useEffect(() => {
+    setDraft(flags);
+  }, [flags]);
 
   const visibleFlags = useMemo(
     () => flagsMeta.filter((f) => f.roles.includes(role as RoleKey)),
     [role],
   );
+
+  const hasChanges = useMemo(
+    () => visibleFlags.some((f) => draft[f.key] !== flags[f.key]),
+    [draft, flags, visibleFlags],
+  );
+
+  const handleSave = async () => {
+    if (!user?.id) return;
+    setSaving(true);
+    try {
+      const updates: Record<string, boolean> = {};
+      for (const f of visibleFlags) {
+        if (draft[f.key] !== flags[f.key]) {
+          updates[f.key] = draft[f.key];
+        }
+      }
+      const { error } = await supabase
+        .from("user_preferences")
+        .upsert({ user_id: user.id, ...updates }, { onConflict: "user_id" });
+      if (error) throw error;
+      toast({ title: "Préférences enregistrées" });
+      window.location.reload();
+    } catch {
+      toast({ title: "Erreur", description: "Impossible de sauvegarder.", variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (visibleFlags.length === 0) return null;
 
@@ -119,13 +105,42 @@ export function FeatureFlagsCard() {
               </div>
             </div>
             <Switch
-              checked={flags[key]}
-              onCheckedChange={(v) => updateFlag(key, v)}
+              checked={draft[key]}
+              onCheckedChange={(v) => setDraft((d) => ({ ...d, [key]: v }))}
               disabled={loading || saving}
             />
           </div>
         ))}
       </div>
+
+      <AnimatePresence>
+        {hasChanges && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="pt-4 flex items-center gap-2">
+              <Button
+                onClick={handleSave}
+                disabled={saving}
+                className="flex-1"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {saving ? "Enregistrement…" : "Valider les modifications"}
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => setDraft(flags)}
+                disabled={saving}
+              >
+                Annuler
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.section>
   );
 }
