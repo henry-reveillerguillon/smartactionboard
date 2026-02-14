@@ -23,7 +23,7 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useStores } from "@/hooks/useStores";
 import { supabase } from "@/integrations/supabase/client";
 import { NotificationPreferencesCard } from "@/components/NotificationPreferencesCard";
-import { PushNotificationsCard } from "@/components/PushNotificationsCard";
+
 import { FeatureFlagsCard } from "@/components/FeatureFlagsCard";
 import { ProfileIdentityCard } from "@/components/ProfileIdentityCard";
 import { AppHeader } from "@/components/AppHeader";
@@ -203,8 +203,6 @@ const Profile = () => {
         {role !== "equipe" && <FeatureFlagsCard />}
 
         <NotificationPreferencesCard />
-
-        <PushNotificationsCard />
       </main>
     </div>
   );

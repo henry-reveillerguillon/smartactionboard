@@ -1,37 +1,4 @@
- import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
- 
- // Helper to send push notification
- async function sendPushNotification(
-   supabaseUrl: string,
-   serviceRoleKey: string,
-   userId: string,
-   title: string,
-   message: string,
-   type: string,
-   actionId?: string
- ) {
-   try {
-     const response = await fetch(`${supabaseUrl}/functions/v1/send-push-notification`, {
-       method: "POST",
-       headers: {
-         "Content-Type": "application/json",
-         "Authorization": `Bearer ${serviceRoleKey}`,
-       },
-       body: JSON.stringify({
-         user_id: userId,
-         title,
-         message,
-         type,
-         action_id: actionId,
-         url: "/notifications",
-       }),
-     });
-     const result = await response.json();
-     console.log("Push notification result:", result);
-   } catch (err) {
-     console.error("Failed to send push notification:", err);
-   }
- }
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -49,7 +16,6 @@ Deno.serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
 
-    // Get the user from the JWT
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -81,11 +47,8 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Allow specifying a target user (for manager notifications)
-    // Otherwise, default to the authenticated user
     const notificationUserId = target_user_id || user.id;
 
-    // Insert notification using service role (bypasses RLS)
     const { data, error } = await supabaseAdmin.from("notifications").insert({
       user_id: notificationUserId,
       type,
@@ -102,18 +65,7 @@ Deno.serve(async (req) => {
       });
     }
 
-     console.log(`Notification created: ${type} for user ${notificationUserId}`);
- 
-     // Also send push notification (fire and forget)
-     sendPushNotification(
-       supabaseUrl,
-       serviceRoleKey,
-       notificationUserId,
-       title,
-       message,
-       type,
-       action_id
-     );
+    console.log(`Notification created: ${type} for user ${notificationUserId}`);
 
     return new Response(JSON.stringify({ success: true, notification: data }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
