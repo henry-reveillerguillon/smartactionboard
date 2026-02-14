@@ -219,23 +219,27 @@ serve(async (req) => {
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
 
-    if (!supabaseUrl || !anonKey) {
-      console.error("generate-daily-actions: missing env", {
-        hasUrl: Boolean(supabaseUrl),
-        hasAnonKey: Boolean(anonKey),
-      });
+    if (!supabaseUrl || !serviceRoleKey || !anonKey) {
+      console.error("generate-daily-actions: missing env");
       return json(500, { error: "Backend misconfigured" });
     }
 
-    const supabase = createClient(supabaseUrl, anonKey, {
+    // Auth client to verify user identity
+    const authClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
       auth: { persistSession: false },
     });
 
+    // Admin client to bypass RLS for system-generated inserts
+    const supabase = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false },
+    });
+
     const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+    const { data: claimsData, error: claimsError } = await authClient.auth.getClaims(token);
     if (claimsError || !claimsData?.claims?.sub) {
       console.error("generate-daily-actions: invalid claims", claimsError);
       return json(401, { error: "Unauthorized" });
