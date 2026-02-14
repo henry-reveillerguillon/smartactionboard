@@ -1,55 +1,81 @@
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3, MessageSquare } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { useUserRole } from "@/hooks/useUserRole";
 
-const flagsMeta = [
+type RoleKey = "manager" | "equipe" | "siege";
+
+const flagsMeta: Array<{
+  key: keyof ReturnType<typeof import("@/hooks/useFeatureFlags").useFeatureFlags>["flags"];
+  label: string;
+  description: string;
+  icon: typeof Cloud;
+  roles: RoleKey[]; // roles that can see this flag
+}> = [
   {
     key: "feature_weather" as const,
     label: "Météo",
     description: "Afficher la météo du magasin sur le tableau de bord",
     icon: Cloud,
+    roles: ["manager", "equipe"],
   },
   {
     key: "feature_delegation" as const,
     label: "Délégation",
     description: "Permettre la délégation de tâches à l'équipe",
     icon: Users,
+    roles: ["manager"],
   },
   {
     key: "feature_brief" as const,
     label: "Brief magasin",
     description: "Afficher le statut du brief quotidien",
     icon: Megaphone,
+    roles: ["manager", "equipe"],
   },
   {
     key: "feature_business_impact" as const,
     label: "Impact business",
     description: "Afficher l'impact financier estimé sur les cartes d'action",
     icon: TrendingUp,
+    roles: ["manager", "equipe"],
   },
   {
     key: "feature_time_estimate" as const,
     label: "Temps estimé",
     description: "Afficher la durée estimée sur les cartes d'action",
     icon: Clock,
+    roles: ["manager", "equipe"],
   },
   {
     key: "feature_progression" as const,
     label: "Historique progression",
     description: "Afficher le graphique et l'historique de progression",
     icon: BarChart3,
+    roles: ["manager", "equipe"],
   },
   {
     key: "feature_reject_comment" as const,
     label: "Commentaire de rejet",
     description: "Permettre d'ajouter un commentaire libre lors du rejet",
     icon: MessageSquare,
+    roles: ["manager", "equipe"],
   },
 ];
 
 export function FeatureFlagsCard() {
   const { flags, loading, saving, updateFlag } = useFeatureFlags();
+
+  const { role } = useUserRole();
+
+  const visibleFlags = useMemo(
+    () => flagsMeta.filter((f) => f.roles.includes(role as RoleKey)),
+    [role],
+  );
+
+  if (visibleFlags.length === 0) return null;
 
   return (
     <motion.section
@@ -69,7 +95,7 @@ export function FeatureFlagsCard() {
       </div>
 
       <div className="space-y-4">
-        {flagsMeta.map(({ key, label, description, icon: Icon }) => (
+        {visibleFlags.map(({ key, label, description, icon: Icon }) => (
           <div key={key} className="flex items-center justify-between gap-3 py-2">
             <div className="flex items-start gap-3 min-w-0">
               <Icon className="w-5 h-5 text-muted-foreground mt-0.5 shrink-0" />
