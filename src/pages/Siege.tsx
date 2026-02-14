@@ -304,19 +304,6 @@ export default function Siege() {
       />
 
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-8 space-y-6">
-        {/* Welcome */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="space-y-1"
-        >
-          <h1 className="text-lg font-semibold text-foreground">
-            Bonjour {firstName}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Voici l'état d'avancement du réseau pour aujourd'hui.
-          </p>
-        </motion.div>
 
         {loading ? (
           <div className="space-y-4">
