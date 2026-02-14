@@ -643,6 +643,7 @@ const Index = () => {
                         <ActionCard
                           action={action}
                           index={idx}
+                          isSelected={activeActionId === action.id}
                           onClick={() => setActiveActionId(action.id)}
                           onUndo={action.status === "done" ? () => undoDone(action.id) : undefined}
                           onComplete={action.status === "pending" ? () => void markDone(action.id) : undefined}

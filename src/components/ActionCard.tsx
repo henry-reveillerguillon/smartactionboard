@@ -12,6 +12,7 @@ interface ActionCardProps {
   action: Action;
   onClick: () => void;
   index: number;
+  isSelected?: boolean;
   onUndo?: () => void;
   onComplete?: () => void;
   onDelegate?: () => void;
@@ -26,6 +27,7 @@ const ActionCard = ({
   action,
   onClick,
   index,
+  isSelected = false,
   onUndo,
   onComplete,
   onDelegate,
@@ -86,7 +88,7 @@ const ActionCard = ({
             onClick();
           }
         }}
-        className={`smart-card ${config.cardClass} w-full text-left p-4 ${isTerminal ? 'opacity-50' : ''}`}
+        className={`smart-card ${config.cardClass} w-full text-left p-4 transition-all duration-300 ${isTerminal ? 'opacity-50' : ''} ${isSelected ? 'ring-2 ring-primary/50 shadow-md shadow-primary/10 bg-primary/[0.03]' : ''}`}
       >
         {/* Meta row */}
         <div className="flex items-center gap-1.5 mb-3 flex-wrap">
