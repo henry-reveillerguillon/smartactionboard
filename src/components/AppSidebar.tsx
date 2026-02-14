@@ -80,7 +80,7 @@ export function AppSidebar() {
   const navItems: MenuItem[] = [
     { title: "Tableau de bord", url: "/", icon: Home, show: true },
     { title: !loading && role === "siege" ? "Performance réseau" : "Performance", url: "/stats", icon: BarChart3, show: featureFlags.feature_history },
-    { title: "Notifications", url: "/notifications", icon: Bell, show: true, badge: unreadCount },
+    { title: "Notifications", url: "/notifications", icon: Bell, show: featureFlags.in_app_notifications_enabled, badge: unreadCount },
   ];
 
   const managerItems: MenuItem[] = [
