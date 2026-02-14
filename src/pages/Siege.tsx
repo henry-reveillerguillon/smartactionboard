@@ -307,7 +307,7 @@ export default function Siege() {
         left={<SidebarTrigger className="mt-0.5" />}
       />
 
-      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-8 space-y-6">
+      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pt-5 pb-8 space-y-6">
 
         {loading ? (
           <div className="space-y-4">
