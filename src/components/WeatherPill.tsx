@@ -45,18 +45,21 @@ export function WeatherPill({
   return (
     <motion.div
       drag={onOpenDetails ? "y" : false}
-      dragConstraints={{ top: 0, bottom: 0 }}
-      dragElastic={0.4}
+      dragConstraints={{ top: 0, bottom: 60 }}
+      dragSnapToOrigin
+      dragElastic={0.5}
       style={{ y }}
       onDragEnd={(_, info) => {
         if (info.offset.y > 40 && onOpenDetails) {
           onOpenDetails();
         }
       }}
+      whileDrag={{ scale: 1.03 }}
       className={cn(
-        "relative flex items-center gap-2.5 rounded-xl border border-border/50 bg-gradient-to-r px-3.5 py-2 max-w-full transition-shadow duration-200 touch-pan-x",
+        "relative flex items-center gap-2.5 rounded-xl border border-border/50 bg-gradient-to-r px-3.5 py-2 max-w-full transition-shadow duration-200",
+        onOpenDetails && "touch-none cursor-grab active:cursor-grabbing",
         gradient,
-        onOpenDetails && "cursor-pointer hover:shadow-sm hover:border-border active:scale-[0.98]",
+        onOpenDetails && "hover:shadow-sm hover:border-border",
         className,
       )}
       role={onOpenDetails ? "button" : undefined}
