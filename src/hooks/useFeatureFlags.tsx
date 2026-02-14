@@ -6,12 +6,18 @@ export interface FeatureFlags {
   feature_weather: boolean;
   feature_delegation: boolean;
   feature_brief: boolean;
+  feature_business_impact: boolean;
+  feature_time_estimate: boolean;
+  feature_progression: boolean;
 }
 
 const defaultFlags: FeatureFlags = {
   feature_weather: true,
   feature_delegation: true,
   feature_brief: true,
+  feature_business_impact: true,
+  feature_time_estimate: true,
+  feature_progression: true,
 };
 
 export function useFeatureFlags() {
@@ -26,7 +32,7 @@ export function useFeatureFlags() {
     try {
       const { data, error } = await supabase
         .from("user_preferences")
-        .select("feature_weather, feature_delegation, feature_brief")
+        .select("feature_weather, feature_delegation, feature_brief, feature_business_impact, feature_time_estimate, feature_progression")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -37,6 +43,9 @@ export function useFeatureFlags() {
           feature_weather: data.feature_weather ?? true,
           feature_delegation: data.feature_delegation ?? true,
           feature_brief: data.feature_brief ?? true,
+          feature_business_impact: data.feature_business_impact ?? true,
+          feature_time_estimate: data.feature_time_estimate ?? true,
+          feature_progression: data.feature_progression ?? true,
         });
       }
     } catch (e) {

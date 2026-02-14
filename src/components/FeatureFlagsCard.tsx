@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ToggleRight, Cloud, Users, Megaphone } from "lucide-react";
+import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 
@@ -21,6 +21,24 @@ const flagsMeta = [
     label: "Brief magasin",
     description: "Afficher le statut du brief quotidien",
     icon: Megaphone,
+  },
+  {
+    key: "feature_business_impact" as const,
+    label: "Impact business",
+    description: "Afficher l'impact financier estimé sur les cartes d'action",
+    icon: TrendingUp,
+  },
+  {
+    key: "feature_time_estimate" as const,
+    label: "Temps estimé",
+    description: "Afficher la durée estimée sur les cartes d'action",
+    icon: Clock,
+  },
+  {
+    key: "feature_progression" as const,
+    label: "Historique progression",
+    description: "Afficher le graphique et l'historique de progression",
+    icon: BarChart3,
   },
 ];
 

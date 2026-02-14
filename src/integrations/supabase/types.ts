@@ -297,7 +297,10 @@ export type Database = {
           brief_role: Database["public"]["Enums"]["app_role"]
           created_at: string
           feature_brief: boolean
+          feature_business_impact: boolean
           feature_delegation: boolean
+          feature_progression: boolean
+          feature_time_estimate: boolean
           feature_weather: boolean
           id: string
           in_app_notifications_enabled: boolean
@@ -311,7 +314,10 @@ export type Database = {
           brief_role?: Database["public"]["Enums"]["app_role"]
           created_at?: string
           feature_brief?: boolean
+          feature_business_impact?: boolean
           feature_delegation?: boolean
+          feature_progression?: boolean
+          feature_time_estimate?: boolean
           feature_weather?: boolean
           id?: string
           in_app_notifications_enabled?: boolean
@@ -325,7 +331,10 @@ export type Database = {
           brief_role?: Database["public"]["Enums"]["app_role"]
           created_at?: string
           feature_brief?: boolean
+          feature_business_impact?: boolean
           feature_delegation?: boolean
+          feature_progression?: boolean
+          feature_time_estimate?: boolean
           feature_weather?: boolean
           id?: string
           in_app_notifications_enabled?: boolean

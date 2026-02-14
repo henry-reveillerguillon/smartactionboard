@@ -18,6 +18,8 @@ interface ActionCardProps {
   onReject?: (reason: string) => void;
   onImpossible?: (reason: string) => void;
   canDelegate?: boolean;
+  showTimeEstimate?: boolean;
+  showBusinessImpact?: boolean;
 }
 
 const ActionCard = ({
@@ -30,6 +32,8 @@ const ActionCard = ({
   onReject,
   onImpossible,
   canDelegate = true,
+  showTimeEstimate = true,
+  showBusinessImpact = true,
 }: ActionCardProps) => {
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
@@ -157,15 +161,15 @@ const ActionCard = ({
               </p>
             )}
 
-            {!isTerminal && (
+            {!isTerminal && (showTimeEstimate || showBusinessImpact) && (
               <div className="flex items-center gap-3 mt-1.5">
-                {action.estimated_minutes && action.estimated_minutes > 0 && (
+                {showTimeEstimate && action.estimated_minutes && action.estimated_minutes > 0 && (
                   <p className="text-xs text-muted-foreground font-medium flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     ~{action.estimated_minutes} min
                   </p>
                 )}
-                {action.revenue_impact && action.revenue_impact > 0 && (
+                {showBusinessImpact && action.revenue_impact && action.revenue_impact > 0 && (
                   <p className="text-xs text-success font-medium">
                     +{action.revenue_impact}€ potentiel
                   </p>
