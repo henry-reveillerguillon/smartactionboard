@@ -490,7 +490,7 @@ const Index = () => {
     <div className="min-h-dvh bg-background text-foreground">
       {/* Header */}
       <AppHeader
-        title={authLoading ? "Chargement…" : greetingLine}
+        title="Tableau de bord"
         subtitle={new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
         left={<SidebarTrigger className="mt-0.5" />}
         right={
@@ -517,6 +517,9 @@ const Index = () => {
             className="flex items-center justify-between gap-4 mb-4"
           >
             <div className="min-w-0">
+              <h2 className="text-lg font-semibold text-foreground mb-0.5">
+                {authLoading ? "Chargement…" : greetingLine}
+              </h2>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={`${activeStoreLabel}:${headerWeatherLabel.kind}`}
