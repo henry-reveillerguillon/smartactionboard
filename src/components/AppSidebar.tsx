@@ -58,6 +58,12 @@ export function AppSidebar() {
       icon: Building2,
       show: !loading && role === "siege",
     },
+    {
+      title: "Magasins",
+      url: "/siege-stores",
+      icon: Store,
+      show: !loading && role === "siege",
+    },
   ];
 
   const isManager = !loading && role === "manager";
