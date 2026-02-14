@@ -2,7 +2,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { Card } from "@/components/ui/card";
 import { PerformanceWidget } from "@/components/PerformanceWidget";
 import { useActions } from "@/hooks/useActions";
-import { useMemo, useState, useEffect, useRef } from "react";
+import { useMemo, useState, useEffect } from "react";
 import ActionCard from "@/components/ActionCard";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +18,7 @@ export default function Stats() {
   const navigate = useNavigate();
   const { actions, loading } = useActions();
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  
 
   useEffect(() => {
     if (!roleLoading && role === "siege") navigate("/siege-stats", { replace: true });
@@ -80,15 +80,6 @@ export default function Stats() {
     return format(d, "EEEE d MMMM", { locale: fr });
   };
 
-  // Scroll to "today" pill on mount
-  useEffect(() => {
-    if (scrollRef.current) {
-      const todayEl = scrollRef.current.querySelector('[data-today="true"]');
-      if (todayEl) {
-        todayEl.scrollIntoView({ inline: "center", block: "nearest" });
-      }
-    }
-  }, [performance.days]);
 
   const dayAgg = doneByDay.get(displayDay) ?? { revenue: 0, done: 0, total: 0 };
 
@@ -101,7 +92,7 @@ export default function Stats() {
       />
 
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-8 space-y-5">
-        {/* ─── Mobile day picker (horizontal scroll) ─── */}
+        {/* ─── Mobile day picker (vertical grid) ─── */}
         <div className="lg:hidden space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
@@ -121,10 +112,7 @@ export default function Stats() {
             )}
           </div>
 
-          <div
-            ref={scrollRef}
-            className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-none snap-x snap-mandatory"
-          >
+          <div className="grid grid-cols-4 gap-2">
             {daysDesc.map((day) => {
               const agg = doneByDay.get(day) ?? { revenue: 0, done: 0, total: 0 };
               const isSelected = day === displayDay;
@@ -134,10 +122,9 @@ export default function Stats() {
               return (
                 <button
                   key={day}
-                  data-today={isToday ? "true" : undefined}
                   onClick={() => setSelectedDay(day)}
                   className={`
-                    snap-center shrink-0 flex flex-col items-center gap-0.5 rounded-xl px-3 py-2 min-w-[70px]
+                    flex flex-col items-center gap-0.5 rounded-xl px-2 py-2
                     border transition-all text-center
                     ${isSelected
                       ? "border-primary bg-primary/10 ring-1 ring-primary/20"
