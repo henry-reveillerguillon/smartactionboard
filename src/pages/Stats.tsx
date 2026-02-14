@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar as CalendarIcon, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
 import { useUserRole } from "@/hooks/useUserRole";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ import { fr } from "date-fns/locale";
 
 export default function Stats() {
   const { role, loading: roleLoading } = useUserRole();
+  const { flags: featureFlags } = useFeatureFlags();
   const navigate = useNavigate();
   const { actions, loading } = useActions();
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -182,7 +184,9 @@ export default function Stats() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left: chart + actions */}
           <div className="lg:col-span-7 space-y-5">
-            <PerformanceWidget todayGain={performance.todayGain} series={performance.series} />
+            {featureFlags.feature_progression && (
+              <PerformanceWidget todayGain={performance.todayGain} series={performance.series} />
+            )}
 
             <section className="space-y-3">
               {/* Desktop day title */}
