@@ -102,13 +102,13 @@ const ActionDetailInline = ({
               </section>
             )}
             {action.revenue_impact && action.revenue_impact > 0 && (
-              <section className="flex-1 flex items-center gap-3 bg-success/5 rounded-xl p-3 border border-success/20">
-                <div className="w-9 h-9 rounded-lg bg-success/10 flex items-center justify-center shrink-0">
-                  <TrendingUp className="w-4 h-4 text-success" />
+              <section className="flex-1 flex items-center gap-3 bg-muted/50 rounded-xl p-3 border border-border">
+                <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                  <TrendingUp className="w-4 h-4 text-primary" />
                 </div>
                 <div className="flex-1">
                   <p className="text-[11px] text-muted-foreground font-medium">Impact estimé</p>
-                  <p className="text-lg font-bold text-success">+{action.revenue_impact}€</p>
+                  <p className="text-lg font-bold text-primary">+{action.revenue_impact}€</p>
                 </div>
               </section>
             )}
@@ -116,8 +116,8 @@ const ActionDetailInline = ({
 
           <section className="bg-card rounded-xl p-3 border border-border">
             <div className="flex items-start gap-3">
-              <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                <Lightbulb className="w-3.5 h-3.5 text-primary" />
+              <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                <Lightbulb className="w-4 h-4 text-primary" />
               </div>
               <div className="flex-1 min-w-0">
                 <h4 className="text-sm font-semibold text-foreground mb-1">Pourquoi ?</h4>
@@ -126,10 +126,10 @@ const ActionDetailInline = ({
             </div>
           </section>
 
-          <section className="bg-primary/5 rounded-xl p-3 border border-primary/20">
+          <section className="bg-card rounded-xl p-3 border border-border">
             <div className="flex items-start gap-3">
-              <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shrink-0 mt-0.5">
-                <Lightbulb className="w-3.5 h-3.5 text-primary-foreground" />
+              <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                <Lightbulb className="w-4 h-4 text-primary" />
               </div>
               <div className="flex-1 min-w-0">
                 <h4 className="text-sm font-semibold text-foreground mb-1">Que faire ?</h4>
