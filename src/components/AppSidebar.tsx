@@ -98,13 +98,6 @@ export function AppSidebar() {
       icon: BarChart3,
       show: featureFlags.feature_history && !isSiegeRole,
     },
-    {
-      title: "Notifications",
-      url: "/notifications",
-      icon: Bell,
-      show: featureFlags.in_app_notifications_enabled,
-      badge: unreadCount,
-    },
   ];
 
   const siegeItems: MenuItem[] = [
