@@ -651,6 +651,13 @@ const Index = () => {
                                 }
                               : undefined
                           }
+                          onImpossible={
+                            action.status === "pending"
+                              ? async (reason: string) => {
+                                  await updateActionStatus(action.id, "impossible", reason);
+                                }
+                              : undefined
+                          }
                         />
                       </motion.div>
                     ))

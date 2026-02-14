@@ -1,6 +1,6 @@
 import {
   Package, User, TrendingUp, AlertTriangle, AlertCircle, Minus,
-  CheckCircle2, Clock, Users, XCircle,
+  CheckCircle2, Clock, Users, XCircle, Ban,
 } from 'lucide-react';
 import type { ActionCategory, ActionPriority, ActionStatus } from '@/types/action';
 
@@ -69,6 +69,7 @@ export const statusIcons: Partial<Record<ActionStatus, typeof CheckCircle2>> = {
   in_progress: Clock,
   delegated: Users,
   rejected: XCircle,
+  impossible: Ban,
 };
 
 /* ── Shared badge sizing tokens ── */

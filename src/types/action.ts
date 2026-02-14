@@ -1,5 +1,5 @@
 export type ActionCategory = 'STOCK' | 'CLIENT' | 'MERCH';
-export type ActionStatus = 'pending' | 'in_progress' | 'done' | 'delegated' | 'rejected';
+export type ActionStatus = 'pending' | 'in_progress' | 'done' | 'delegated' | 'rejected' | 'impossible';
 export type ActionScope = 'self' | 'team';
 export type ActionPriority = 'critical' | 'important' | 'normal';
 
@@ -10,7 +10,18 @@ export const actionStatusConfig: Record<ActionStatus, { label: string; color: st
   done: { label: 'Réalisée', color: 'text-success', bgColor: 'bg-success/10' },
   delegated: { label: 'Déléguée', color: 'text-primary', bgColor: 'bg-primary/10' },
   rejected: { label: 'Rejetée', color: 'text-destructive', bgColor: 'bg-destructive/10' },
+  impossible: { label: 'Impossible', color: 'text-warning', bgColor: 'bg-warning/10' },
 };
+
+/** Predefined reasons for the "Impossible" status */
+export const impossibleReasons = [
+  'Ressources insuffisantes',
+  'Recommandation non pertinente',
+  'Problème déjà résolu par un autre moyen',
+  'Contrainte externe bloquante',
+] as const;
+
+export type ImpossibleReason = (typeof impossibleReasons)[number];
 
 export interface Action {
   id: string;
@@ -82,5 +93,5 @@ export function isActionableStatus(status: ActionStatus): boolean {
 
 // Check if action is terminal (completed or rejected)
 export function isTerminalStatus(status: ActionStatus): boolean {
-  return status === 'done' || status === 'rejected';
+  return status === 'done' || status === 'rejected' || status === 'impossible';
 }
