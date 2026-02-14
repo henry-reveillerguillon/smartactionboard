@@ -161,7 +161,7 @@ const Profile = () => {
           </div>
         </motion.section>
 
-        <FeatureFlagsCard />
+        {role !== "equipe" && <FeatureFlagsCard />}
 
         <NotificationPreferencesCard />
 
