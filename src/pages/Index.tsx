@@ -163,6 +163,16 @@ const Index = () => {
 
     // Sort: actionable first (pending, in_progress), then terminal (done, rejected) at the bottom
     return filtered.sort((a, b) => {
+      // 1. Priority: critical > important > normal
+      const priorityOrder = (p: string) => {
+        if (p === "critical") return 0;
+        if (p === "important") return 1;
+        return 2; // normal
+      };
+      const priDiff = priorityOrder(a.priority ?? "normal") - priorityOrder(b.priority ?? "normal");
+      if (priDiff !== 0) return priDiff;
+
+      // 2. Status: actionable first, terminal last
       const statusOrder = (s: string) => {
         if (s === "pending") return 0;
         if (s === "in_progress") return 1;
@@ -171,8 +181,9 @@ const Index = () => {
         if (s === "rejected") return 4;
         return 5;
       };
-      const diff = statusOrder(a.status) - statusOrder(b.status);
-      if (diff !== 0) return diff;
+      const staDiff = statusOrder(a.status) - statusOrder(b.status);
+      if (staDiff !== 0) return staDiff;
+
       return (a.created_at ?? "").localeCompare(b.created_at ?? "");
     });
   }, [dbActions, todayKey, scopeFilter]);
