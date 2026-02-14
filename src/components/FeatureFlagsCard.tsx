@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { motion } from "framer-motion";
-import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3, MessageSquare, History } from "lucide-react";
+import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3, MessageSquare, History, Bell } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -62,6 +62,13 @@ const flagsMeta: Array<{
     description: "Afficher la page Historique et la section historique récent",
     icon: History,
     roles: ["manager", "equipe"],
+  },
+  {
+    key: "in_app_notifications_enabled" as const,
+    label: "Notifications",
+    description: "Activer les notifications in-app et push",
+    icon: Bell,
+    roles: ["manager", "equipe", "siege"],
   },
   {
     key: "feature_reject_comment" as const,
