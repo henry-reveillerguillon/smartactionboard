@@ -482,7 +482,7 @@ const Index = () => {
       {/* Header */}
       <AppHeader
         title="NovaRetail - Smart Action Board"
-        subtitle="Magasin"
+        subtitle={new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
         left={<SidebarTrigger className="mt-0.5" />}
         right={
           featureFlags.feature_weather ? (
@@ -515,9 +515,6 @@ const Index = () => {
                   <>Bonjour {firstName}</>
                 )}
               </h1>
-              <p className="text-sm text-muted-foreground capitalize">
-                {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
-              </p>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={`${activeStoreLabel}:${headerWeatherLabel.kind}`}
