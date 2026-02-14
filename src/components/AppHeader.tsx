@@ -1,9 +1,6 @@
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
-function titleCase(str: string) {
-  return str.replace(/\b\w/g, (c) => c.toUpperCase());
-}
 
 export function AppHeader({
   title,
@@ -41,11 +38,11 @@ export function AppHeader({
                 </p>
               ) : null}
               <h1 className="text-base font-bold text-foreground truncate tracking-tight">
-                {titleCase(title)}
+                {title}
               </h1>
               {subtitle ? (
                 <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                  {titleCase(subtitle)}
+                  {subtitle}
                 </p>
               ) : null}
 
