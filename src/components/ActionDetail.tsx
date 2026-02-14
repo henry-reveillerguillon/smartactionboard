@@ -43,7 +43,7 @@ const ActionDetail = ({
   const statusConf = actionStatusConfig[action.status];
   const StatusIcon = statusIcons[action.status];
 
-  const priority = (action.priority ?? 'operational') as ActionPriority;
+  const priority = (action.priority ?? 'normal') as ActionPriority;
   const priorityConf = priorityConfig[priority];
   const PriorityIcon = priorityConf.icon;
 

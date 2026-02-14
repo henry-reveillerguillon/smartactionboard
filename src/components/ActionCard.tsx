@@ -39,7 +39,7 @@ const ActionCard = ({
   const isDelegated = isDelegatedAction(action);
   const showQuickActions = !isTerminal && (typeof onComplete === 'function' || typeof onReject === 'function' || (canDelegate && typeof onDelegate === 'function'));
 
-  const priority = (action.priority ?? 'operational') as ActionPriority;
+  const priority = (action.priority ?? 'normal') as ActionPriority;
   const priorityConf = priorityConfig[priority];
   const PriorityIcon = priorityConf.icon;
   const statusConf = actionStatusConfig[action.status];

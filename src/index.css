@@ -49,10 +49,10 @@
     --category-client: 207 90% 54%;
     --category-merch: 152 76% 40%;
 
-    /* Priority Colors */
-    --priority-urgent: 0 84% 55%;
-    --priority-opportunity: 30 95% 55%;
-    --priority-operational: 210 85% 55%;
+    /* Criticality Colors */
+    --priority-critical: 0 84% 55%;
+    --priority-important: 30 95% 55%;
+    --priority-normal: 210 85% 55%;
 
     --border: 220 13% 91%;
     --input: 220 13% 91%;
@@ -106,10 +106,10 @@
     --category-client: 207 80% 50%;
     --category-merch: 152 60% 45%;
 
-    /* Priority Colors - Dark */
-    --priority-urgent: 0 70% 50%;
-    --priority-opportunity: 30 85% 50%;
-    --priority-operational: 210 75% 55%;
+    /* Criticality Colors - Dark */
+    --priority-critical: 0 70% 50%;
+    --priority-important: 30 85% 50%;
+    --priority-normal: 210 75% 55%;
 
     --border: 217 33% 17%;
     --input: 217 33% 17%;
