@@ -1,6 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,7 +8,7 @@ const corsHeaders = {
 
 type ActionCategory = "STOCK" | "CLIENT" | "MERCH";
 
-type GeneratedAction = {
+interface ActionTemplate {
   category: ActionCategory;
   title: string;
   subtitle: string;
@@ -17,29 +16,174 @@ type GeneratedAction = {
   instruction: string;
   tags?: string[];
   revenue_impact?: number;
+  estimated_minutes: number;
+}
+
+// ─── Templates prédéfinis ────────────────────────────────────────────
+
+const STOCK_TEMPLATES: ActionTemplate[] = [
+  {
+    category: "STOCK",
+    title: "Réapprovisionner les jeans slim T38",
+    subtitle: "Plus que 2 unités, top 5 des ventes cette semaine",
+    reason: "Ce modèle est notre meilleure vente cette semaine avec 14 pièces vendues. Il ne reste que 2 unités en taille 38, la taille la plus demandée. Sans réassort, on risque de perdre des ventes dès demain.",
+    instruction: "1. Vérifier le stock en réserve (allée B, étagère 3).\n2. S'il reste des unités, les sortir et les placer sur la table d'entrée.\n3. Sinon, lancer une demande de transfert depuis le magasin le plus proche via l'outil de gestion.",
+    tags: ["Urgent", "Fort impact"],
+    revenue_impact: 420,
+    estimated_minutes: 10,
+  },
+  {
+    category: "STOCK",
+    title: "Vérifier le stock des chemises blanches",
+    subtitle: "Stock critique : il ne reste que 3 unités, vente moyenne de 2/jour",
+    reason: "Au rythme actuel, vous serez en rupture dans 1,5 jour. Ce produit représente 1 200€ de CA mensuel.",
+    instruction: "1. Vérifier si des unités sont disponibles en réserve.\n2. Passer une commande urgente au fournisseur (délai 24h).\n3. Envisager un produit de substitution si rupture imminente.",
+    tags: ["Urgent", "Rupture"],
+    revenue_impact: 300,
+    estimated_minutes: 10,
+  },
+  {
+    category: "STOCK",
+    title: "Contrôler le stock accessoires été",
+    subtitle: "Saison haute : anticiper les ruptures sur les lunettes de soleil",
+    reason: "Les ventes d'accessoires été augmentent de 40% cette période. Les lunettes de soleil ont un taux de rotation élevé et représentent 800€ de CA hebdomadaire.",
+    instruction: "1. Faire un inventaire rapide des références lunettes (vitrine + réserve).\n2. Identifier les 3 références les plus vendues avec stock < 5 unités.\n3. Passer commande fournisseur pour réassort sous 48h.",
+    tags: ["Anticipation"],
+    revenue_impact: 200,
+    estimated_minutes: 15,
+  },
+  {
+    category: "STOCK",
+    title: "Réassortir les baskets blanches T40-42",
+    subtitle: "Rupture imminente sur les tailles les plus demandées",
+    reason: "Les tailles 40 à 42 sont en rupture ou stock critique (1 paire restante). Ce modèle génère 650€ de CA hebdomadaire et les clients repartent sans achat faute de taille.",
+    instruction: "1. Vérifier le stock réserve et arrière-boutique.\n2. Contacter le dépôt central pour transfert express.\n3. Mettre en avant les tailles disponibles en attendant le réassort.",
+    tags: ["Urgent", "Fort impact"],
+    revenue_impact: 350,
+    estimated_minutes: 10,
+  },
+];
+
+const CLIENT_TEMPLATES: ActionTemplate[] = [
+  {
+    category: "CLIENT",
+    title: "Préparer la commande de Mme Martin",
+    subtitle: "Retrait Click & Collect prévu à 10h, cliente fidèle",
+    reason: "Mme Martin est une cliente fidèle (12 achats cette année). Son retrait est l'occasion de lui proposer un article complémentaire qui correspond à ses goûts habituels.",
+    instruction: "1. Sortir sa commande (réf. CC-2847) et la vérifier.\n2. Préparer l'écharpe en laine réf. 45-X qui s'assortit à sa veste commandée.\n3. L'accueillir par son nom et lui présenter la suggestion.",
+    tags: ["Fort impact"],
+    revenue_impact: 85,
+    estimated_minutes: 15,
+  },
+  {
+    category: "CLIENT",
+    title: "Relancer les clients inactifs depuis 30 jours",
+    subtitle: "12 clients fidèles n'ont pas acheté depuis 1 mois",
+    reason: "Ces 12 clients représentaient un panier moyen de 95€. Les relancer maintenant augmente de 35% les chances de retour en magasin.",
+    instruction: "1. Consulter la liste des clients inactifs dans l'outil CRM.\n2. Sélectionner les 5 clients au plus fort historique d'achat.\n3. Leur envoyer un SMS personnalisé avec une offre de bienvenue.",
+    tags: ["Fidélisation"],
+    revenue_impact: 475,
+    estimated_minutes: 20,
+  },
+  {
+    category: "CLIENT",
+    title: "Accueillir le groupe de touristes prévu à 14h",
+    subtitle: "Groupe de 8 personnes signalé par le guide partenaire",
+    reason: "Les groupes touristiques dépensent en moyenne 120€/personne. Un accueil soigné génère des avis positifs et du bouche-à-oreille.",
+    instruction: "1. Préparer la zone d'accueil et vérifier la disponibilité de l'équipe.\n2. Briefer l'équipe sur les produits phares et promotions en cours.\n3. Prévoir des sacs cadeaux et cartes de visite du magasin.",
+    tags: ["Opportunité"],
+    revenue_impact: 960,
+    estimated_minutes: 15,
+  },
+  {
+    category: "CLIENT",
+    title: "Traiter les 3 retours en attente",
+    subtitle: "Retours non traités depuis 2 jours, risque d'insatisfaction",
+    reason: "Les retours non traités dégradent l'expérience client et bloquent du stock qui pourrait être remis en rayon. 2 clients ont déjà relancé.",
+    instruction: "1. Récupérer les 3 colis retour en réserve.\n2. Vérifier l'état des articles et procéder aux remboursements.\n3. Remettre en rayon les articles en bon état.",
+    tags: ["Urgent"],
+    revenue_impact: 0,
+    estimated_minutes: 20,
+  },
+];
+
+const MERCH_TEMPLATES: ActionTemplate[] = [
+  {
+    category: "MERCH",
+    title: "Réorganiser le rayon Bain",
+    subtitle: "Ventes en baisse de 15% par rapport à la semaine dernière",
+    reason: "Le rayon Bain a perdu 15% de chiffre d'affaires en une semaine. En vérifiant sur place, on constate que des étiquettes prix manquent et que la tête de gondole est désordonnée.",
+    instruction: "1. Remettre en place toutes les étiquettes prix manquantes.\n2. Réorganiser la tête de gondole avec les 3 produits les plus vendus.\n3. Vérifier que chaque produit est accessible et bien éclairé.",
+    tags: ["Visibilité"],
+    revenue_impact: 180,
+    estimated_minutes: 20,
+  },
+  {
+    category: "MERCH",
+    title: "Déplacer le polo premium en zone chaude",
+    subtitle: "Marge de 62% mais seulement 4 ventes/semaine en zone froide",
+    reason: "Ce produit premium est actuellement placé en fond de magasin, une zone à faible visibilité. En le déplaçant vers l'entrée, vous pourriez multiplier les ventes par 3 et générer 540€ de CA supplémentaire/mois. Impact marge : +335€/mois.",
+    instruction: "1. Identifier 2-3 produits en zone d'entrée avec une marge < 62%.\n2. Déplacer le polo premium vers la zone d'entrée (prévoir 10 min).\n3. Repositionner les produits moins rentables en zone secondaire.\n4. Observer l'évolution des ventes sur 7 jours.",
+    tags: ["Opportunité", "Marge"],
+    revenue_impact: 540,
+    estimated_minutes: 15,
+  },
+  {
+    category: "MERCH",
+    title: "Mettre à jour la vitrine avec la nouvelle collection",
+    subtitle: "La vitrine actuelle date de 3 semaines, les nouveautés ne sont pas visibles",
+    reason: "La vitrine est le premier point de contact. Les magasins qui renouvellent leur vitrine toutes les 2 semaines voient une augmentation de 20% du trafic entrant.",
+    instruction: "1. Sélectionner 3 pièces fortes de la nouvelle collection.\n2. Retirer les mannequins actuels et habiller avec les nouvelles tenues.\n3. Ajouter les étiquettes prix et le panneau collection.\n4. Prendre une photo pour le compte Instagram du magasin.",
+    tags: ["Visibilité"],
+    revenue_impact: 300,
+    estimated_minutes: 30,
+  },
+  {
+    category: "MERCH",
+    title: "Installer le présentoir promo soldes",
+    subtitle: "Soldes J-2, le présentoir n'est pas encore en place",
+    reason: "Le présentoir promotionnel en entrée de magasin augmente les ventes soldées de 25% en moyenne. Il doit être prêt avant l'ouverture du jour J.",
+    instruction: "1. Récupérer le mobilier promotionnel en réserve.\n2. Installer le présentoir à droite de l'entrée principale.\n3. Disposer les 10 articles les plus remisés avec étiquettes visibles.\n4. Poser l'affichage « Jusqu'à -50% » fourni par le siège.",
+    tags: ["Urgent", "Promo"],
+    revenue_impact: 400,
+    estimated_minutes: 25,
+  },
+];
+
+const ALL_TEMPLATES: Record<ActionCategory, ActionTemplate[]> = {
+  STOCK: STOCK_TEMPLATES,
+  CLIENT: CLIENT_TEMPLATES,
+  MERCH: MERCH_TEMPLATES,
 };
 
-const generatedSchema = z.object({
-  actions: z
-    .array(
-      z.object({
-        category: z.enum(["STOCK", "CLIENT", "MERCH"]),
-        title: z.string().trim().min(1).max(60),
-        subtitle: z.string().trim().min(1).max(100),
-        reason: z.string().trim().min(1).max(300),
-        instruction: z.string().trim().min(1).max(500),
-        tags: z.array(z.string().trim().min(1).max(24)).max(8).optional(),
-        revenue_impact: z.number().finite().optional(),
-        estimated_minutes: z.number().int().min(5).max(60).optional(),
-      }),
-    )
-    .length(3),
-});
+// ─── Helpers ─────────────────────────────────────────────────────────
 
-function truncateText(input: unknown, max: number) {
-  if (typeof input !== "string") return "";
-  const t = input.trim();
-  return t.length > max ? t.slice(0, max) : t;
+function shuffleArray<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickTemplates(
+  recentTitles: Set<string>,
+): ActionTemplate[] {
+  // Pick 1 from each category, avoiding recent titles
+  const picked: ActionTemplate[] = [];
+  const categories: ActionCategory[] = shuffleArray(["STOCK", "CLIENT", "MERCH"] as ActionCategory[]);
+
+  for (const cat of categories) {
+    const pool = ALL_TEMPLATES[cat];
+    // Prefer templates not recently used
+    const fresh = pool.filter((t) => !recentTitles.has(t.title));
+    const source = fresh.length > 0 ? fresh : pool;
+    const idx = Math.floor(Math.random() * source.length);
+    picked.push(source[idx]);
+  }
+
+  return picked;
 }
 
 function json(status: number, body: unknown) {
@@ -48,6 +192,8 @@ function json(status: number, body: unknown) {
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 }
+
+// ─── Handler ─────────────────────────────────────────────────────────
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -59,8 +205,6 @@ serve(async (req) => {
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    // In Lovable Cloud runtime, the anon key is exposed as SUPABASE_ANON_KEY.
-    // Keep a fallback for older configs.
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
 
     if (!supabaseUrl || !anonKey) {
@@ -84,148 +228,27 @@ serve(async (req) => {
     }
     const userId = claimsData.claims.sub as string;
 
-    // Pull recent history to personalize
-    const { data: recentActions, error: recentError } = await supabase
+    // Fetch recent titles to avoid repetition
+    const { data: recentActions } = await supabase
       .from("actions")
-      .select("category,title,subtitle,reason,instruction,status,tags,revenue_impact,completed_at,created_at,day,source")
+      .select("title")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
-      .limit(50);
+      .limit(20);
 
-    if (recentError) {
-      console.error("generate-daily-actions: fetch recent actions failed", recentError);
-      return json(500, { error: "Failed to load action history" });
-    }
+    const recentTitles = new Set((recentActions ?? []).map((a: any) => a.title));
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      return json(500, { error: "AI is not configured" });
-    }
+    // Pick 3 templates (1 per category)
+    const templates = pickTemplates(recentTitles);
 
-    const system =
-      "Tu es un assistant pour responsables de magasin de prêt-à-porter. Tu génères EXACTEMENT 3 tâches concrètes pour la journée.\n\n" +
-      "RÈGLES DE RÉDACTION STRICTES :\n" +
-      "- **title** : verbe d'action + objet précis, max 8 mots. Ex : « Réapprovisionner les jeans slim taille 38 »\n" +
-      "- **subtitle** : contexte factuel en une phrase courte. Ex : « Plus que 2 unités en stock, top vente cette semaine »\n" +
-      "- **reason** (Pourquoi ?) : explication simple du problème ou de l'opportunité en 1-2 phrases. Utilise des données chiffrées si disponibles. Pas de jargon marketing.\n" +
-      "- **instruction** (Que faire ?) : étapes numérotées (1, 2, 3…), concrètes et réalisables en moins de 30 min. Précise les quantités, les emplacements, les personnes à contacter si pertinent.\n\n" +
-      "LANGUE : français courant, phrases courtes, pas de sigles non expliqués (IV, CA…), pas de termes techniques inutiles.\n" +
-      "CATÉGORIES : STOCK, CLIENT, MERCH uniquement.\n" +
-      "revenue_impact : estimation réaliste en euros du gain potentiel.\n" +
-      "estimated_minutes : durée estimée de la tâche en minutes (entre 5 et 30).";
+    const today = new Date().toISOString().slice(0, 10);
 
-    const userPrompt =
-      "Voici l'historique récent des actions (JSON). Génère 3 nouvelles tâches du jour qui :\n" +
-      "- Complètent ce qui a été fait et ciblent les manques\n" +
-      "- Ne répètent PAS les mêmes titres ou sujets\n" +
-      "- Sont compréhensibles par n'importe quel vendeur sans formation spéciale\n" +
-      "- Donnent des instructions pas-à-pas actionnables\n\n" +
-      JSON.stringify(
-        (recentActions ?? []).map((a: any) => ({
-          category: a.category,
-          title: truncateText(a.title, 60),
-          subtitle: truncateText(a.subtitle, 100),
-          status: a.status,
-          source: a.source,
-          day: a.day,
-          completed_at: a.completed_at,
-          revenue_impact: typeof a.revenue_impact === "number" ? a.revenue_impact : null,
-        })),
-      );
-
-    const body: any = {
-      model: "google/gemini-3-flash-preview",
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: userPrompt },
-      ],
-      tools: [
-        {
-          type: "function",
-          function: {
-            name: "create_daily_actions",
-            description: "Return exactly 3 tasks for today (tâches du jour).",
-            parameters: {
-              type: "object",
-              properties: {
-                actions: {
-                  type: "array",
-                  minItems: 3,
-                  maxItems: 3,
-                  items: {
-                    type: "object",
-                    properties: {
-                      category: { type: "string", enum: ["STOCK", "CLIENT", "MERCH"] },
-                      title: { type: "string", description: "Verbe d'action + objet précis, max 8 mots" },
-                      subtitle: { type: "string", description: "Contexte factuel en une phrase courte" },
-                      reason: { type: "string", description: "Pourquoi cette tâche est importante, en 1-2 phrases simples avec des chiffres" },
-                      instruction: { type: "string", description: "Étapes numérotées (1, 2, 3…) concrètes et réalisables en moins de 30 min" },
-                      tags: { type: "array", items: { type: "string" } },
-                      revenue_impact: { type: "number", description: "Gain potentiel estimé en euros" },
-                      estimated_minutes: { type: "integer", description: "Durée estimée en minutes (5-30)" },
-                    },
-                    required: ["category", "title", "subtitle", "reason", "instruction", "estimated_minutes"],
-                    additionalProperties: false,
-                  },
-                },
-              },
-              required: ["actions"],
-              additionalProperties: false,
-            },
-          },
-        },
-      ],
-      tool_choice: { type: "function", function: { name: "create_daily_actions" } },
-      temperature: 0.4,
-    };
-
-    const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
-
-    if (!aiResp.ok) {
-      const t = await aiResp.text();
-      console.error("generate-daily-actions: AI error", aiResp.status, t);
-      if (aiResp.status === 429) return json(429, { error: "AI rate limit exceeded" });
-      if (aiResp.status === 402) return json(402, { error: "AI credits required" });
-      return json(500, { error: "AI generation failed" });
-    }
-
-    const aiJson = await aiResp.json();
-    const toolCall = aiJson?.choices?.[0]?.message?.tool_calls?.[0];
-    const argsStr = toolCall?.function?.arguments as string | undefined;
-    if (!argsStr) {
-      console.error("generate-daily-actions: missing tool args", aiJson);
-      return json(500, { error: "AI output invalid" });
-    }
-
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(argsStr);
-    } catch (e) {
-      console.error("generate-daily-actions: args JSON parse failed", e, argsStr);
-      return json(500, { error: "AI output invalid" });
-    }
-
-    const validated = generatedSchema.safeParse(parsed);
-    if (!validated.success) {
-      console.error("generate-daily-actions: output schema invalid", validated.error);
-      return json(500, { error: "AI output invalid" });
-    }
-
-    const actions: GeneratedAction[] = validated.data.actions;
-
-    // Replace today's pending actions
+    // Delete today's pending actions
     const { error: deleteError } = await supabase
       .from("actions")
       .delete()
       .eq("user_id", userId)
-      .eq("day", new Date().toISOString().slice(0, 10))
+      .eq("day", today)
       .eq("status", "pending");
 
     if (deleteError) {
@@ -233,19 +256,19 @@ serve(async (req) => {
       return json(500, { error: "Failed to replace today's actions" });
     }
 
-    const toInsert = actions.map((a) => ({
+    const toInsert = templates.map((t) => ({
       user_id: userId,
-      day: new Date().toISOString().slice(0, 10),
-      source: "ai",
-      category: a.category,
-      title: truncateText(a.title, 60),
-      subtitle: truncateText(a.subtitle, 100),
-      reason: truncateText(a.reason, 300),
-      instruction: truncateText(a.instruction, 500),
+      day: today,
+      source: "template",
+      category: t.category,
+      title: t.title,
+      subtitle: t.subtitle,
+      reason: t.reason,
+      instruction: t.instruction,
       status: "pending",
-      tags: (a.tags ?? []).slice(0, 8).map((t) => truncateText(t, 24)),
-      revenue_impact: typeof a.revenue_impact === "number" && Number.isFinite(a.revenue_impact) ? a.revenue_impact : null,
-      estimated_minutes: typeof a.estimated_minutes === "number" && Number.isFinite(a.estimated_minutes) ? a.estimated_minutes : null,
+      tags: t.tags ?? [],
+      revenue_impact: t.revenue_impact ?? null,
+      estimated_minutes: t.estimated_minutes,
     }));
 
     const { data: inserted, error: insertError } = await supabase
