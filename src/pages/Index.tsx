@@ -603,6 +603,16 @@ const Index = () => {
                     </div>
                   )}
 
+                  {/* Info banner for equipe */}
+                  {!isManager && !isSiege && !actionsLoading && allTodaysActions.length > 0 && (
+                    <div className="flex items-center gap-3 rounded-xl bg-primary/5 border border-primary/20 px-4 py-2.5">
+                      <Users className="w-4 h-4 text-primary shrink-0" />
+                      <p className="text-sm text-foreground">
+                        Ces tâches ont été assignées par votre <span className="font-semibold">manager</span>.
+                      </p>
+                    </div>
+                  )}
+
                   {/* Actions section */}
                   <section className="space-y-3">
                     {/* Header with filter + generate button */}
