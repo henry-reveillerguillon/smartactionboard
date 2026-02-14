@@ -43,8 +43,8 @@ export const useActions = () => {
       return;
     }
 
-    // If no actions exist, seed with initial data
-    if (data.length === 0) {
+    // If no actions exist, seed with initial data (managers only)
+    if (data.length === 0 && role === 'manager') {
       await seedActions();
     } else {
       setActions(data.map(mapDbAction));

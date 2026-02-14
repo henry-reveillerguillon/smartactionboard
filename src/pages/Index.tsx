@@ -397,14 +397,15 @@ const Index = () => {
 
   const isSiege = !roleLoading && role === "siege";
 
-  // Auto-generate tasks on first load if none exist for today
+  // Auto-generate tasks on first load if none exist for today (managers only)
   useEffect(() => {
     if (actionsLoading || autoGenTriggered || generating) return;
+    if (!isManager) return;
     if (allTodaysActions.length === 0 && user) {
       setAutoGenTriggered(true);
       void generateActions();
     }
-  }, [actionsLoading, autoGenTriggered, generating, allTodaysActions.length, user, generateActions]);
+  }, [actionsLoading, autoGenTriggered, generating, allTodaysActions.length, user, generateActions, isManager]);
 
   // (multi-magasins supprimé) : plus de verrouillage par store_memberships
 
@@ -614,17 +615,19 @@ const Index = () => {
                           onValueChange={(v) => v && setScopeFilter(v as "all" | "personal" | "delegated")}
                           className="bg-secondary/50 p-0.5 rounded-lg"
                         ></ToggleGroup>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          className="h-7 text-xs"
-                          disabled={generating}
-                          onClick={() => void generateActions()}
-                        >
-                          <RefreshCw className={`w-3.5 h-3.5 ${generating ? "animate-spin" : ""}`} />
-                          <span className="ml-1.5">{generating ? "Génération…" : "Actualiser"}</span>
-                        </Button>
+                        {isManager && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs"
+                            disabled={generating}
+                            onClick={() => void generateActions()}
+                          >
+                            <RefreshCw className={`w-3.5 h-3.5 ${generating ? "animate-spin" : ""}`} />
+                            <span className="ml-1.5">{generating ? "Génération…" : "Actualiser"}</span>
+                          </Button>
+                        )}
                       </div>
                     </div>
 
