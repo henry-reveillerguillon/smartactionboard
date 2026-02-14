@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -877,15 +877,15 @@ const Index = () => {
       )}
 
       {featureFlags.feature_weather && (
-        <Sheet open={weatherDetailsOpen} onOpenChange={setWeatherDetailsOpen}>
-          <SheetContent side="bottom" className="rounded-t-2xl">
-            <div className="space-y-4">
-              <SheetHeader>
-                <SheetTitle>Détails météo</SheetTitle>
-                <SheetDescription>
+        <Drawer open={weatherDetailsOpen} onOpenChange={setWeatherDetailsOpen}>
+          <DrawerContent className="rounded-t-2xl max-h-[85dvh]">
+            <div className="space-y-4 px-4 pb-6 pt-2 overflow-y-auto">
+              <DrawerHeader className="px-0 pb-0">
+                <DrawerTitle>Détails météo</DrawerTitle>
+                <DrawerDescription>
                   {activeStoreLabel} • {headerWeatherLabel.city}
-                </SheetDescription>
-              </SheetHeader>
+                </DrawerDescription>
+              </DrawerHeader>
 
               <div className="rounded-2xl border border-border bg-card p-4">
                 <div className="flex items-start justify-between gap-4">
@@ -937,20 +937,9 @@ const Index = () => {
                   <p className="mt-2 text-sm text-muted-foreground">Aucune donnée.</p>
                 )}
               </div>
-
-              <div className="grid grid-cols-1 gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="btn-thumb"
-                  onClick={() => setWeatherDetailsOpen(false)}
-                >
-                  Fermer
-                </Button>
-              </div>
             </div>
-          </SheetContent>
-        </Sheet>
+          </DrawerContent>
+        </Drawer>
       )}
     </div>
   );
