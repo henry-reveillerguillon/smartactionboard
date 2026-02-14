@@ -26,6 +26,7 @@ import { NotificationPreferencesCard } from "@/components/NotificationPreference
 import { PushNotificationsCard } from "@/components/PushNotificationsCard";
 import { FeatureFlagsCard } from "@/components/FeatureFlagsCard";
 import { ProfileIdentityCard } from "@/components/ProfileIdentityCard";
+import { AppHeader } from "@/components/AppHeader";
 
 function DarkModeCard() {
   const { theme, setTheme } = useTheme();
@@ -96,23 +97,12 @@ const Profile = () => {
 
   return (
     <div className="min-h-dvh bg-background text-foreground overflow-x-hidden">
-      <header className="safe-top px-5 pb-5 pt-4 bg-gradient-to-b from-card to-card/80 border-b border-border/60 backdrop-blur-sm">
-        <div className="flex items-center gap-3">
-          <SidebarTrigger className="shrink-0" />
-          <div className="min-w-0 flex-1">
-            <h1 className="text-base font-bold text-foreground truncate tracking-tight">
-              {authLoading ? (
-                <span className="inline-block h-5 w-32 rounded bg-secondary animate-pulse" />
-              ) : (
-                displayName
-              )}
-            </h1>
-            <p className="text-xs text-muted-foreground mt-0.5 truncate">
-              {roleLoading ? "Chargement…" : `${roleLabel} • ${storeName}`}
-            </p>
-          </div>
-        </div>
-      </header>
+      <AppHeader
+        eyebrow="Profil"
+        title={authLoading ? "Chargement…" : displayName}
+        subtitle={roleLoading ? "Chargement…" : `${roleLabel} • ${storeName}`}
+        left={<SidebarTrigger className="shrink-0" />}
+      />
 
       <main className="px-4 sm:px-6 py-6 space-y-5 max-w-2xl mx-auto">
         <ProfileIdentityCard
