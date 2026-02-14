@@ -169,7 +169,7 @@ const ActionCard = ({
 
         {/* Quick actions */}
         {showQuickActions && (
-          <div className="mt-3 pt-3 border-t border-border/50 flex gap-2">
+          <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap gap-2">
             {typeof onReject === 'function' && (
               <Button
                 type="button"
