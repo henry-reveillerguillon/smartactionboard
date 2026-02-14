@@ -94,7 +94,7 @@ export default function Stats() {
         left={<SidebarTrigger className="mt-0.5" />}
       />
 
-      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-8 space-y-5">
+      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pt-5 pb-8 space-y-5">
         {/* ─── Mobile day picker ─── */}
         <div className="lg:hidden space-y-3">
           <div className="flex items-center justify-between">
