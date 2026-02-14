@@ -2,14 +2,23 @@ import { AppHeader } from "@/components/AppHeader";
 import { Card } from "@/components/ui/card";
 import { PerformanceWidget } from "@/components/PerformanceWidget";
 import { useActions } from "@/hooks/useActions";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import ActionCard from "@/components/ActionCard";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ChevronRight } from "lucide-react";
+import { useUserRole } from "@/hooks/useUserRole";
+import { useNavigate } from "react-router-dom";
 
 export default function Stats() {
+  const { role, loading: roleLoading } = useUserRole();
+  const navigate = useNavigate();
   const { actions, loading } = useActions();
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+
+  // Redirect siege to dedicated stats page
+  useEffect(() => {
+    if (!roleLoading && role === "siege") navigate("/siege-stats", { replace: true });
+  }, [roleLoading, role, navigate]);
 
   const todayKey = useMemo(() => {
     const today = new Date();

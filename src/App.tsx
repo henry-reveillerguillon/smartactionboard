@@ -11,6 +11,7 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Stats from "./pages/Stats";
 import Profile from "./pages/Profile";
+import SiegeStats from "./pages/SiegeStats";
 import TeamTracking from "./pages/TeamTracking";
 import Stores from "./pages/Stores";
 import Notifications from "./pages/Notifications";
@@ -121,6 +122,19 @@ const AnimatedRoutes = () => {
               <RequireAuth>
                 <RequireOnboarding>
                   <Siege />
+                </RequireOnboarding>
+              </RequireAuth>
+            </PageTransition>
+          }
+        />
+
+        <Route
+          path="/siege-stats"
+          element={
+            <PageTransition>
+              <RequireAuth>
+                <RequireOnboarding>
+                  <SiegeStats />
                 </RequireOnboarding>
               </RequireAuth>
             </PageTransition>
