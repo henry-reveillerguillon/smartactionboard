@@ -1,5 +1,5 @@
-// Lovable Cloud backend function: unassign a member from the manager's store.
-// Security: requires a valid user JWT and checks the caller is a manager.
+// Lovable Cloud backend function: unassign a member from a store.
+// Security: requires a valid user JWT and checks the caller is a manager or siege.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
@@ -13,7 +13,6 @@ type Payload = {
 };
 
 Deno.serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -34,7 +33,6 @@ Deno.serve(async (req) => {
     });
   }
 
-  // User-scoped client (to authenticate the caller)
   const authHeader = req.headers.get("Authorization") ?? "";
   const userClient = createClient(supabaseUrl, serviceRoleKey, {
     global: { headers: { Authorization: authHeader } },
@@ -66,33 +64,22 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Service client (bypass RLS) — we still enforce our own access checks.
   const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
   });
 
-  // Verify caller is manager
-  const { data: isManager, error: isManagerError } = await serviceClient
-    .rpc("is_manager", { _user_id: callerId });
-  if (isManagerError) {
-    return new Response(JSON.stringify({ error: isManagerError.message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
-  if (!isManager) {
+  // Verify caller is manager OR siege
+  const [managerCheck, siegeCheck] = await Promise.all([
+    serviceClient.rpc("is_manager", { _user_id: callerId }),
+    serviceClient.rpc("is_siege", { _user_id: callerId }),
+  ]);
+
+  const isManager = managerCheck.data === true;
+  const isSiege = siegeCheck.data === true;
+
+  if (!isManager && !isSiege) {
     return new Response(JSON.stringify({ error: "Forbidden" }), {
       status: 403,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
-
-  // Get manager store_id
-  const { data: managerStoreId, error: managerStoreError } = await serviceClient
-    .rpc("get_user_store_id", { _user_id: callerId });
-  if (managerStoreError) {
-    return new Response(JSON.stringify({ error: managerStoreError.message }), {
-      status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
@@ -117,17 +104,20 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Allow unassign if:
-  // - target is currently in manager's store
-  // - OR target is already unassigned (idempotent)
-  const targetStoreId = targetProfile.store_id as string | null;
-  const managerStore = (managerStoreId as string | null) ?? null;
+  // Managers can only unassign from their own store; siege can unassign from any store
+  if (isManager && !isSiege) {
+    const { data: managerStoreId } = await serviceClient
+      .rpc("get_user_store_id", { _user_id: callerId });
 
-  if (targetStoreId !== null && managerStore !== null && targetStoreId !== managerStore) {
-    return new Response(JSON.stringify({ error: "Forbidden" }), {
-      status: 403,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    const targetStoreId = targetProfile.store_id as string | null;
+    const managerStore = (managerStoreId as string | null) ?? null;
+
+    if (targetStoreId !== null && managerStore !== null && targetStoreId !== managerStore) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
   }
 
   const { error: updateError } = await serviceClient

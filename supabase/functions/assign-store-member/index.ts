@@ -1,5 +1,5 @@
 // Lovable Cloud backend function: assign a user to a store.
-// Security: requires a valid user JWT and checks the caller is a manager.
+// Security: requires a valid user JWT and checks the caller is a manager or siege.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
@@ -14,7 +14,6 @@ type Payload = {
 };
 
 Deno.serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -35,7 +34,6 @@ Deno.serve(async (req) => {
     });
   }
 
-  // User-scoped client (to authenticate the caller)
   const authHeader = req.headers.get("Authorization") ?? "";
   const userClient = createClient(supabaseUrl, serviceRoleKey, {
     global: { headers: { Authorization: authHeader } },
@@ -76,45 +74,57 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Service client (bypass RLS) — we still enforce our own access checks.
   const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
   });
 
-  // Verify caller is manager
-  const { data: isManager, error: isManagerError } = await serviceClient
-    .rpc("is_manager", { _user_id: callerId });
-  if (isManagerError) {
-    console.error("is_manager check failed", isManagerError);
-    return new Response(JSON.stringify({ error: isManagerError.message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
-  if (!isManager) {
+  // Verify caller is manager OR siege
+  const [managerCheck, siegeCheck] = await Promise.all([
+    serviceClient.rpc("is_manager", { _user_id: callerId }),
+    serviceClient.rpc("is_siege", { _user_id: callerId }),
+  ]);
+
+  const isManager = managerCheck.data === true;
+  const isSiege = siegeCheck.data === true;
+
+  if (!isManager && !isSiege) {
     return new Response(JSON.stringify({ error: "Forbidden" }), {
       status: 403,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
-  // Get manager's store_id
-  const { data: managerStoreId, error: managerStoreError } = await serviceClient
-    .rpc("get_user_store_id", { _user_id: callerId });
-  if (managerStoreError) {
-    console.error("get_user_store_id failed", managerStoreError);
-    return new Response(JSON.stringify({ error: managerStoreError.message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+  // Managers can only assign to their own store; siege can assign to any store
+  if (isManager && !isSiege) {
+    const { data: managerStoreId, error: managerStoreError } = await serviceClient
+      .rpc("get_user_store_id", { _user_id: callerId });
+    if (managerStoreError) {
+      return new Response(JSON.stringify({ error: managerStoreError.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (managerStoreId !== storeId) {
+      return new Response(JSON.stringify({ error: "Forbidden: can only assign to your own store" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
   }
 
-  // Manager can only assign to their own store
-  if (managerStoreId !== storeId) {
-    return new Response(JSON.stringify({ error: "Forbidden: can only assign to your own store" }), {
-      status: 403,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+  // Siege: verify the target store exists
+  if (isSiege) {
+    const { data: storeExists, error: storeError } = await serviceClient
+      .from("stores")
+      .select("id")
+      .eq("id", storeId)
+      .maybeSingle();
+    if (storeError || !storeExists) {
+      return new Response(JSON.stringify({ error: "Store not found" }), {
+        status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
   }
 
   // Check target user exists and has no store assigned
@@ -125,7 +135,6 @@ Deno.serve(async (req) => {
     .maybeSingle();
 
   if (targetProfileError) {
-    console.error("Failed to fetch target profile", targetProfileError);
     return new Response(JSON.stringify({ error: targetProfileError.message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -139,7 +148,6 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Only allow assigning users who have no store
   if (targetProfile.store_id !== null) {
     return new Response(JSON.stringify({ error: "User already assigned to a store" }), {
       status: 400,
@@ -147,21 +155,19 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Perform the assignment
   const { error: updateError } = await serviceClient
     .from("profiles")
     .update({ store_id: storeId })
     .eq("user_id", targetUserId);
 
   if (updateError) {
-    console.error("Failed to assign user to store", updateError);
     return new Response(JSON.stringify({ error: updateError.message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
-  console.log(`User ${targetUserId} assigned to store ${storeId} by manager ${callerId}`);
+  console.log(`User ${targetUserId} assigned to store ${storeId} by ${isSiege ? "siege" : "manager"} ${callerId}`);
 
   return new Response(JSON.stringify({ ok: true }), {
     status: 200,
