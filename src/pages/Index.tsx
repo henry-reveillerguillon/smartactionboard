@@ -524,7 +524,7 @@ const Index = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="text-sm text-muted-foreground line-clamp-1"
+                  className="text-sm text-muted-foreground"
                 >
                   {isSiege
                     ? "Vue d'ensemble de l'activité de vos magasins."
