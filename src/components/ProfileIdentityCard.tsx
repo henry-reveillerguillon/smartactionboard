@@ -42,8 +42,8 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading }: Pro
     || (user?.email?.charAt(0).toUpperCase() ?? "?");
 
   const displayName = (() => {
-    const fn = (profile?.first_name ?? "").trim();
-    if (fn) return fn;
+    const parts = [profile?.first_name, profile?.last_name].map(s => (s ?? "").trim()).filter(Boolean);
+    if (parts.length) return parts.join(" ");
     const dn = (profile?.display_name ?? "").trim();
     if (dn) return dn;
     return user?.email?.split("@")[0] ?? "Profil";
