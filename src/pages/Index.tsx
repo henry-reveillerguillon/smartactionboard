@@ -629,16 +629,17 @@ const Index = () => {
                       </div>
                     </div>
 
-                    {/* Légende criticité */}
-                    <div className="flex items-center gap-4 flex-wrap text-[11px] text-muted-foreground">
-                      <span className="flex items-center gap-1 text-priority-critical font-medium">
-                        <AlertTriangle className="w-3 h-3" /> Critique — action à fort impact, à traiter en priorité
+                    {/* Légende priorités */}
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] text-muted-foreground mr-0.5">Priorité :</span>
+                      <span className="inline-flex items-center gap-1 rounded-md bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive">
+                        <AlertTriangle className="w-3 h-3" /> Urgent
                       </span>
-                      <span className="flex items-center gap-1 text-priority-important font-medium">
-                        <AlertCircle className="w-3 h-3" /> Important — impact modéré, à planifier rapidement
+                      <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                        <AlertCircle className="w-3 h-3" /> Opportunité
                       </span>
-                      <span className="flex items-center gap-1 text-priority-normal font-medium">
-                        <Minus className="w-3 h-3" /> Normal — tâche courante, à intégrer au fil de la journée
+                      <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        <Minus className="w-3 h-3" /> Opérationnel
                       </span>
                     </div>
 
