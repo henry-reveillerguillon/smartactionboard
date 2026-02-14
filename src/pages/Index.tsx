@@ -533,12 +533,16 @@ const Index = () => {
                 <p className="text-xl font-bold text-primary">{progressPct}%</p>
                 <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Progression</p>
               </div>
-              <div className="w-px h-8 bg-border" />
-              <div className="text-center">
-                <p className="text-xl font-bold text-success">+{performance.todayGain}€</p>
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Gain</p>
-              </div>
-              {remainingMinutes > 0 && (
+              {featureFlags.feature_business_impact && (
+                <>
+                  <div className="w-px h-8 bg-border" />
+                  <div className="text-center">
+                    <p className="text-xl font-bold text-success">+{performance.todayGain}€</p>
+                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Gain</p>
+                  </div>
+                </>
+              )}
+              {featureFlags.feature_time_estimate && remainingMinutes > 0 && (
                 <>
                   <div className="w-px h-8 bg-border" />
                   <div className="text-center">
