@@ -51,7 +51,7 @@ const ActionDetail = ({
 
   return (
     <Drawer open={open} onOpenChange={(isOpen) => !isOpen && onBack()}>
-      <DrawerContent className="max-h-[85vh] flex flex-col">
+      <DrawerContent className={`max-h-[85vh] flex flex-col ${statusConf.bgColor}`}>
         {/* Header */}
         <DrawerHeader className="px-5 pt-2 pb-4 text-left">
           {/* Meta row: priority + category + status */}
@@ -66,10 +66,8 @@ const ActionDetail = ({
               {config.label}
             </Badge>
 
-            <Badge className={`${badgeSizeDetail} border-0 ${statusConf.bgColor} ${statusConf.color}`}>
-              {StatusIcon && <StatusIcon className="w-3.5 h-3.5" />}
-              {statusConf.label}
-            </Badge>
+
+
 
             {isDelegated && action.status !== 'delegated' && (
               <Badge variant="outline" className={`${badgeSizeDetail} border-primary/30 text-primary bg-primary/5`}>

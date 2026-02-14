@@ -81,7 +81,7 @@ const ActionCard = ({
             onClick();
           }
         }}
-        className={`smart-card ${config.cardClass} w-full text-left p-4 transition-all duration-300 ${isTerminal ? 'opacity-50' : ''} ${isSelected ? 'ring-2 ring-primary/50 shadow-md shadow-primary/10 bg-primary/[0.03]' : ''}`}
+        className={`smart-card ${config.cardClass} w-full text-left p-4 transition-all duration-300 ${isTerminal ? 'opacity-50' : ''} ${isSelected ? 'ring-2 ring-primary/50 shadow-md shadow-primary/10 bg-primary/[0.03]' : statusConf.bgColor}`}
       >
         {/* Meta row */}
         <div className="flex items-center gap-1.5 mb-3 flex-wrap">
@@ -95,12 +95,6 @@ const ActionCard = ({
             {config.label}
           </Badge>
 
-          {action.status !== 'pending' && (
-            <Badge className={`${badgeSizeCard} border-0 ${statusConf.bgColor} ${statusConf.color}`}>
-              {StatusIcon && <StatusIcon className="w-3 h-3" />}
-              {statusConf.label}
-            </Badge>
-          )}
 
           {isDelegated && action.status !== 'delegated' && (
             <Badge variant="outline" className={`${badgeSizeCard} border-primary/30 text-primary bg-primary/5`}>
