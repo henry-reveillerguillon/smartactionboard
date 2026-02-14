@@ -264,6 +264,7 @@ export default function SiegeTeam() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <AppHeader
+        eyebrow="Siège"
         title="Gestion des équipes"
         subtitle={`${totalAssigned} assigné${totalAssigned !== 1 ? "s" : ""} · ${totalUnassigned} disponible${totalUnassigned !== 1 ? "s" : ""}`}
         left={<SidebarTrigger className="mt-0.5" />}

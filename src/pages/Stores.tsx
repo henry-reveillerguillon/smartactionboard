@@ -234,6 +234,7 @@ export default function Stores() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <AppHeader
+        eyebrow="Manager"
         title="Gestion magasin"
         subtitle={store ? store.label : storesLoading ? "Chargement…" : "Magasin non défini"}
         left={<SidebarTrigger className="mt-0.5" />}
