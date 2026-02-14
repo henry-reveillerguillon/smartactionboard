@@ -1,20 +1,22 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Mail, Lock, ArrowRight, Loader2, Sparkles, BarChart3, Users, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AppHeader } from "@/components/AppHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card } from "@/components/ui/card";
 
 const emailSchema = z.string().email("Veuillez saisir une adresse e-mail valide");
 const passwordSchema = z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères");
-
 const signupRoleSchema = z.enum(["manager", "equipe", "siege"]);
+
+const FEATURES = [
+  { icon: Zap, label: "Tâches priorisées chaque matin" },
+  { icon: BarChart3, label: "Suivi de performance en temps réel" },
+  { icon: Users, label: "Gestion d'équipe simplifiée" },
+];
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -23,44 +25,31 @@ const Auth = () => {
   const [tab, setTab] = useState<"login" | "signup">("login");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const [signupRole, setSignupRole] = useState<"manager" | "equipe" | "siege">("equipe");
 
   // Redirect if already logged in
   useEffect(() => {
     let cancelled = false;
-
     const run = async () => {
       if (!user || authLoading) return;
-
       const from = (location.state as any)?.from?.pathname as string | undefined;
-
       const { data, error } = await supabase
         .from("profiles")
         .select("onboarding_completed_at")
         .eq("user_id", user.id)
         .maybeSingle();
-
       if (cancelled) return;
-
-      // If profile cannot be loaded, fall back to the safest path: onboarding.
       const onboarded = !error && Boolean(data?.onboarding_completed_at);
-
       if (!onboarded) {
         navigate("/onboarding", { replace: true, state: { from: { pathname: from || "/" } } });
         return;
       }
-
       navigate(from || "/", { replace: true });
     };
-
     run();
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [user, authLoading, navigate, location.state]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -68,7 +57,6 @@ const Auth = () => {
     setError(null);
     setLoading(true);
 
-    // Validate inputs
     try {
       emailSchema.parse(email);
       passwordSchema.parse(password);
@@ -84,11 +72,11 @@ const Auth = () => {
       if (tab === "login") {
         const { error } = await signIn(email, password);
         if (error) {
-          if (error.message.includes("Invalid login credentials")) {
-            setError("Adresse e-mail ou mot de passe incorrect. Veuillez réessayer.");
-          } else {
-            setError(error.message);
-          }
+          setError(
+            error.message.includes("Invalid login credentials")
+              ? "Adresse e-mail ou mot de passe incorrect."
+              : error.message
+          );
         }
       } else {
         const parsedRole = signupRoleSchema.safeParse(signupRole);
@@ -97,21 +85,19 @@ const Auth = () => {
           setLoading(false);
           return;
         }
-
         const { error } = await signUp(email, password);
         if (error) {
-          if (error.message.includes("User already registered")) {
-            setError("Un compte existe déjà avec cette adresse e-mail. Veuillez vous connecter.");
-          } else {
-            setError(error.message);
-          }
+          setError(
+            error.message.includes("User already registered")
+              ? "Un compte existe déjà avec cette adresse. Connectez-vous."
+              : error.message
+          );
         } else {
-          // New account: go straight to onboarding
           navigate("/onboarding", { replace: true, state: { prefRole: parsedRole.data } });
         }
       }
-    } catch (err) {
-      setError("Une erreur est survenue. Veuillez réessayer.");
+    } catch {
+      setError("Une erreur est survenue. Réessayez.");
     } finally {
       setLoading(false);
     }
@@ -119,90 +105,174 @@ const Auth = () => {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-dvh flex items-center justify-center bg-background">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <AppHeader title="Connexion" subtitle="Accède à ton espace" />
+    <div className="min-h-dvh flex flex-col bg-background relative overflow-hidden">
+      {/* Decorative gradient blobs */}
+      <div className="pointer-events-none absolute -top-32 -left-32 w-80 h-80 rounded-full bg-primary/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-primary/5 blur-3xl" />
 
-      {/* Form */}
-      <motion.main
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.3 }}
-        className="flex-1 px-5 pb-8"
-      >
-        <div className="mx-auto w-full max-w-md">
-          <Card className="rounded-2xl border-border bg-card p-5">
-            <Tabs
-              value={tab}
-              onValueChange={(v) => {
-                const next = v === "signup" ? "signup" : "login";
-                setTab(next);
-                setError(null);
-              }}
-            >
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="login">Se connecter</TabsTrigger>
-                <TabsTrigger value="signup">Créer un compte</TabsTrigger>
-              </TabsList>
+      <div className="flex-1 flex flex-col items-center justify-center px-5 py-10 relative z-10">
+        {/* Brand header */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="text-center mb-8"
+        >
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 mb-4">
+            <Sparkles className="w-7 h-7 text-primary" />
+          </div>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">
+            NovaRetail
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Smart Action Board
+          </p>
+        </motion.div>
 
-              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-                <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+        {/* Main card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.15 }}
+          className="w-full max-w-sm"
+        >
+          <div className="rounded-3xl border border-border bg-card shadow-xl shadow-primary/5 p-6 space-y-5">
+            {/* Tab switcher */}
+            <div className="flex rounded-xl bg-secondary p-1 gap-1">
+              {(["login", "signup"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => { setTab(t); setError(null); }}
+                  className={`flex-1 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
+                    tab === t
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t === "login" ? "Se connecter" : "Créer un compte"}
+                </button>
+              ))}
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              <div className="space-y-3">
+                <div className="relative group">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground transition-colors group-focus-within:text-primary" />
                   <Input
                     type="email"
                     placeholder="Adresse e-mail"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="pl-12 h-12"
+                    className="pl-11 h-12 rounded-xl border-border bg-background/60 focus:bg-background transition-colors"
                     autoComplete="email"
                   />
                 </div>
 
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <div className="relative group">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground transition-colors group-focus-within:text-primary" />
                   <Input
                     type="password"
                     placeholder="Mot de passe"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="pl-12 h-12"
+                    className="pl-11 h-12 rounded-xl border-border bg-background/60 focus:bg-background transition-colors"
                     autoComplete={tab === "login" ? "current-password" : "new-password"}
                   />
                 </div>
+              </div>
 
-                {error ? (
+              <AnimatePresence mode="wait">
+                {error && (
                   <motion.div
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="overflow-hidden"
                   >
-                    {error}
+                    <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-xl border border-destructive/20">
+                      {error}
+                    </div>
                   </motion.div>
-                ) : null}
+                )}
+              </AnimatePresence>
 
-                <Button type="submit" disabled={loading} className="w-full h-12 text-base">
-                  {loading ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  ) : (
-                    <>
-                      {tab === "login" ? "Se connecter" : "Continuer"}
-                      <ArrowRight className="w-5 h-5 ml-2" />
-                    </>
-                  )}
-                </Button>
-              </form>
-            </Tabs>
-          </Card>
-        </div>
-      </motion.main>
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full h-12 text-base rounded-xl font-semibold shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all duration-200"
+              >
+                {loading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <>
+                    {tab === "login" ? "Se connecter" : "Continuer"}
+                    <ArrowRight className="w-4.5 h-4.5 ml-2" />
+                  </>
+                )}
+              </Button>
+            </form>
+
+            {/* Switch tab hint */}
+            <p className="text-center text-xs text-muted-foreground">
+              {tab === "login" ? (
+                <>
+                  Pas encore de compte ?{" "}
+                  <button
+                    type="button"
+                    onClick={() => { setTab("signup"); setError(null); }}
+                    className="text-primary font-medium hover:underline"
+                  >
+                    Inscrivez-vous
+                  </button>
+                </>
+              ) : (
+                <>
+                  Déjà un compte ?{" "}
+                  <button
+                    type="button"
+                    onClick={() => { setTab("login"); setError(null); }}
+                    className="text-primary font-medium hover:underline"
+                  >
+                    Connectez-vous
+                  </button>
+                </>
+              )}
+            </p>
+          </div>
+        </motion.div>
+
+        {/* Feature pills */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.35 }}
+          className="flex flex-wrap justify-center gap-2.5 mt-8 max-w-sm"
+        >
+          {FEATURES.map((f, i) => (
+            <motion.div
+              key={f.label}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.45 + i * 0.1 }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border text-xs text-muted-foreground shadow-sm"
+            >
+              <f.icon className="w-3.5 h-3.5 text-primary" />
+              {f.label}
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
     </div>
   );
 };
