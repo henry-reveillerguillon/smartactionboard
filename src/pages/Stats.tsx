@@ -27,7 +27,8 @@ export default function Stats() {
 
   useEffect(() => {
     if (!roleLoading && role === "siege") navigate("/siege-stats", { replace: true });
-  }, [roleLoading, role, navigate]);
+    if (!featureFlags.feature_history) navigate("/", { replace: true });
+  }, [roleLoading, role, navigate, featureFlags.feature_history]);
 
   const todayKey = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
 
