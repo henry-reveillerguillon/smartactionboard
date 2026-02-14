@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { LogOut, Trash2 } from "lucide-react";
+import { LogOut, Trash2, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -25,6 +27,35 @@ import { NotificationPreferencesCard } from "@/components/NotificationPreference
 import { PushNotificationsCard } from "@/components/PushNotificationsCard";
 import { FeatureFlagsCard } from "@/components/FeatureFlagsCard";
 import { ProfileIdentityCard } from "@/components/ProfileIdentityCard";
+
+function DarkModeCard() {
+  const { theme, setTheme } = useTheme();
+  const isDark = theme === "dark";
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.06 }}
+      className="bg-card rounded-2xl p-5 border border-border"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+            {isDark ? <Moon className="w-5 h-5 text-primary" /> : <Sun className="w-5 h-5 text-primary" />}
+          </div>
+          <div>
+            <h2 className="font-semibold text-foreground">Apparence</h2>
+            <p className="text-sm text-muted-foreground">{isDark ? "Mode sombre activé" : "Mode clair activé"}</p>
+          </div>
+        </div>
+        <Switch
+          checked={isDark}
+          onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
+        />
+      </div>
+    </motion.section>
+  );
+}
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -73,6 +104,8 @@ const Profile = () => {
           storeName={storeName}
           storesLoading={stores.length === 0}
         />
+
+        <DarkModeCard />
 
         <motion.section
           initial={{ opacity: 0, y: 8 }}
