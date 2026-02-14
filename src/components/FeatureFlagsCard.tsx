@@ -53,20 +53,23 @@ export function FeatureFlagsCard() {
       className="bg-card rounded-2xl p-5 border border-border"
     >
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-          <ToggleRight className="w-4 h-4 text-primary" />
+        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+          <ToggleRight className="w-5 h-5 text-primary" />
         </div>
-        <h2 className="font-semibold text-foreground">Fonctionnalités</h2>
+        <div>
+          <h2 className="font-semibold text-foreground">Fonctionnalités</h2>
+          <p className="text-sm text-muted-foreground">Activer ou désactiver les modules</p>
+        </div>
       </div>
 
       <div className="space-y-4">
         {flagsMeta.map(({ key, label, description, icon: Icon }) => (
-          <div key={key} className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <Icon className="w-4 h-4 text-muted-foreground shrink-0" />
+          <div key={key} className="flex items-center justify-between gap-3 py-2">
+            <div className="flex items-start gap-3 min-w-0">
+              <Icon className="w-5 h-5 text-muted-foreground mt-0.5 shrink-0" />
               <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground">{label}</p>
-                <p className="text-xs text-muted-foreground">{description}</p>
+                <p className="text-sm text-muted-foreground">{description}</p>
               </div>
             </div>
             <Switch
