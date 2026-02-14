@@ -128,7 +128,7 @@ const Profile = () => {
         right={null}
       />
 
-      <main className="px-5 py-6 space-y-5 max-w-2xl mx-auto">
+      <main className="px-4 sm:px-6 py-6 space-y-5 max-w-2xl mx-auto">
         <ProfileAvatar />
 
         <motion.section
