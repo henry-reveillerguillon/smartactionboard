@@ -5,13 +5,25 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Building2, Users, CheckCircle2, Clock, TrendingUp } from "lucide-react";
-import { format } from "date-fns";
+import { format, subDays } from "date-fns";
 import { fr } from "date-fns/locale";
 import { motion } from "framer-motion";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 
 type StoreRow = { id: string; label: string; city_id: string };
 type ProfileRow = { user_id: string; first_name: string | null; last_name: string | null; display_name: string | null; store_id: string | null };
 type ActionRow = { id: string; status: string; title: string; store_id: string | null; user_id: string; day: string; completed_at: string | null; revenue_impact: number | null };
+
+const CHART_COLORS = [
+  "hsl(var(--primary))",
+  "hsl(var(--chart-2))",
+  "hsl(var(--chart-3))",
+  "hsl(var(--chart-4))",
+  "hsl(var(--chart-5))",
+  "hsl(142 76% 36%)",
+  "hsl(38 92% 50%)",
+  "hsl(280 65% 60%)",
+];
 
 export default function Siege() {
   const today = format(new Date(), "yyyy-MM-dd");
@@ -43,14 +55,54 @@ export default function Siege() {
     },
   });
 
+  // Fetch last 7 days of actions for charts
+  const weekStart = format(subDays(new Date(), 6), "yyyy-MM-dd");
+  const weekActionsQuery = useQuery({
+    queryKey: ["siege-week-actions", weekStart, today],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("actions")
+        .select("id, status, store_id, user_id, day, revenue_impact")
+        .gte("day", weekStart)
+        .lte("day", today);
+      if (error) throw error;
+      return (data ?? []) as ActionRow[];
+    },
+  });
+
   const stores = storesQuery.data ?? [];
   const profiles = profilesQuery.data ?? [];
   const actions = actionsQuery.data ?? [];
+  const weekActions = weekActionsQuery.data ?? [];
   const loading = storesQuery.isLoading || profilesQuery.isLoading || actionsQuery.isLoading;
 
   const totalDone = actions.filter((a) => a.status === "done").length;
   const totalActions = actions.length;
   const totalRevenue = actions.filter((a) => a.status === "done").reduce((sum, a) => sum + (a.revenue_impact ?? 0), 0);
+
+  // Build chart data per store (7-day aggregation)
+  const storeChartData = stores.map((store, idx) => {
+    const storeProfileIds = profiles.filter((p) => p.store_id === store.id).map((p) => p.user_id);
+    const storeWeekActions = weekActions.filter(
+      (a) => a.store_id === store.id || storeProfileIds.includes(a.user_id)
+    );
+    const done = storeWeekActions.filter((a) => a.status === "done").length;
+    const total = storeWeekActions.length;
+    const completionRate = total > 0 ? Math.round((done / total) * 100) : 0;
+    const revenue = storeWeekActions
+      .filter((a) => a.status === "done")
+      .reduce((s, a) => s + (a.revenue_impact ?? 0), 0);
+
+    return {
+      name: store.label.length > 12 ? store.label.slice(0, 12) + "…" : store.label,
+      fullName: store.label,
+      completionRate,
+      revenue,
+      done,
+      total,
+      color: CHART_COLORS[idx % CHART_COLORS.length],
+    };
+  });
 
   const profileName = (p: ProfileRow) => {
     if (p.first_name || p.last_name) return `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim();
@@ -88,6 +140,103 @@ export default function Siege() {
             <span className="text-xs text-muted-foreground">Impact CA</span>
           </Card>
         </div>
+
+        {/* Comparative Charts */}
+        {!loading && stores.length > 0 && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Completion Rate Chart */}
+            <Card className="p-5 space-y-3">
+              <div>
+                <h3 className="text-sm font-semibold text-foreground">Taux de complétion (7 jours)</h3>
+                <p className="text-xs text-muted-foreground">% de tâches terminées par magasin</p>
+              </div>
+              <div className="h-52">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={storeChartData} margin={{ top: 4, right: 4, bottom: 4, left: -12 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                      axisLine={{ stroke: "hsl(var(--border))" }}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      domain={[0, 100]}
+                      tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(v) => `${v}%`}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "hsl(var(--card))",
+                        border: "1px solid hsl(var(--border))",
+                        borderRadius: 8,
+                        fontSize: 12,
+                      }}
+                      formatter={(value: number, _name: string, props: any) => [
+                        `${value}% (${props.payload.done}/${props.payload.total})`,
+                        "Complétion",
+                      ]}
+                      labelFormatter={(label: string, payload: any[]) =>
+                        payload?.[0]?.payload?.fullName ?? label
+                      }
+                    />
+                    <Bar dataKey="completionRate" radius={[6, 6, 0, 0]} maxBarSize={48}>
+                      {storeChartData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+
+            {/* Revenue Chart */}
+            <Card className="p-5 space-y-3">
+              <div>
+                <h3 className="text-sm font-semibold text-foreground">Impact CA (7 jours)</h3>
+                <p className="text-xs text-muted-foreground">Chiffre d'affaires généré par les tâches terminées</p>
+              </div>
+              <div className="h-52">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={storeChartData} margin={{ top: 4, right: 4, bottom: 4, left: -12 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                      axisLine={{ stroke: "hsl(var(--border))" }}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(v) => `${v}€`}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "hsl(var(--card))",
+                        border: "1px solid hsl(var(--border))",
+                        borderRadius: 8,
+                        fontSize: 12,
+                      }}
+                      formatter={(value: number) => [`+${value}€`, "Impact CA"]}
+                      labelFormatter={(label: string, payload: any[]) =>
+                        payload?.[0]?.payload?.fullName ?? label
+                      }
+                    />
+                    <Bar dataKey="revenue" radius={[6, 6, 0, 0]} maxBarSize={48}>
+                      {storeChartData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+          </div>
+        )}
 
         {loading ? (
           <div className="space-y-4">
