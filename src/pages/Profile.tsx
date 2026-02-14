@@ -29,6 +29,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { NotificationPreferencesCard } from "@/components/NotificationPreferencesCard";
 import { PushNotificationsCard } from "@/components/PushNotificationsCard";
 import { FeatureFlagsCard } from "@/components/FeatureFlagsCard";
+import { ProfileAvatar } from "@/components/ProfileAvatar";
 
 const profileSchema = z.object({
   firstName: z.string().trim().min(1, "Le prénom est requis").max(30, "30 caractères maximum"),
@@ -128,6 +129,8 @@ const Profile = () => {
       />
 
       <main className="px-5 py-6 space-y-5 max-w-2xl mx-auto">
+        <ProfileAvatar />
+
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
