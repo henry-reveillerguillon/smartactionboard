@@ -51,7 +51,7 @@ const ActionDetailInline = ({
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 12 }}
         transition={{ duration: 0.2 }}
-        className="rounded-2xl border border-border bg-card flex flex-col h-fit max-h-[calc(100vh-180px)] sticky top-24 overflow-hidden"
+        className={`rounded-2xl border border-border flex flex-col h-fit max-h-[calc(100vh-180px)] sticky top-24 overflow-hidden ${statusConf.bgColor}`}
       >
         {/* Header */}
         <div className="px-5 pt-4 pb-3">
@@ -64,10 +64,6 @@ const ActionDetailInline = ({
               <Badge variant="secondary" className={`${badgeSizeDetail} ${config.bgColor} ${config.color} border-0`}>
                 <CategoryIcon className="w-3.5 h-3.5" />
                 {config.label}
-              </Badge>
-              <Badge className={`${badgeSizeDetail} border-0 ${statusConf.bgColor} ${statusConf.color}`}>
-                {StatusIcon && <StatusIcon className="w-3.5 h-3.5" />}
-                {statusConf.label}
               </Badge>
               {isDelegated && action.status !== 'delegated' && (
                 <Badge variant="outline" className={`${badgeSizeDetail} border-primary/30 text-primary bg-primary/5`}>
