@@ -14,7 +14,7 @@ import { getStoredBriefTime } from "@/lib/weatherPrefs";
 import { useLocation, useNavigate } from "react-router-dom";
 import { cityWeatherOptions } from "@/lib/weatherCities";
 import type { UserRole } from "@/lib/briefTone";
-import { briefLine } from "@/lib/briefTone";
+import { briefLine, briefIntro } from "@/lib/briefTone";
 import { toast } from "@/hooks/use-toast";
 import { AppHeader } from "@/components/AppHeader";
 import { useAuth } from "@/hooks/useAuth";
@@ -112,6 +112,14 @@ const Index = () => {
     const v = (profile?.first_name ?? "").trim();
     return v.length ? v : "là";
   }, [profile?.first_name]);
+
+  const greetingLine = useMemo(() => {
+    const hour = new Date().getHours();
+    const name = firstName === "là" ? "" : `, ${firstName}`;
+    if (hour < 12) return `Bonjour${name} ☀️`;
+    if (hour < 18) return `Bon après-midi${name}`;
+    return `Bonsoir${name}`;
+  }, [firstName]);
 
   const store = useMemo(() => {
     const storeId = (profile?.store_id ?? "").trim();
@@ -482,7 +490,7 @@ const Index = () => {
     <div className="min-h-dvh bg-background text-foreground">
       {/* Header */}
       <AppHeader
-        title="NovaRetail - Smart Action Board"
+        title={authLoading ? "Chargement…" : greetingLine}
         subtitle={new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
         left={<SidebarTrigger className="mt-0.5" />}
         right={
@@ -509,13 +517,6 @@ const Index = () => {
             className="flex items-center justify-between gap-4 mb-4"
           >
             <div className="min-w-0">
-              <h1 className="text-lg font-semibold text-foreground">
-                {authLoading ? (
-                  <span className="inline-block h-5 w-28 rounded bg-secondary animate-pulse" />
-                ) : (
-                  <>Bonjour {firstName}</>
-                )}
-              </h1>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={`${activeStoreLabel}:${headerWeatherLabel.kind}`}
@@ -526,7 +527,7 @@ const Index = () => {
                 >
                   {isSiege
                     ? "Vue d'ensemble de l'activité de vos magasins."
-                    : briefLine(briefRole as UserRole, headerWeatherLabel.kind)}
+                    : briefIntro(briefRole as UserRole)}
                 </motion.p>
               </AnimatePresence>
             </div>
