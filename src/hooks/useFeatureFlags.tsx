@@ -15,15 +15,15 @@ export interface FeatureFlags {
 }
 
 const defaultFlags: FeatureFlags = {
-  feature_weather: true,
-  feature_delegation: true,
-  feature_brief: true,
-  feature_business_impact: true,
-  feature_time_estimate: true,
-  feature_progression: true,
+  feature_weather: false,
+  feature_delegation: false,
+  feature_brief: false,
+  feature_business_impact: false,
+  feature_time_estimate: false,
+  feature_progression: false,
   feature_reject_comment: false,
-  feature_history: true,
-  in_app_notifications_enabled: true,
+  feature_history: false,
+  in_app_notifications_enabled: false,
 };
 
 export function useFeatureFlags() {
@@ -46,15 +46,15 @@ export function useFeatureFlags() {
 
       if (data) {
         setFlags({
-          feature_weather: data.feature_weather ?? true,
-          feature_delegation: data.feature_delegation ?? true,
-          feature_brief: data.feature_brief ?? true,
-          feature_business_impact: data.feature_business_impact ?? true,
-          feature_time_estimate: data.feature_time_estimate ?? true,
-          feature_progression: data.feature_progression ?? true,
+          feature_weather: data.feature_weather ?? false,
+          feature_delegation: data.feature_delegation ?? false,
+          feature_brief: data.feature_brief ?? false,
+          feature_business_impact: data.feature_business_impact ?? false,
+          feature_time_estimate: data.feature_time_estimate ?? false,
+          feature_progression: data.feature_progression ?? false,
           feature_reject_comment: data.feature_reject_comment ?? false,
-          feature_history: data.feature_history ?? true,
-          in_app_notifications_enabled: data.in_app_notifications_enabled ?? true,
+          feature_history: data.feature_history ?? false,
+          in_app_notifications_enabled: data.in_app_notifications_enabled ?? false,
         });
       }
     } catch (e) {
