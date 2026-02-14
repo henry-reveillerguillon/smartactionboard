@@ -138,11 +138,6 @@ const ActionDetailInline = ({
             </div>
           </section>
 
-          <section className="flex items-center gap-3 bg-muted/50 rounded-xl px-3 py-2.5 border border-border">
-            <Database className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-            <span className="text-xs text-muted-foreground">Source :</span>
-            <span className="text-xs font-medium text-foreground">{dataSource}</span>
-          </section>
 
           {rejectReason && (
             <section className="flex items-start gap-3 bg-destructive/5 rounded-xl p-3 border border-destructive/20">

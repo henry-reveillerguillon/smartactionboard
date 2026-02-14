@@ -148,12 +148,6 @@ const ActionDetail = ({
             </div>
           </section>
 
-          {/* Data source */}
-          <section className="flex items-center gap-3 bg-muted/50 rounded-xl px-4 py-3 border border-border">
-            <Database className="w-4 h-4 text-muted-foreground shrink-0" />
-            <span className="text-xs text-muted-foreground">Source :</span>
-            <span className="text-xs font-medium text-foreground">{dataSource}</span>
-          </section>
 
           {rejectReason && (
             <section className="flex items-start gap-3 bg-destructive/5 rounded-xl p-4 border border-destructive/20">
