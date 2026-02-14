@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { UserRound, ChevronRight, Clock, RefreshCw, Users, User, Info, AlertTriangle, AlertCircle, Minus } from "lucide-react";
 import { type WeatherKind } from "@/components/WeatherCitySelect";
 import { WeatherPill } from "@/components/WeatherPill";
@@ -630,28 +631,32 @@ const Index = () => {
                     </div>
 
                     {/* Légende priorités */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <div className="flex items-start gap-2.5 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2">
-                        <AlertTriangle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-xs font-semibold text-destructive">Urgent</p>
-                          <p className="text-[11px] text-muted-foreground leading-snug">Fort impact CA, à traiter immédiatement</p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2">
-                        <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">Opportunité</p>
-                          <p className="text-[11px] text-muted-foreground leading-snug">Gain potentiel à saisir dans la journée</p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-2.5 rounded-lg border border-border bg-muted/50 px-3 py-2">
-                        <Minus className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-xs font-semibold text-foreground">Opérationnel</p>
-                          <p className="text-[11px] text-muted-foreground leading-snug">Tâche courante à intégrer au fil de la journée</p>
-                        </div>
-                      </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] text-muted-foreground mr-0.5">Priorité :</span>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="inline-flex items-center gap-1 rounded-md bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive cursor-default">
+                            <AlertTriangle className="w-3 h-3" /> Urgent
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom" className="text-xs max-w-[200px]">Fort impact CA, à traiter immédiatement</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400 cursor-default">
+                            <AlertCircle className="w-3 h-3" /> Opportunité
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom" className="text-xs max-w-[200px]">Gain potentiel à saisir dans la journée</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground cursor-default">
+                            <Minus className="w-3 h-3" /> Opérationnel
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom" className="text-xs max-w-[200px]">Tâche courante à intégrer au fil de la journée</TooltipContent>
+                      </Tooltip>
                     </div>
 
                     {/* Action cards */}
