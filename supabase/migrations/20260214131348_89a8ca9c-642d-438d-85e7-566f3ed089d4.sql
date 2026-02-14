@@ -1,0 +1,1 @@
+ALTER TABLE public.actions ADD COLUMN IF NOT EXISTS priority text NOT NULL DEFAULT 'normal';

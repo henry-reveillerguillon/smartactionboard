@@ -40,7 +40,7 @@ export interface Action {
   revenue_impact?: number;
   estimated_minutes?: number;
   day?: string; // YYYY-MM-DD
-  source?: 'seed' | 'ai';
+  source?: 'seed' | 'ai' | 'template';
   completed_at?: string;
   created_at?: string;
   updated_at?: string;
