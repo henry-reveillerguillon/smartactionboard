@@ -196,33 +196,6 @@ export type Database = {
         }
         Relationships: []
       }
-      role_requests: {
-        Row: {
-          created_at: string
-          id: string
-          requested_role: Database["public"]["Enums"]["app_role"]
-          status: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          requested_role: Database["public"]["Enums"]["app_role"]
-          status?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          requested_role?: Database["public"]["Enums"]["app_role"]
-          status?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       store_memberships: {
         Row: {
           created_at: string
@@ -274,27 +247,6 @@ export type Database = {
           id?: string
           label?: string
           updated_at?: string
-        }
-        Relationships: []
-      }
-      user_directory: {
-        Row: {
-          created_at: string
-          display_name: string | null
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          display_name?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          display_name?: string | null
-          updated_at?: string
-          user_id?: string
         }
         Relationships: []
       }
