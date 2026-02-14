@@ -66,18 +66,18 @@ serve(async (req) => {
       return json(403, { error: "Forbidden" });
     }
 
-    // 2) requester can only manage roles for users in their team
-    const { data: membership, error: membershipErr } = await admin
-      .from("store_memberships")
-      .select("id")
-      .eq("manager_user_id", requesterId)
-      .eq("member_user_id", targetUserId)
-      .maybeSingle();
-    if (membershipErr) {
-      console.error("assign-user-role: membership check failed", membershipErr);
+    // 2) requester can only manage roles for users in their own store (via profiles.store_id)
+    const [requesterProfile, targetProfile] = await Promise.all([
+      admin.from("profiles").select("store_id").eq("user_id", requesterId).maybeSingle(),
+      admin.from("profiles").select("store_id").eq("user_id", targetUserId).maybeSingle(),
+    ]);
+    if (requesterProfile.error || targetProfile.error) {
+      console.error("assign-user-role: profile fetch failed", requesterProfile.error, targetProfile.error);
       return json(500, { error: "Failed to verify team membership" });
     }
-    if (!membership) {
+    const requesterStoreId = requesterProfile.data?.store_id;
+    const targetStoreId = targetProfile.data?.store_id;
+    if (!requesterStoreId || !targetStoreId || requesterStoreId !== targetStoreId) {
       return json(403, { error: "Forbidden" });
     }
 

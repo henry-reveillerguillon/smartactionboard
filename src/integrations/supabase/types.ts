@@ -196,33 +196,6 @@ export type Database = {
         }
         Relationships: []
       }
-      store_memberships: {
-        Row: {
-          created_at: string
-          id: string
-          manager_user_id: string
-          member_user_id: string
-          store_id: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          manager_user_id: string
-          member_user_id: string
-          store_id: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          manager_user_id?: string
-          member_user_id?: string
-          store_id?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       stores: {
         Row: {
           brief_time: string
@@ -343,10 +316,6 @@ export type Database = {
       get_user_store_id: { Args: { _user_id: string }; Returns: string }
       is_manager: { Args: { _user_id: string }; Returns: boolean }
       is_siege: { Args: { _user_id: string }; Returns: boolean }
-      is_store_member: {
-        Args: { _manager_user_id: string; _store_id: string; _user_id: string }
-        Returns: boolean
-      }
     }
     Enums: {
       app_role: "manager" | "equipe" | "siege"
