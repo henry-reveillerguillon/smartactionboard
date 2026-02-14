@@ -1,5 +1,5 @@
 // Lovable Cloud backend function: list users with no store assigned.
-// Security: requires a valid user JWT and checks the caller is a manager.
+// Security: requires a valid user JWT and checks the caller is a manager or siege.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
@@ -9,7 +9,6 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -31,7 +30,6 @@ Deno.serve(async (req) => {
     });
   }
 
-  // User-scoped client (to authenticate the caller)
   const authHeader = req.headers.get("Authorization") ?? "";
   if (!authHeader.startsWith("Bearer ")) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -55,29 +53,26 @@ Deno.serve(async (req) => {
 
   const callerId = authData.user.id;
 
-  // Service client (bypass RLS) — we still enforce our own access checks.
   const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
   });
 
-  // Verify caller is manager
-  const { data: isManager, error: isManagerError } = await serviceClient
-    .rpc("is_manager", { _user_id: callerId });
-  if (isManagerError) {
-    console.error("is_manager check failed", isManagerError);
-    return new Response(JSON.stringify({ error: isManagerError.message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
-  if (!isManager) {
+  // Verify caller is manager OR siege
+  const [managerCheck, siegeCheck] = await Promise.all([
+    serviceClient.rpc("is_manager", { _user_id: callerId }),
+    serviceClient.rpc("is_siege", { _user_id: callerId }),
+  ]);
+
+  const isManager = managerCheck.data === true;
+  const isSiege = siegeCheck.data === true;
+
+  if (!isManager && !isSiege) {
     return new Response(JSON.stringify({ error: "Forbidden" }), {
       status: 403,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
-  // Fetch users with no store assigned (excluding the caller)
   const { data: unassignedUsers, error: fetchError } = await serviceClient
     .from("profiles")
     .select("user_id, display_name")
@@ -92,8 +87,6 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-
-  console.log(`Found ${unassignedUsers?.length ?? 0} unassigned users`);
 
   return new Response(JSON.stringify({ users: unassignedUsers ?? [] }), {
     status: 200,
