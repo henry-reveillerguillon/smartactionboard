@@ -35,7 +35,7 @@ const Profile = () => {
   const [signingOut, setSigningOut] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const roleLabel = role === "manager" ? "Manager" : "Équipe";
+  const roleLabel = role === "manager" ? "Manager" : role === "siege" ? "Siège" : "Équipe";
 
   const store = useMemo(() => {
     const storeId = (profile?.store_id ?? "").trim();
