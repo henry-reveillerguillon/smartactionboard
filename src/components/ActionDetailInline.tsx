@@ -74,7 +74,7 @@ const ActionDetailInline = ({
           </div>
 
           <h3 className="text-lg font-bold leading-tight text-foreground">{action.title}</h3>
-          <p className="text-sm text-muted-foreground mt-1 leading-relaxed"><span>{config.label} · </span>{action.subtitle}</p>
+          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{action.subtitle}</p>
         </div>
 
         <Separator />
@@ -127,6 +127,17 @@ const ActionDetailInline = ({
                 <h4 className="text-sm font-semibold text-foreground mb-1">Que faire ?</h4>
                 <p className="text-sm text-muted-foreground leading-relaxed">{action.instruction}</p>
               </div>
+            </div>
+          </section>
+
+          {/* Data source */}
+          <section className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${config.bgColor} border border-transparent`}>
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0`}>
+              <CategoryIcon className={`w-4 h-4 ${config.color}`} />
+            </div>
+            <div>
+              <p className="text-[11px] text-muted-foreground font-medium">Source de données</p>
+              <p className={`text-sm font-semibold ${config.color}`}>{config.label}</p>
             </div>
           </section>
 
