@@ -1,6 +1,7 @@
 import { Home, BarChart3, User, Users, Store, Bell, Building2 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useUserRole } from "@/hooks/useUserRole";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useUnreadNotificationsCount } from "@/hooks/useNotifications";
@@ -28,10 +29,11 @@ export function AppSidebar() {
   const { role, loading } = useUserRole();
   const { isMobile, setOpenMobile } = useSidebar();
   const { count: unreadCount } = useUnreadNotificationsCount();
+  const { flags: featureFlags } = useFeatureFlags();
 
   const navItems: MenuItem[] = [
     { title: "Tableau de bord", url: "/", icon: Home, show: true },
-    { title: !loading && role === "siege" ? "Performance réseau" : "Performance", url: "/stats", icon: BarChart3, show: true },
+    { title: !loading && role === "siege" ? "Performance réseau" : "Performance", url: "/stats", icon: BarChart3, show: featureFlags.feature_history },
     { title: "Notifications", url: "/notifications", icon: Bell, show: true },
     { title: "Profil", url: "/profile", icon: User, show: true },
   ];
