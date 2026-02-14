@@ -127,7 +127,7 @@ const Profile = () => {
         right={null}
       />
 
-      <main className="px-5 py-6 space-y-4 max-w-2xl mx-auto">
+      <main className="px-5 py-6 space-y-5 max-w-2xl mx-auto">
         <motion.section
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
