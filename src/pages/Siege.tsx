@@ -98,6 +98,7 @@ export default function Siege() {
       if (error) throw error;
       return (data ?? []) as StoreRow[];
     },
+    refetchInterval: 5 * 60 * 1000,
   });
 
   const profilesQuery = useQuery({
@@ -109,6 +110,7 @@ export default function Siege() {
       if (error) throw error;
       return (data ?? []) as ProfileRow[];
     },
+    refetchInterval: 5 * 60 * 1000,
   });
 
   const actionsQuery = useQuery({
@@ -121,6 +123,7 @@ export default function Siege() {
       if (error) throw error;
       return (data ?? []) as ActionRow[];
     },
+    refetchInterval: 5 * 60 * 1000,
   });
 
   const weekActionsQuery = useQuery({
@@ -134,6 +137,7 @@ export default function Siege() {
       if (error) throw error;
       return (data ?? []) as ActionRow[];
     },
+    refetchInterval: 5 * 60 * 1000,
   });
 
   const stores = storesQuery.data ?? [];
