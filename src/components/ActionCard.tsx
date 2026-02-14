@@ -90,11 +90,6 @@ const ActionCard = ({
             {priorityConf.label}
           </Badge>
 
-          <Badge variant="secondary" className={`${badgeSizeCard} ${config.bgColor} ${config.color} border-0`}>
-            <CategoryIcon className="w-3 h-3" />
-            {config.label}
-          </Badge>
-
 
           {isDelegated && action.status !== 'delegated' && (
             <Badge variant="outline" className={`${badgeSizeCard} border-primary/30 text-primary bg-primary/5`}>

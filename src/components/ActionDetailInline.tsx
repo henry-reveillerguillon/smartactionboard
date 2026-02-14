@@ -61,10 +61,6 @@ const ActionDetailInline = ({
                 <PriorityIcon className="w-3.5 h-3.5" />
                 {priorityConf.label}
               </Badge>
-              <Badge variant="secondary" className={`${badgeSizeDetail} ${config.bgColor} ${config.color} border-0`}>
-                <CategoryIcon className="w-3.5 h-3.5" />
-                {config.label}
-              </Badge>
               {isDelegated && action.status !== 'delegated' && (
                 <Badge variant="outline" className={`${badgeSizeDetail} border-primary/30 text-primary bg-primary/5`}>
                   <Users className="w-3.5 h-3.5" />
@@ -78,7 +74,7 @@ const ActionDetailInline = ({
           </div>
 
           <h3 className="text-lg font-bold leading-tight text-foreground">{action.title}</h3>
-          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{action.subtitle}</p>
+          <p className="text-sm text-muted-foreground mt-1 leading-relaxed"><span>{config.label} · </span>{action.subtitle}</p>
         </div>
 
         <Separator />
