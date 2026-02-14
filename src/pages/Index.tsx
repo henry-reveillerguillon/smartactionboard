@@ -393,6 +393,11 @@ const Index = () => {
     if (!authLoading && !user) navigate("/auth");
   }, [authLoading, navigate, user]);
 
+  // Siege users are redirected to their dedicated dashboard
+  useEffect(() => {
+    if (!roleLoading && role === "siege") navigate("/siege", { replace: true });
+  }, [roleLoading, role, navigate]);
+
   // Auto-generate tasks on first load if none exist for today
   useEffect(() => {
     if (actionsLoading || autoGenTriggered || generating) return;

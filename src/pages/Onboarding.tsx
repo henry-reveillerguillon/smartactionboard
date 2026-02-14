@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -18,11 +18,19 @@ const onboardingSchema = z
   .object({
     firstName: z.string().trim().min(1, "Le prénom est requis").max(30, "30 caractères max"),
     lastName: z.string().trim().min(1, "Le nom est requis").max(30, "30 caractères max"),
-    storeId: z.string().trim().min(1, "Choisis un magasin"),
+    storeId: z.string().trim().optional().default(""),
     role: z.enum(["manager", "equipe", "siege"]).default("equipe"),
     managerInviteCode: z.string().trim().max(80).optional(),
   })
   .superRefine((val, ctx) => {
+    // Store is required for non-siege roles
+    if (val.role !== "siege" && (!val.storeId || val.storeId.trim().length === 0)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Choisis un magasin",
+        path: ["storeId"],
+      });
+    }
     if (val.role === "manager" || val.role === "siege") {
       const code = (val.managerInviteCode ?? "").trim();
       if (!code) {
@@ -37,10 +45,10 @@ const onboardingSchema = z
 
 type OnboardingValues = z.infer<typeof onboardingSchema>;
 
-const steps = [
+const allSteps = [
   { id: "identity", label: "Identité", icon: User },
-  { id: "store", label: "Magasin", icon: Store },
   { id: "role", label: "Rôle", icon: Shield },
+  { id: "store", label: "Magasin", icon: Store },
 ] as const;
 
 export default function Onboarding() {
@@ -66,6 +74,14 @@ export default function Onboarding() {
     mode: "onSubmit",
   });
 
+  const watchedRole = form.watch("role");
+
+  // Siege users skip the store step
+  const steps = useMemo(() => {
+    if (watchedRole === "siege") return allSteps.filter((s) => s.id !== "store");
+    return allSteps;
+  }, [watchedRole]);
+
   const storesQuery = useQuery({
     queryKey: ["stores", "onboarding"],
     queryFn: async () => {
@@ -88,16 +104,22 @@ export default function Onboarding() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile, prefRole]);
 
+  // Clamp step if steps array shrinks (e.g. switching to siege removes store step)
+  useEffect(() => {
+    if (step >= steps.length) setStep(steps.length - 1);
+  }, [steps.length, step]);
+
   if (!loading && !user) {
     return <Navigate to="/auth" replace />;
   }
 
   const isSubmitting = form.formState.isSubmitting;
+  const currentStepId = steps[step]?.id;
 
   const canAdvance = () => {
     const values = form.getValues();
-    if (step === 0) return values.firstName.trim().length > 0 && values.lastName.trim().length > 0;
-    if (step === 1) return values.storeId.trim().length > 0;
+    if (currentStepId === "identity") return values.firstName.trim().length > 0 && values.lastName.trim().length > 0;
+    if (currentStepId === "store") return values.storeId.trim().length > 0;
     return true;
   };
 
@@ -108,6 +130,8 @@ export default function Onboarding() {
   const prevStep = () => {
     if (step > 0) setStep(step - 1);
   };
+
+  // (step clamping moved above early return)
 
   const onSubmit = async (values: OnboardingValues) => {
     if (!user) return;
@@ -123,16 +147,20 @@ export default function Onboarding() {
       return;
     }
 
-    const payload = {
-      user_id: user.id,
-      first_name: values.firstName.trim(),
-      last_name: values.lastName.trim(),
-      store_id: values.storeId.trim(),
-    };
+    const storeId = values.role !== "siege" ? values.storeId.trim() : null;
 
     const write = existingProfile
-      ? supabase.from("profiles").update(payload).eq("user_id", user.id)
-      : supabase.from("profiles").insert(payload);
+      ? supabase.from("profiles").update({
+          first_name: values.firstName.trim(),
+          last_name: values.lastName.trim(),
+          store_id: storeId,
+        }).eq("user_id", user.id)
+      : supabase.from("profiles").insert({
+          user_id: user.id,
+          first_name: values.firstName.trim(),
+          last_name: values.lastName.trim(),
+          store_id: storeId,
+        });
 
     const { error: writeError } = await write;
     if (writeError) {
@@ -167,7 +195,13 @@ export default function Onboarding() {
     await refreshProfile();
 
     toast({ title: "C'est bon", description: "Profil enregistré." });
-    navigate(from || "/", { replace: true });
+
+    // Siege users go to their dashboard
+    if (values.role === "siege") {
+      navigate("/siege", { replace: true });
+    } else {
+      navigate(from || "/", { replace: true });
+    }
   };
 
   const firstName = form.watch("firstName");
@@ -194,14 +228,14 @@ export default function Onboarding() {
             <Sparkles className="w-7 h-7 text-primary" />
           </div>
           <h1 className="text-2xl font-bold text-foreground">
-            {step === 0 && "Bienvenue sur NovaRetail"}
-            {step === 1 && `Ravi de te connaître, ${firstName || "…"}`}
-            {step === 2 && "Dernière étape"}
+            {currentStepId === "identity" && "Bienvenue sur NovaRetail"}
+            {currentStepId === "role" && `Ravi de te connaître, ${firstName || "…"}`}
+            {currentStepId === "store" && "Dernière étape"}
           </h1>
           <p className="text-sm text-muted-foreground mt-1.5 max-w-xs mx-auto">
-            {step === 0 && "Dis-nous qui tu es pour personnaliser ton expérience."}
-            {step === 1 && "Quel magasin souhaites-tu suivre ?"}
-            {step === 2 && "Choisis ton rôle pour adapter l'interface."}
+            {currentStepId === "identity" && "Dis-nous qui tu es pour personnaliser ton expérience."}
+            {currentStepId === "role" && "Choisis ton rôle pour adapter l'interface."}
+            {currentStepId === "store" && "Quel magasin souhaites-tu suivre ?"}
           </p>
         </motion.div>
 
@@ -237,9 +271,9 @@ export default function Onboarding() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <AnimatePresence mode="wait">
-                {step === 0 && (
+                {currentStepId === "identity" && (
                   <motion.div
-                    key="step-0"
+                    key="step-identity"
                     initial={{ opacity: 0, x: 30 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -30 }}
@@ -290,56 +324,9 @@ export default function Onboarding() {
                   </motion.div>
                 )}
 
-                {step === 1 && (
+                {currentStepId === "role" && (
                   <motion.div
-                    key="step-1"
-                    initial={{ opacity: 0, x: 30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -30 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <FormField
-                      control={form.control}
-                      name="storeId"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Magasin de référence</FormLabel>
-                          <Select
-                            value={field.value}
-                            onValueChange={(v) => field.onChange(v)}
-                            disabled={storesQuery.isLoading || storesQuery.isError}
-                          >
-                            <FormControl>
-                              <SelectTrigger className="h-12 text-base">
-                                <SelectValue
-                                  placeholder={
-                                    storesQuery.isLoading
-                                      ? "Chargement…"
-                                      : storesQuery.isError
-                                        ? "Erreur de chargement"
-                                        : "Choisir un magasin"
-                                  }
-                                />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {(storesQuery.data ?? []).map((s) => (
-                                <SelectItem key={s.id} value={s.id}>
-                                  {s.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </motion.div>
-                )}
-
-                {step === 2 && (
-                  <motion.div
-                    key="step-2"
+                    key="step-role"
                     initial={{ opacity: 0, x: 30 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -30 }}
@@ -388,7 +375,7 @@ export default function Onboarding() {
                       )}
                     />
 
-                    {(form.watch("role") === "manager" || form.watch("role") === "siege") && (
+                    {(watchedRole === "manager" || watchedRole === "siege") && (
                       <motion.div
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
@@ -416,6 +403,53 @@ export default function Onboarding() {
                         />
                       </motion.div>
                     )}
+                  </motion.div>
+                )}
+
+                {currentStepId === "store" && (
+                  <motion.div
+                    key="step-store"
+                    initial={{ opacity: 0, x: 30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -30 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <FormField
+                      control={form.control}
+                      name="storeId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Magasin de référence</FormLabel>
+                          <Select
+                            value={field.value}
+                            onValueChange={(v) => field.onChange(v)}
+                            disabled={storesQuery.isLoading || storesQuery.isError}
+                          >
+                            <FormControl>
+                              <SelectTrigger className="h-12 text-base">
+                                <SelectValue
+                                  placeholder={
+                                    storesQuery.isLoading
+                                      ? "Chargement…"
+                                      : storesQuery.isError
+                                        ? "Erreur de chargement"
+                                        : "Choisir un magasin"
+                                  }
+                                />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {(storesQuery.data ?? []).map((s) => (
+                                <SelectItem key={s.id} value={s.id}>
+                                  {s.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>
