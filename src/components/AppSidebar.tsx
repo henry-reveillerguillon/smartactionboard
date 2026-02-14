@@ -1,9 +1,11 @@
-import { Home, BarChart3, User, Users, Store, Bell, Building2 } from "lucide-react";
+import { Home, BarChart3, User, Users, Store, Bell, Building2, LogOut, Sparkles } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { useAuth } from "@/hooks/useAuth";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUnreadNotificationsCount } from "@/hooks/useNotifications";
 
 import {
@@ -15,6 +17,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar";
 
@@ -23,19 +26,61 @@ type MenuItem = {
   url: string;
   icon: typeof Home;
   show?: boolean;
+  badge?: number;
 };
+
+function NavItem({
+  item,
+  closeOnMobile,
+}: {
+  item: MenuItem;
+  closeOnMobile: () => void;
+}) {
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild>
+        <NavLink
+          to={item.url}
+          end={item.url === "/"}
+          onClick={closeOnMobile}
+          className="group/nav flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-sidebar-foreground/70 transition-all duration-200 hover:bg-primary/8 hover:text-sidebar-foreground"
+          activeClassName="bg-primary/10 text-primary font-semibold shadow-[inset_3px_0_0_0_hsl(var(--primary))] hover:bg-primary/12"
+        >
+          <item.icon className="h-[18px] w-[18px] shrink-0 transition-colors" />
+          <span className="flex-1 truncate">{item.title}</span>
+          {(item.badge ?? 0) > 0 && (
+            <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+              {item.badge! > 99 ? "99+" : item.badge}
+            </span>
+          )}
+        </NavLink>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+}
 
 export function AppSidebar() {
   const { role, loading } = useUserRole();
   const { isMobile, setOpenMobile } = useSidebar();
   const { count: unreadCount } = useUnreadNotificationsCount();
   const { flags: featureFlags } = useFeatureFlags();
+  const { user, profile } = useAuth();
+
+  const avatarUrl = (profile as any)?.avatar_url as string | null;
+  const displayName = (() => {
+    const fn = (profile?.first_name ?? "").trim();
+    if (fn) return fn;
+    return user?.email?.split("@")[0] ?? "Profil";
+  })();
+  const initials = [profile?.first_name, profile?.last_name]
+    .filter(Boolean)
+    .map((n) => n!.charAt(0).toUpperCase())
+    .join("") || (user?.email?.charAt(0).toUpperCase() ?? "?");
 
   const navItems: MenuItem[] = [
     { title: "Tableau de bord", url: "/", icon: Home, show: true },
     { title: !loading && role === "siege" ? "Performance réseau" : "Performance", url: "/stats", icon: BarChart3, show: featureFlags.feature_history },
-    { title: "Notifications", url: "/notifications", icon: Bell, show: true },
-    { title: "Profil", url: "/profile", icon: User, show: true },
+    { title: "Notifications", url: "/notifications", icon: Bell, show: true, badge: unreadCount },
   ];
 
   const managerItems: MenuItem[] = [
@@ -65,102 +110,102 @@ export function AppSidebar() {
     if (isMobile) setOpenMobile(false);
   };
 
+  const roleLabel = role === "siege" ? "Siège" : role === "manager" ? "Manager" : "Équipe";
+
   return (
     <Sidebar collapsible="offcanvas">
-      <SidebarContent>
+      <SidebarContent className="px-3 pt-6">
+        {/* Brand header */}
+        <div className="mb-6 flex items-center gap-2.5 px-3">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+            <Sparkles className="h-4 w-4 text-primary-foreground" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-sidebar-foreground tracking-tight">NovaRetail</p>
+            <p className="text-[10px] font-medium uppercase tracking-widest text-sidebar-foreground/40">Smart Actions</p>
+          </div>
+        </div>
+
         <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40">
+            Principal
+          </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="space-y-0.5">
               {navItems
                 .filter((i) => i.show)
                 .map((item) => (
-                  <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton asChild>
-                      <NavLink
-                        to={item.url}
-                        end={item.url === "/"}
-                        onClick={closeOnMobile}
-                        className="hover:bg-sidebar-accent/60"
-                        activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                      >
-                        <item.icon className="h-4 w-4" />
-                        <span className="flex-1">{item.title}</span>
-                        {item.url === "/notifications" && unreadCount > 0 ? (
-                          <Badge variant="secondary">{unreadCount > 99 ? "99+" : unreadCount}</Badge>
-                        ) : null}
-                      </NavLink>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  <NavItem key={item.url} item={item} closeOnMobile={closeOnMobile} />
                 ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {showManagerGroup ? (
+        {showManagerGroup && (
           <>
-            <Separator className="my-2" />
+            <div className="my-3 mx-3">
+              <Separator className="bg-sidebar-border/60" />
+            </div>
             <SidebarGroup>
-              <SidebarGroupLabel className="flex items-center justify-between">
-                <span>Manager</span>
+              <SidebarGroupLabel className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40">
+                Manager
               </SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu>
+                <SidebarMenu className="space-y-0.5">
                   {managerItems
                     .filter((i) => i.show)
                     .map((item) => (
-                      <SidebarMenuItem key={item.url}>
-                        <SidebarMenuButton asChild>
-                          <NavLink
-                            to={item.url}
-                            onClick={closeOnMobile}
-                            className="hover:bg-sidebar-accent/60"
-                            activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                          >
-                            <item.icon className="h-4 w-4" />
-                            <span>{item.title}</span>
-                          </NavLink>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
+                      <NavItem key={item.url} item={item} closeOnMobile={closeOnMobile} />
                     ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
           </>
-        ) : null}
+        )}
 
-        {showSiegeGroup ? (
+        {showSiegeGroup && (
           <>
-            <Separator className="my-2" />
+            <div className="my-3 mx-3">
+              <Separator className="bg-sidebar-border/60" />
+            </div>
             <SidebarGroup>
-              <SidebarGroupLabel className="flex items-center justify-between">
-                <span>Siège</span>
+              <SidebarGroupLabel className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40">
+                Siège
               </SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu>
+                <SidebarMenu className="space-y-0.5">
                   {siegeItems
                     .filter((i) => i.show)
                     .map((item) => (
-                      <SidebarMenuItem key={item.url}>
-                        <SidebarMenuButton asChild>
-                          <NavLink
-                            to={item.url}
-                            onClick={closeOnMobile}
-                            className="hover:bg-sidebar-accent/60"
-                            activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                          >
-                            <item.icon className="h-4 w-4" />
-                            <span>{item.title}</span>
-                          </NavLink>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
+                      <NavItem key={item.url} item={item} closeOnMobile={closeOnMobile} />
                     ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
           </>
-        ) : null}
+        )}
       </SidebarContent>
+
+      {/* User footer */}
+      <SidebarFooter className="border-t border-sidebar-border/60 p-3">
+        <NavLink
+          to="/profile"
+          onClick={closeOnMobile}
+          className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-all duration-200 hover:bg-primary/8"
+          activeClassName="bg-primary/10"
+        >
+          <Avatar className="h-8 w-8 border border-sidebar-border">
+            <AvatarImage src={avatarUrl ?? undefined} alt={displayName} />
+            <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-sidebar-foreground truncate">{displayName}</p>
+            <p className="text-[11px] text-sidebar-foreground/50">{roleLabel}</p>
+          </div>
+        </NavLink>
+      </SidebarFooter>
     </Sidebar>
   );
 }
