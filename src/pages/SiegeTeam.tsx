@@ -12,6 +12,7 @@ import {
   Shield,
   Search,
 } from "lucide-react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { AppHeader } from "@/components/AppHeader";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
@@ -267,14 +268,7 @@ export default function SiegeTeam() {
         subtitle={`${totalAssigned} assigné${totalAssigned !== 1 ? "s" : ""} · ${totalUnassigned} disponible${totalUnassigned !== 1 ? "s" : ""}`}
         left={<SidebarTrigger className="mt-0.5" />}
         right={
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={refetchAll}
-            disabled={loading}
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-          </Button>
+          <RefreshButton onClick={refetchAll} loading={loading} />
         }
       />
 

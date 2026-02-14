@@ -622,8 +622,8 @@ const Index = () => {
                           disabled={generating}
                           onClick={() => void generateActions()}
                         >
-                          <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${generating ? "animate-spin" : ""}`} />
-                          {generating ? "Génération…" : "Actualiser"}
+                          <RefreshCw className={`w-3.5 h-3.5 ${generating ? "animate-spin" : ""}`} />
+                          <span className="ml-1.5">{generating ? "Génération…" : "Actualiser"}</span>
                         </Button>
                       </div>
                     </div>
