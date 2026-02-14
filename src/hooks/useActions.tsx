@@ -58,6 +58,7 @@ export const useActions = () => {
     const actionsToInsert = initialActions.map(action => ({
       user_id: user.id,
       category: action.category,
+      priority: action.priority ?? 'normal',
       title: action.title,
       subtitle: action.subtitle,
       reason: action.reason,
@@ -82,6 +83,7 @@ export const useActions = () => {
     id: dbAction.id,
     user_id: dbAction.user_id,
     category: dbAction.category as ActionCategory,
+    priority: dbAction.priority ?? 'normal',
     title: dbAction.title,
     subtitle: dbAction.subtitle,
     reason: dbAction.reason,

@@ -7,9 +7,11 @@ const corsHeaders = {
 };
 
 type ActionCategory = "STOCK" | "CLIENT" | "MERCH";
+type ActionPriority = "critical" | "important" | "normal";
 
 interface ActionTemplate {
   category: ActionCategory;
+  priority: ActionPriority;
   title: string;
   subtitle: string;
   reason: string;
@@ -24,6 +26,7 @@ interface ActionTemplate {
 const STOCK_TEMPLATES: ActionTemplate[] = [
   {
     category: "STOCK",
+    priority: "critical",
     title: "Réapprovisionner les jeans slim T38",
     subtitle: "Plus que 2 unités, top 5 des ventes cette semaine",
     reason: "Ce modèle est notre meilleure vente cette semaine avec 14 pièces vendues. Il ne reste que 2 unités en taille 38, la taille la plus demandée. Sans réassort, on risque de perdre des ventes dès demain.",
@@ -34,6 +37,7 @@ const STOCK_TEMPLATES: ActionTemplate[] = [
   },
   {
     category: "STOCK",
+    priority: "critical",
     title: "Vérifier le stock des chemises blanches",
     subtitle: "Stock critique : il ne reste que 3 unités, vente moyenne de 2/jour",
     reason: "Au rythme actuel, vous serez en rupture dans 1,5 jour. Ce produit représente 1 200€ de CA mensuel.",
@@ -44,6 +48,7 @@ const STOCK_TEMPLATES: ActionTemplate[] = [
   },
   {
     category: "STOCK",
+    priority: "important",
     title: "Contrôler le stock accessoires été",
     subtitle: "Saison haute : anticiper les ruptures sur les lunettes de soleil",
     reason: "Les ventes d'accessoires été augmentent de 40% cette période. Les lunettes de soleil ont un taux de rotation élevé et représentent 800€ de CA hebdomadaire.",
@@ -54,6 +59,7 @@ const STOCK_TEMPLATES: ActionTemplate[] = [
   },
   {
     category: "STOCK",
+    priority: "critical",
     title: "Réassortir les baskets blanches T40-42",
     subtitle: "Rupture imminente sur les tailles les plus demandées",
     reason: "Les tailles 40 à 42 sont en rupture ou stock critique (1 paire restante). Ce modèle génère 650€ de CA hebdomadaire et les clients repartent sans achat faute de taille.",
@@ -67,6 +73,7 @@ const STOCK_TEMPLATES: ActionTemplate[] = [
 const CLIENT_TEMPLATES: ActionTemplate[] = [
   {
     category: "CLIENT",
+    priority: "important",
     title: "Préparer la commande de Mme Martin",
     subtitle: "Retrait Click & Collect prévu à 10h, cliente fidèle",
     reason: "Mme Martin est une cliente fidèle (12 achats cette année). Son retrait est l'occasion de lui proposer un article complémentaire qui correspond à ses goûts habituels.",
@@ -77,6 +84,7 @@ const CLIENT_TEMPLATES: ActionTemplate[] = [
   },
   {
     category: "CLIENT",
+    priority: "important",
     title: "Relancer les clients inactifs depuis 30 jours",
     subtitle: "12 clients fidèles n'ont pas acheté depuis 1 mois",
     reason: "Ces 12 clients représentaient un panier moyen de 95€. Les relancer maintenant augmente de 35% les chances de retour en magasin.",
@@ -87,6 +95,7 @@ const CLIENT_TEMPLATES: ActionTemplate[] = [
   },
   {
     category: "CLIENT",
+    priority: "critical",
     title: "Accueillir le groupe de touristes prévu à 14h",
     subtitle: "Groupe de 8 personnes signalé par le guide partenaire",
     reason: "Les groupes touristiques dépensent en moyenne 120€/personne. Un accueil soigné génère des avis positifs et du bouche-à-oreille.",
@@ -97,6 +106,7 @@ const CLIENT_TEMPLATES: ActionTemplate[] = [
   },
   {
     category: "CLIENT",
+    priority: "normal",
     title: "Traiter les 3 retours en attente",
     subtitle: "Retours non traités depuis 2 jours, risque d'insatisfaction",
     reason: "Les retours non traités dégradent l'expérience client et bloquent du stock qui pourrait être remis en rayon. 2 clients ont déjà relancé.",
@@ -110,6 +120,7 @@ const CLIENT_TEMPLATES: ActionTemplate[] = [
 const MERCH_TEMPLATES: ActionTemplate[] = [
   {
     category: "MERCH",
+    priority: "normal",
     title: "Réorganiser le rayon Bain",
     subtitle: "Ventes en baisse de 15% par rapport à la semaine dernière",
     reason: "Le rayon Bain a perdu 15% de chiffre d'affaires en une semaine. En vérifiant sur place, on constate que des étiquettes prix manquent et que la tête de gondole est désordonnée.",
@@ -120,6 +131,7 @@ const MERCH_TEMPLATES: ActionTemplate[] = [
   },
   {
     category: "MERCH",
+    priority: "important",
     title: "Déplacer le polo premium en zone chaude",
     subtitle: "Marge de 62% mais seulement 4 ventes/semaine en zone froide",
     reason: "Ce produit premium est actuellement placé en fond de magasin, une zone à faible visibilité. En le déplaçant vers l'entrée, vous pourriez multiplier les ventes par 3 et générer 540€ de CA supplémentaire/mois. Impact marge : +335€/mois.",
@@ -130,6 +142,7 @@ const MERCH_TEMPLATES: ActionTemplate[] = [
   },
   {
     category: "MERCH",
+    priority: "normal",
     title: "Mettre à jour la vitrine avec la nouvelle collection",
     subtitle: "La vitrine actuelle date de 3 semaines, les nouveautés ne sont pas visibles",
     reason: "La vitrine est le premier point de contact. Les magasins qui renouvellent leur vitrine toutes les 2 semaines voient une augmentation de 20% du trafic entrant.",
@@ -140,6 +153,7 @@ const MERCH_TEMPLATES: ActionTemplate[] = [
   },
   {
     category: "MERCH",
+    priority: "critical",
     title: "Installer le présentoir promo soldes",
     subtitle: "Soldes J-2, le présentoir n'est pas encore en place",
     reason: "Le présentoir promotionnel en entrée de magasin augmente les ventes soldées de 25% en moyenne. Il doit être prêt avant l'ouverture du jour J.",
@@ -261,6 +275,7 @@ serve(async (req) => {
       day: today,
       source: "template",
       category: t.category,
+      priority: t.priority,
       title: t.title,
       subtitle: t.subtitle,
       reason: t.reason,

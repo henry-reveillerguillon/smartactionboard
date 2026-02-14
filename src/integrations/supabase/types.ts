@@ -24,6 +24,7 @@ export type Database = {
           id: string
           instruction: string
           manager_user_id: string | null
+          priority: string
           reason: string
           revenue_impact: number | null
           scope: string
@@ -45,6 +46,7 @@ export type Database = {
           id?: string
           instruction: string
           manager_user_id?: string | null
+          priority?: string
           reason: string
           revenue_impact?: number | null
           scope?: string
@@ -66,6 +68,7 @@ export type Database = {
           id?: string
           instruction?: string
           manager_user_id?: string | null
+          priority?: string
           reason?: string
           revenue_impact?: number | null
           scope?: string
