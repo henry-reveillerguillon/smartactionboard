@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+import confetti from "canvas-confetti";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -194,14 +196,23 @@ export default function Onboarding() {
 
     await refreshProfile();
 
-    toast({ title: "C'est bon", description: "Profil enregistré." });
+    // 🎉 Confetti celebration
+    const burst = () => {
+      confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 }, zIndex: 1000 });
+      setTimeout(() => confetti({ particleCount: 50, spread: 100, origin: { y: 0.65 }, zIndex: 1000 }), 200);
+    };
+    burst();
 
-    // Siege users go to their dashboard
-    if (values.role === "siege") {
-      navigate("/siege", { replace: true });
-    } else {
-      navigate(from || "/", { replace: true });
-    }
+    toast({ title: "C'est bon 🎉", description: "Profil enregistré. Bienvenue !" });
+
+    // Small delay so the user sees the confetti before navigating
+    setTimeout(() => {
+      if (values.role === "siege") {
+        navigate("/siege", { replace: true });
+      } else {
+        navigate(from || "/", { replace: true });
+      }
+    }, 800);
   };
 
   const firstName = form.watch("firstName");
