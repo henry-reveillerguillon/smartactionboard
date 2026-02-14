@@ -139,7 +139,7 @@ const ActionDetail = ({
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="text-sm font-semibold text-foreground mb-1">Que faire ?</h3>
-                <p className="text-sm font-medium text-foreground leading-relaxed">
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   {action.instruction}
                 </p>
               </div>
