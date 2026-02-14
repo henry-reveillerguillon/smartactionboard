@@ -57,7 +57,7 @@ export default function Notifications() {
         }
       />
 
-      <main className="px-5 py-6">
+      <main className="px-4 sm:px-6 py-6">
         <Card className="rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
