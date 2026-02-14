@@ -1,5 +1,5 @@
 import {
-  Package, User, TrendingUp, AlertTriangle, Sparkles, Settings,
+  Package, User, TrendingUp, AlertTriangle, AlertCircle, Minus,
   CheckCircle2, Clock, Users, XCircle,
 } from 'lucide-react';
 import type { ActionCategory, ActionPriority, ActionStatus } from '@/types/action';
@@ -47,20 +47,20 @@ export const priorityConfig: Record<ActionPriority, {
   label: string;
   pillClass: string;
 }> = {
-  urgent: {
+  critical: {
     icon: AlertTriangle,
-    label: 'Urgence',
-    pillClass: 'bg-priority-urgent/10 text-priority-urgent border-priority-urgent/30',
+    label: 'Critique',
+    pillClass: 'bg-priority-critical/10 text-priority-critical border-priority-critical/30',
   },
-  opportunity: {
-    icon: Sparkles,
-    label: 'Opportunité',
-    pillClass: 'bg-priority-opportunity/10 text-priority-opportunity border-priority-opportunity/30',
+  important: {
+    icon: AlertCircle,
+    label: 'Important',
+    pillClass: 'bg-priority-important/10 text-priority-important border-priority-important/30',
   },
-  operational: {
-    icon: Settings,
-    label: 'Opérationnel',
-    pillClass: 'bg-priority-operational/10 text-priority-operational border-priority-operational/30',
+  normal: {
+    icon: Minus,
+    label: 'Normal',
+    pillClass: 'bg-priority-normal/10 text-priority-normal border-priority-normal/30',
   },
 };
 

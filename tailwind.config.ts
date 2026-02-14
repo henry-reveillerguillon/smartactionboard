@@ -64,9 +64,9 @@ export default {
           merch: "hsl(var(--category-merch))",
         },
         priority: {
-          urgent: "hsl(var(--priority-urgent))",
-          opportunity: "hsl(var(--priority-opportunity))",
-          operational: "hsl(var(--priority-operational))",
+          critical: "hsl(var(--priority-critical))",
+          important: "hsl(var(--priority-important))",
+          normal: "hsl(var(--priority-normal))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",

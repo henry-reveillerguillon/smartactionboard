@@ -1,7 +1,7 @@
 export type ActionCategory = 'STOCK' | 'CLIENT' | 'MERCH';
 export type ActionStatus = 'pending' | 'in_progress' | 'done' | 'delegated' | 'rejected';
 export type ActionScope = 'self' | 'team';
-export type ActionPriority = 'urgent' | 'opportunity' | 'operational';
+export type ActionPriority = 'critical' | 'important' | 'normal';
 
 // Status labels for UI
 export const actionStatusConfig: Record<ActionStatus, { label: string; color: string; bgColor: string }> = {
