@@ -533,7 +533,7 @@ const Index = () => {
             </div>
 
             {/* Quick stats (hidden for siege – they have their own KPIs) */}
-            {!isSiege && (
+            {!isSiege && featureFlags.feature_progression && (
               <div className="flex items-center gap-4 shrink-0">
                 <div className="text-center">
                   <p className="text-xl font-bold text-primary">{progressPct}%</p>
