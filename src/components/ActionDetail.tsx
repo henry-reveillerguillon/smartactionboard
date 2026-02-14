@@ -1,8 +1,8 @@
 import {
-  TrendingUp, Lightbulb, Database, Users,
+  TrendingUp, Lightbulb, Users,
   Clock, XCircle, Timer,
 } from 'lucide-react';
-import { Action, ActionStatus, ActionPriority, getDataSourceLabel, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
+import { Action, ActionStatus, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ActionStatusSelector } from '@/components/ActionStatusSelector';
@@ -38,7 +38,7 @@ const ActionDetail = ({
   const config = categoryConfig[action.category];
   const CategoryIcon = config.icon;
   const isDelegated = isDelegatedAction(action);
-  const dataSource = getDataSourceLabel(action);
+  
   const isTerminal = isTerminalStatus(action.status);
   const statusConf = actionStatusConfig[action.status];
   const StatusIcon = statusIcons[action.status];
