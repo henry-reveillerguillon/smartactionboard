@@ -178,7 +178,7 @@ export default function Onboarding() {
     <div className="min-h-dvh bg-background text-foreground">
       <AppHeader title="Onboarding" subtitle="Quelques infos pour personnaliser ton expérience" />
 
-      <main className="px-5 py-6">
+      <main className="px-4 sm:px-6 py-6">
         <Card className="mx-auto w-full max-w-md rounded-2xl border-border bg-card p-5">
           <h2 className="text-base font-semibold text-foreground">Finalise ton compte</h2>
           <p className="mt-1 text-sm text-muted-foreground">Renseigne ton nom et ton magasin de référence.</p>

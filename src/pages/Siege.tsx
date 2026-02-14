@@ -116,7 +116,7 @@ export default function Siege() {
         subtitle={`${format(new Date(), "EEEE d MMMM yyyy", { locale: fr })}`}
       />
 
-      <main className="px-4 pb-8 space-y-6">
+      <main className="px-4 sm:px-6 pb-8 space-y-6">
         {/* KPI Summary */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Card className="p-4 flex flex-col items-center gap-1">
