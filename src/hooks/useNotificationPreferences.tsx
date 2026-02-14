@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
 
 export interface NotificationPreferences {
   notify_performance_alerts: boolean;
@@ -60,7 +61,6 @@ export function useNotificationPreferences() {
       setPreferences((prev) => ({ ...prev, [key]: value }));
 
       try {
-        // Upsert the preference
         const { error } = await supabase
           .from("user_preferences")
           .upsert(
@@ -69,9 +69,12 @@ export function useNotificationPreferences() {
           );
 
         if (error) throw error;
+        await fetchPreferences();
+        toast({ title: value ? "Activé" : "Désactivé", description: "Préférence mise à jour." });
       } catch (e) {
         console.error("Failed to update notification preference", e);
         setPreferences(optimisticPrev);
+        toast({ title: "Erreur", description: "Impossible de mettre à jour.", variant: "destructive" });
       } finally {
         setSaving(false);
       }

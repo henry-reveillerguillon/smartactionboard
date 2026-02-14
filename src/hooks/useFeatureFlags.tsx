@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
 
 export interface FeatureFlags {
   feature_weather: boolean;
@@ -80,9 +81,12 @@ export function useFeatureFlags() {
           .from("user_preferences")
           .upsert({ user_id: user.id, [key]: value }, { onConflict: "user_id" });
         if (error) throw error;
+        await fetchFlags();
+        toast({ title: value ? "Activé" : "Désactivé", description: "Préférence mise à jour." });
       } catch (e) {
         console.error("Failed to update feature flag", e);
         setFlags(prev);
+        toast({ title: "Erreur", description: "Impossible de mettre à jour.", variant: "destructive" });
       } finally {
         setSaving(false);
       }
