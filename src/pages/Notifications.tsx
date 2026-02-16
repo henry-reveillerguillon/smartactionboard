@@ -36,7 +36,7 @@ export default function Notifications() {
       <AppHeader
         title="Notifications"
         subtitle={subtitle}
-        left={<SidebarTrigger className="mt-0.5" />}
+        left={<SidebarTrigger className="mt-0.5 hidden md:flex" />}
         right={
           <div className="flex items-center gap-1">
             <RefreshButton onClick={() => refetch()} loading={loading} />

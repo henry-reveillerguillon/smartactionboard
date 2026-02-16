@@ -492,7 +492,7 @@ const Index = () => {
       <AppHeader
         title="Mon magasin"
         subtitle={new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
-        left={<SidebarTrigger className="mt-0.5" />}
+        left={<SidebarTrigger className="mt-0.5 hidden md:flex" />}
         right={
           featureFlags.feature_weather ? (
             <WeatherPill

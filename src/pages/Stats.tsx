@@ -95,7 +95,7 @@ export default function Stats() {
       <AppHeader
         title="Historique"
         subtitle="Jour par jour"
-        left={<SidebarTrigger className="mt-0.5" />}
+        left={<SidebarTrigger className="mt-0.5 hidden md:flex" />}
       />
 
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pt-5 pb-8 space-y-5">

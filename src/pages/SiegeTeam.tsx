@@ -266,7 +266,7 @@ export default function SiegeTeam() {
       <AppHeader
         title="Gestion des équipes"
         subtitle={`${totalAssigned} assigné${totalAssigned !== 1 ? "s" : ""} · ${totalUnassigned} disponible${totalUnassigned !== 1 ? "s" : ""}`}
-        left={<SidebarTrigger className="mt-0.5" />}
+        left={<SidebarTrigger className="mt-0.5 hidden md:flex" />}
         right={
           <RefreshButton onClick={refetchAll} loading={loading} />
         }

@@ -236,7 +236,7 @@ export default function Stores() {
       <AppHeader
         title="Gestion magasin"
         subtitle={store ? store.label : storesLoading ? "Chargement…" : "Magasin non défini"}
-        left={<SidebarTrigger className="mt-0.5" />}
+        left={<SidebarTrigger className="mt-0.5 hidden md:flex" />}
         right={
           isManager ? (
             <RefreshButton onClick={refreshTeam} loading={teamLoading} />
