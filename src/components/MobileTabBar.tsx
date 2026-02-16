@@ -3,18 +3,20 @@ import { NavLink } from "@/components/NavLink";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useUnreadNotificationsCount } from "@/hooks/useNotifications";
+import { useTodayActionCount } from "@/hooks/useTodayActionCount";
 import { useSidebar } from "@/components/ui/sidebar";
 
 export function MobileTabBar() {
   const { flags } = useFeatureFlags();
   const { role, loading } = useUserRole();
   const { count: unreadCount } = useUnreadNotificationsCount();
+  const { count: todayActionCount } = useTodayActionCount();
   const { setOpenMobile } = useSidebar();
 
   const isSiege = !loading && role === "siege";
 
   const tabs = [
-    { to: "/", icon: Home, label: "Accueil", show: true },
+    { to: "/", icon: Home, label: "Accueil", show: true, badge: todayActionCount },
     { to: "/stats", icon: BarChart3, label: "Historique", show: flags.feature_history && !isSiege },
     { to: "/notifications", icon: Bell, label: "Notifs", show: flags.in_app_notifications_enabled, badge: unreadCount },
     { to: "/profile", icon: UserRound, label: "Profil", show: true },
