@@ -51,7 +51,7 @@ const ActionDetail = ({
 
   return (
     <Drawer open={open} onOpenChange={(isOpen) => !isOpen && onBack()}>
-      <DrawerContent className={`max-h-[85vh] flex flex-col ${statusConf.bgColor}`}>
+      <DrawerContent className="max-h-[85vh] flex flex-col">
         {/* Header */}
         <DrawerHeader className="px-5 pt-2 pb-4 text-left">
           {/* Meta row: priority + category + status */}
