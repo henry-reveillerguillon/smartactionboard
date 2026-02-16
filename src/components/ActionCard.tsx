@@ -55,6 +55,7 @@ const ActionCard = ({
   const PriorityIcon = priorityConf.icon;
   const statusConf = actionStatusConfig[action.status];
   const StatusIcon = statusIcons[action.status];
+  const priorityCardClass = `smart-card-priority-${priority}`;
 
   const handleRejectConfirm = () => {
     const feedback = [selectedRejectReason, rejectComment.trim()]
@@ -81,7 +82,7 @@ const ActionCard = ({
             onClick();
           }
         }}
-        className={`smart-card ${config.cardClass} w-full text-left p-4 transition-all duration-300 ${isTerminal ? 'opacity-50' : ''} ${isSelected ? 'ring-2 ring-primary/50 shadow-md shadow-primary/10 bg-primary/[0.03]' : isDone ? 'bg-success/10' : action.status === 'rejected' ? 'bg-destructive/10' : isDelegated ? 'bg-primary/10' : statusConf.bgColor}`}
+        className={`smart-card ${priorityCardClass} w-full text-left p-4 transition-all duration-300 ${isTerminal ? 'opacity-50' : ''} ${isSelected ? 'ring-2 ring-primary/50 shadow-md shadow-primary/10 bg-primary/[0.03]' : isDone ? 'bg-success/10' : action.status === 'rejected' ? 'bg-destructive/10' : isDelegated ? 'bg-primary/10' : statusConf.bgColor}`}
       >
         {/* Meta row */}
         <div className="flex items-center gap-1.5 mb-3 flex-wrap">

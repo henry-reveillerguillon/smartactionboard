@@ -179,6 +179,21 @@
     border-left-color: hsl(var(--category-merch));
   }
 
+  .smart-card-priority-critical {
+    @apply border-l-4;
+    border-left-color: hsl(var(--priority-critical));
+  }
+
+  .smart-card-priority-important {
+    @apply border-l-4;
+    border-left-color: hsl(var(--priority-important));
+  }
+
+  .smart-card-priority-normal {
+    @apply border-l-4;
+    border-left-color: hsl(var(--priority-normal));
+  }
+
   /* Category pills */
   .pill-urgent {
     @apply bg-destructive/10 text-destructive text-xs font-medium px-2.5 py-0.5 rounded-full;
