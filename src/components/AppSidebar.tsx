@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUnreadNotificationsCount } from "@/hooks/useNotifications";
+import { useTodayActionCount } from "@/hooks/useTodayActionCount";
 
 import {
   Sidebar,
@@ -57,6 +58,7 @@ export function AppSidebar() {
   const { role, loading } = useUserRole();
   const { isMobile, setOpenMobile } = useSidebar();
   const { count: unreadCount } = useUnreadNotificationsCount();
+  const { count: todayActionCount } = useTodayActionCount();
   const { flags: featureFlags } = useFeatureFlags();
   const { user, profile } = useAuth();
 
@@ -76,7 +78,7 @@ export function AppSidebar() {
   const isSiegeRole = !loading && role === "siege";
 
   const navItems: MenuItem[] = [
-    { title: "Tableau de bord", url: "/", icon: Home, show: true },
+    { title: "Tableau de bord", url: "/", icon: Home, show: true, badge: todayActionCount },
     {
       title: "Notifications",
       url: "/notifications",
