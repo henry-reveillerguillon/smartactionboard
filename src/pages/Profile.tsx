@@ -101,7 +101,7 @@ const Profile = () => {
         eyebrow="Profil"
         title={authLoading ? "Chargement…" : displayName}
         subtitle={roleLoading ? "Chargement…" : `${roleLabel} • ${storeName}`}
-        left={<SidebarTrigger className="shrink-0" />}
+        left={<SidebarTrigger className="shrink-0 hidden md:flex" />}
       />
 
       <main className="px-4 sm:px-6 py-6 space-y-5 max-w-2xl mx-auto">

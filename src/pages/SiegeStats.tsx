@@ -178,7 +178,7 @@ export default function SiegeStats() {
       <AppHeader
         title="Performance réseau"
         subtitle={format(new Date(), "EEEE d MMMM yyyy", { locale: fr })}
-        left={<SidebarTrigger className="mt-0.5" />}
+        left={<SidebarTrigger className="mt-0.5 hidden md:flex" />}
       />
 
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-6 space-y-6">
