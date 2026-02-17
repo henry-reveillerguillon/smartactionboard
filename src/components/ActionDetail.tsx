@@ -15,6 +15,7 @@ import {
   DrawerDescription,
 } from '@/components/ui/drawer';
 import { categoryConfig, priorityConfig, statusIcons, badgeSizeDetail } from '@/lib/actionUIConfig';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 
 interface ActionDetailProps {
   action: Action;
@@ -36,6 +37,7 @@ const ActionDetail = ({
   loading = false,
 }: ActionDetailProps) => {
   const config = categoryConfig[action.category];
+  const { flags } = useFeatureFlags();
   const CategoryIcon = config.icon;
   const isDelegated = isDelegatedAction(action);
   
@@ -87,7 +89,7 @@ const ActionDetail = ({
         <div className="flex-1 overflow-auto px-5 py-4 space-y-3">
           {/* Time estimate + Revenue impact */}
           <div className="flex gap-3">
-            {action.estimated_minutes && action.estimated_minutes > 0 && (
+            {flags.feature_time_estimate && action.estimated_minutes && action.estimated_minutes > 0 && (
               <section className="flex-1 flex items-center gap-3 bg-muted/50 rounded-xl p-4 border border-border">
                 <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                   <Timer className="w-5 h-5 text-primary" />
@@ -99,7 +101,7 @@ const ActionDetail = ({
               </section>
             )}
 
-            {action.revenue_impact && action.revenue_impact > 0 && (
+            {flags.feature_business_impact && action.revenue_impact && action.revenue_impact > 0 && (
               <section className="flex-1 flex items-center gap-3 bg-muted/50 rounded-xl p-4 border border-border">
                 <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                   <TrendingUp className="w-5 h-5 text-primary" />

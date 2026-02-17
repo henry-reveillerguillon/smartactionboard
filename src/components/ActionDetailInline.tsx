@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { ActionStatusSelector } from '@/components/ActionStatusSelector';
 import { Separator } from '@/components/ui/separator';
 import { categoryConfig, priorityConfig, statusIcons, badgeSizeDetail } from '@/lib/actionUIConfig';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 
 interface ActionDetailInlineProps {
   action: Action | null;
@@ -30,6 +31,7 @@ const ActionDetailInline = ({
   if (!action) return null;
 
   const config = categoryConfig[action.category];
+  const { flags } = useFeatureFlags();
   const CategoryIcon = config.icon;
   const isDelegated = isDelegatedAction(action);
   
@@ -82,7 +84,7 @@ const ActionDetailInline = ({
         {/* Scrollable content */}
         <div className="flex-1 overflow-auto px-5 py-4 space-y-3">
           <div className="grid grid-cols-1 gap-3">
-            {action.estimated_minutes && action.estimated_minutes > 0 && (
+            {flags.feature_time_estimate && action.estimated_minutes && action.estimated_minutes > 0 && (
               <section className="flex-1 flex items-center gap-3 bg-muted/50 rounded-xl p-3 border border-border">
                 <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                   <Timer className="w-4 h-4 text-primary" />
@@ -93,7 +95,7 @@ const ActionDetailInline = ({
                 </div>
               </section>
             )}
-            {action.revenue_impact && action.revenue_impact > 0 && (
+            {flags.feature_business_impact && action.revenue_impact && action.revenue_impact > 0 && (
               <section className="flex-1 flex items-center gap-3 bg-muted/50 rounded-xl p-3 border border-border">
                 <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                   <TrendingUp className="w-4 h-4 text-primary" />
