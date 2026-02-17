@@ -12,6 +12,7 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { RecentHistoryPanel } from "@/components/RecentHistoryPanel";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { format, subDays } from "date-fns";
@@ -239,46 +240,12 @@ export default function Stats() {
 
           {/* Right: Desktop day-by-day history (hidden on mobile) */}
           <div className="hidden lg:block lg:col-span-5">
-            <section className="space-y-3">
-              <h2 className="text-base font-semibold text-foreground">Historique par jour</h2>
-              <div className="space-y-2 lg:max-h-[calc(100vh-200px)] lg:overflow-y-auto lg:pr-2">
-                {daysDesc.map((day) => {
-                  const agg = doneByDay.get(day) ?? { revenue: 0, done: 0, total: 0 };
-                  const isToday = day === todayKey;
-                  const isSelected = day === displayDay;
-                  return (
-                    <Card
-                      key={day}
-                      onClick={() => setSelectedDay(day)}
-                      className={`rounded-xl border bg-card p-3 transition-all cursor-pointer hover:border-primary/50 ${
-                        isSelected
-                          ? "border-primary ring-1 ring-primary/20 bg-primary/5"
-                          : isToday
-                            ? "border-primary/30 bg-primary/5"
-                            : "border-border"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-foreground capitalize">
-                            {formatDayFull(day)}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {agg.done}/{agg.total} action{agg.total !== 1 ? "s" : ""} terminée{agg.done !== 1 ? "s" : ""}
-                          </p>
-                        </div>
-                        <Badge
-                          variant={agg.revenue > 0 ? "default" : "outline"}
-                          className="text-xs font-bold shrink-0"
-                        >
-                          +{agg.revenue}€
-                        </Badge>
-                      </div>
-                    </Card>
-                  );
-                })}
-              </div>
-            </section>
+            <RecentHistoryPanel
+              actions={actions}
+              days={14}
+              onDayClick={(day) => setSelectedDay(day)}
+              selectedDay={displayDay}
+            />
           </div>
         </div>
       </main>

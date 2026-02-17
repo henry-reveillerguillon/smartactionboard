@@ -33,6 +33,7 @@ import { useDailyPriorityReminder } from "@/hooks/useDailyPriorityReminder";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useDailyActionGenerator } from "@/hooks/useDailyActionGenerator";
 import { SiegeDashboardContent } from "@/components/SiegeDashboardContent";
+import { RecentHistoryPanel } from "@/components/RecentHistoryPanel";
 
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -799,47 +800,13 @@ const Index = () => {
                   )}
 
                   {featureFlags.feature_history && (
-                    <section className="space-y-3">
-                      <h2 className="text-base font-semibold text-foreground">Historique récent</h2>
-                      <div className="space-y-2 lg:max-h-[calc(100vh-280px)] lg:overflow-y-auto lg:pr-2">
-                        {performance.series
-                          .slice()
-                          .reverse()
-                          .map((day) => {
-                            const dayKey = `${new Date().getFullYear()}-${day.label}`;
-                            const isToday = day.label === todayKey.slice(5);
-                            return (
-                              <Card
-                                key={day.label}
-                                onClick={() => navigate("/stats")}
-                                className={`rounded-xl border bg-card p-3 transition-all cursor-pointer hover:border-primary/50 ${
-                                  isToday ? "border-primary/30 bg-primary/5" : "border-border"
-                                }`}
-                              >
-                                <div className="flex items-center justify-between gap-3">
-                                  <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-medium text-foreground">
-                                      {isToday ? "Aujourd'hui" : day.label}
-                                    </p>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <p
-                                      className={`text-base font-bold ${day.value > 0 ? "text-success" : "text-muted-foreground"}`}
-                                    >
-                                      +{day.value}€
-                                    </p>
-                                    <ChevronRight className="w-4 h-4 text-muted-foreground/50" />
-                                  </div>
-                                </div>
-                              </Card>
-                            );
-                          })}
-                      </div>
-                      <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => navigate("/stats")}>
-                        Voir l'historique complet
-                        <ChevronRight className="w-4 h-4 ml-1" />
-                      </Button>
-                    </section>
+                    <RecentHistoryPanel
+                      actions={dbActions}
+                      days={7}
+                      onDayClick={() => navigate("/stats")}
+                      footerLabel="Voir l'historique complet"
+                      onFooterClick={() => navigate("/stats")}
+                    />
                   )}
                 </div>
                 ) : null}
