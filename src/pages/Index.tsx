@@ -651,24 +651,24 @@ const Index = () => {
                       <span className="text-[11px] text-muted-foreground mr-0.5">Priorité :</span>
                       <Popover>
                         <PopoverTrigger asChild>
-                          <button className="inline-flex items-center gap-1 rounded-md bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive cursor-pointer hover:bg-destructive/20 transition-colors">
-                            <AlertTriangle className="w-3 h-3" /> Urgent
+                          <button className="inline-flex items-center gap-1 rounded-md bg-priority-critical/10 px-2 py-0.5 text-[11px] font-medium text-priority-critical cursor-pointer hover:bg-priority-critical/20 transition-colors">
+                            <AlertTriangle className="w-3 h-3" /> Critique
                           </button>
                         </PopoverTrigger>
                         <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2">Fort impact CA, à traiter immédiatement</PopoverContent>
                       </Popover>
                       <Popover>
                         <PopoverTrigger asChild>
-                          <button className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400 cursor-pointer hover:bg-amber-500/20 transition-colors">
-                            <AlertCircle className="w-3 h-3" /> Opportunité
+                          <button className="inline-flex items-center gap-1 rounded-md bg-priority-important/10 px-2 py-0.5 text-[11px] font-medium text-priority-important cursor-pointer hover:bg-priority-important/20 transition-colors">
+                            <AlertCircle className="w-3 h-3" /> Important
                           </button>
                         </PopoverTrigger>
                         <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2">Gain potentiel à saisir dans la journée</PopoverContent>
                       </Popover>
                       <Popover>
                         <PopoverTrigger asChild>
-                          <button className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground cursor-pointer hover:bg-muted/80 transition-colors">
-                            <Minus className="w-3 h-3" /> Opérationnel
+                          <button className="inline-flex items-center gap-1 rounded-md bg-priority-normal/10 px-2 py-0.5 text-[11px] font-medium text-priority-normal cursor-pointer hover:bg-priority-normal/20 transition-colors">
+                            <Minus className="w-3 h-3" /> Normal
                           </button>
                         </PopoverTrigger>
                         <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2">Tâche courante à intégrer au fil de la journée</PopoverContent>
