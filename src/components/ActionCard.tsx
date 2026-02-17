@@ -121,12 +121,12 @@ const ActionCard = ({
         {/* Main content */}
         <div className="flex items-start gap-3">
           <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-            isDone ? 'bg-success/10' : config.bgColor
+            isDone ? 'bg-success/10' : 'bg-muted'
           }`}>
             {isDone ? (
               <CheckCircle2 className="w-4.5 h-4.5 text-success" />
             ) : (
-              <CategoryIcon className={`w-4.5 h-4.5 ${config.color}`} />
+              <CategoryIcon className="w-4.5 h-4.5 text-muted-foreground" />
             )}
           </div>
 
