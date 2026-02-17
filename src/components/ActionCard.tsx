@@ -43,6 +43,9 @@ const ActionCard = ({
   const [rejectComment, setRejectComment] = useState('');
   const { flags } = useFeatureFlags();
 
+  const effectiveShowTime = showTimeEstimate && flags.feature_time_estimate;
+  const effectiveShowImpact = showBusinessImpact && flags.feature_business_impact;
+
   const config = categoryConfig[action.category];
   const CategoryIcon = config.icon;
   const isTerminal = isTerminalStatus(action.status);
@@ -141,15 +144,15 @@ const ActionCard = ({
               </p>
             )}
 
-            {!isTerminal && (showTimeEstimate || showBusinessImpact) && (
+            {!isTerminal && (effectiveShowTime || effectiveShowImpact) && (
               <div className="flex items-center gap-3 mt-1.5">
-                {showTimeEstimate && action.estimated_minutes && action.estimated_minutes > 0 && (
+                {effectiveShowTime && action.estimated_minutes && action.estimated_minutes > 0 && (
                   <p className="text-xs text-muted-foreground font-medium flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     ~{action.estimated_minutes} min
                   </p>
                 )}
-                {showBusinessImpact && action.revenue_impact && action.revenue_impact > 0 && (
+                {effectiveShowImpact && action.revenue_impact && action.revenue_impact > 0 && (
                   <p className="text-xs text-success font-medium">
                     +{action.revenue_impact}€ potentiel
                   </p>
