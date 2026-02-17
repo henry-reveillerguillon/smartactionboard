@@ -14,7 +14,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <SidebarProvider>
-      <div className="min-h-svh flex w-full">
+      <div className="min-h-svh flex w-full overflow-x-hidden">
         <AppSidebar />
         <SidebarInset>
           <div className="pb-16 md:pb-0 overflow-x-hidden">{children}</div>
