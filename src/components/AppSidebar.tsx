@@ -1,4 +1,4 @@
-import { Home, BarChart3, Users, Store, Bell, Sparkles } from "lucide-react";
+import { Home, BarChart3, Users, Store, Bell, Sparkles, CheckCircle2 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
@@ -30,7 +30,7 @@ type MenuItem = {
   badge?: number;
 };
 
-function NavItem({ item, closeOnMobile }: { item: MenuItem; closeOnMobile: () => void }) {
+function NavItem({ item, allDone, closeOnMobile }: { item: MenuItem; allDone?: boolean; closeOnMobile: () => void }) {
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild>
@@ -43,11 +43,13 @@ function NavItem({ item, closeOnMobile }: { item: MenuItem; closeOnMobile: () =>
         >
           <item.icon className="h-[18px] w-[18px] shrink-0 transition-colors" />
           <span className="flex-1 truncate">{item.title}</span>
-          {(item.badge ?? 0) > 0 && (
+          {allDone ? (
+            <CheckCircle2 className="ml-auto h-4 w-4 text-success" />
+          ) : (item.badge ?? 0) > 0 ? (
             <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
               {item.badge! > 99 ? "99+" : item.badge}
             </span>
-          )}
+          ) : null}
         </NavLink>
       </SidebarMenuButton>
     </SidebarMenuItem>
@@ -58,7 +60,7 @@ export function AppSidebar() {
   const { role, loading } = useUserRole();
   const { isMobile, setOpenMobile } = useSidebar();
   const { count: unreadCount } = useUnreadNotificationsCount();
-  const { count: todayActionCount } = useTodayActionCount();
+  const { count: todayActionCount, allDone: todayAllDone } = useTodayActionCount();
   const { flags: featureFlags } = useFeatureFlags();
   const { user, profile } = useAuth();
 
@@ -155,7 +157,7 @@ export function AppSidebar() {
               {navItems
                 .filter((i) => i.show)
                 .map((item) => (
-                  <NavItem key={item.url} item={item} closeOnMobile={closeOnMobile} />
+                  <NavItem key={item.url} item={item} allDone={item.url === "/" ? todayAllDone : undefined} closeOnMobile={closeOnMobile} />
                 ))}
             </SidebarMenu>
           </SidebarGroupContent>

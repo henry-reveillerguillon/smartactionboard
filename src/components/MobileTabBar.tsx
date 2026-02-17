@@ -1,4 +1,4 @@
-import { Home, BarChart3, Bell, UserRound, Menu } from "lucide-react";
+import { Home, BarChart3, Bell, UserRound, Menu, CheckCircle2 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -10,7 +10,7 @@ export function MobileTabBar() {
   const { flags } = useFeatureFlags();
   const { role, loading } = useUserRole();
   const { count: unreadCount } = useUnreadNotificationsCount();
-  const { count: todayActionCount } = useTodayActionCount();
+  const { count: todayActionCount, allDone: todayAllDone } = useTodayActionCount();
   const { setOpenMobile } = useSidebar();
 
   const isSiege = !loading && role === "siege";
@@ -35,11 +35,13 @@ export function MobileTabBar() {
           >
             <div className="relative">
               <tab.icon className="h-5 w-5" />
-              {(tab.badge ?? 0) > 0 && (
+              {tab.to === "/" && todayAllDone ? (
+                <CheckCircle2 className="absolute -top-1 -right-2 h-4 w-4 text-success" />
+              ) : (tab.badge ?? 0) > 0 ? (
                 <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
                   {tab.badge! > 99 ? "99+" : tab.badge}
                 </span>
-              )}
+              ) : null}
             </div>
             <span className="text-[10px] font-medium">{tab.label}</span>
           </NavLink>
