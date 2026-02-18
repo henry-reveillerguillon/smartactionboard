@@ -637,71 +637,76 @@ const Index = () => {
 
                   {/* Actions section */}
                   <section className="space-y-4">
-                    {/* Section header card */}
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                          <CheckCircle2 className="w-4 h-4 text-primary" />
+                    {/* Section header */}
+                    <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center shadow-sm">
+                            <CheckCircle2 className="w-5 h-5 text-primary" />
+                          </div>
+                          <div>
+                            <h2 className="text-lg font-bold text-foreground leading-tight tracking-tight">Actions du jour</h2>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {(() => {
+                                const remaining = allTodaysActions.filter(a => a.status !== 'done' && a.status !== 'rejected').length;
+                                if (allTodaysActions.length === 0) return "Aucune tâche planifiée";
+                                if (remaining === 0) return "Toutes les tâches sont terminées 🎉";
+                                return <>{remaining} restante{remaining > 1 ? 's' : ''} sur {allTodaysActions.length}</>;
+                              })()}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <h2 className="text-base font-semibold text-foreground leading-tight">Actions du jour</h2>
-                          <p className="text-[11px] text-muted-foreground">
-                            {todaysActions.length === 0
-                              ? "Aucune tâche"
-                              : `${todaysActions.filter(a => a.status !== 'done' && a.status !== 'rejected').length} restante${todaysActions.filter(a => a.status !== 'done' && a.status !== 'rejected').length > 1 ? 's' : ''}`}
-                          </p>
+                        <div className="flex items-center gap-2">
+                          <ToggleGroup
+                            type="single"
+                            value={scopeFilter}
+                            onValueChange={(v) => v && setScopeFilter(v as "all" | "personal" | "delegated")}
+                            className="bg-secondary/50 p-0.5 rounded-lg"
+                          ></ToggleGroup>
+                          {isManager && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              className="h-8 text-xs rounded-xl gap-1.5 border-border/60 hover:border-primary/30 hover:bg-primary/5 transition-all"
+                              disabled={generating}
+                              onClick={() => void generateActions()}
+                            >
+                              <RefreshCw className={`w-3.5 h-3.5 ${generating ? "animate-spin" : ""}`} />
+                              {generating ? "Génération…" : "Actualiser"}
+                            </Button>
+                          )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <ToggleGroup
-                          type="single"
-                          value={scopeFilter}
-                          onValueChange={(v) => v && setScopeFilter(v as "all" | "personal" | "delegated")}
-                          className="bg-secondary/50 p-0.5 rounded-lg"
-                        ></ToggleGroup>
-                        {isManager && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="h-7 text-xs"
-                            disabled={generating}
-                            onClick={() => void generateActions()}
-                          >
-                            <RefreshCw className={`w-3.5 h-3.5 ${generating ? "animate-spin" : ""}`} />
-                            <span className="ml-1.5">{generating ? "Génération…" : "Actualiser"}</span>
-                          </Button>
-                        )}
-                      </div>
-                    </div>
 
-                    {/* Légende priorités — compact inline pills */}
-                    <div className="flex items-center gap-1.5 px-1">
-                      <span className="text-[10px] text-muted-foreground/70 uppercase tracking-wider font-medium mr-1">Priorité</span>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <button className="inline-flex items-center gap-1 rounded-full bg-priority-critical/8 px-2 py-0.5 text-[10px] font-medium text-priority-critical/80 cursor-pointer hover:bg-priority-critical/15 transition-colors">
-                            <AlertTriangle className="w-2.5 h-2.5" /> Critique
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2">Fort impact CA, à traiter immédiatement</PopoverContent>
-                      </Popover>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <button className="inline-flex items-center gap-1 rounded-full bg-priority-important/8 px-2 py-0.5 text-[10px] font-medium text-priority-important/80 cursor-pointer hover:bg-priority-important/15 transition-colors">
-                            <AlertCircle className="w-2.5 h-2.5" /> Important
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2">Gain potentiel à saisir dans la journée</PopoverContent>
-                      </Popover>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <button className="inline-flex items-center gap-1 rounded-full bg-priority-normal/8 px-2 py-0.5 text-[10px] font-medium text-priority-normal/80 cursor-pointer hover:bg-priority-normal/15 transition-colors">
-                            <Minus className="w-2.5 h-2.5" /> Normal
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2">Tâche courante à intégrer au fil de la journée</PopoverContent>
-                      </Popover>
+                      {/* Priority legend — elegant inline */}
+                      <div className="flex items-center gap-2 pt-1 border-t border-border/40">
+                        <span className="text-[10px] text-muted-foreground/60 uppercase tracking-widest font-semibold mr-0.5">Priorité</span>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <button className="inline-flex items-center gap-1 rounded-full border border-priority-critical/15 bg-priority-critical/6 px-2.5 py-1 text-[10px] font-semibold text-priority-critical/90 cursor-pointer hover:bg-priority-critical/12 hover:border-priority-critical/25 transition-all">
+                              <AlertTriangle className="w-2.5 h-2.5" /> Critique
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2.5 rounded-xl">Fort impact CA, à traiter immédiatement</PopoverContent>
+                        </Popover>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <button className="inline-flex items-center gap-1 rounded-full border border-priority-important/15 bg-priority-important/6 px-2.5 py-1 text-[10px] font-semibold text-priority-important/90 cursor-pointer hover:bg-priority-important/12 hover:border-priority-important/25 transition-all">
+                              <AlertCircle className="w-2.5 h-2.5" /> Important
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2.5 rounded-xl">Gain potentiel à saisir dans la journée</PopoverContent>
+                        </Popover>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <button className="inline-flex items-center gap-1 rounded-full border border-priority-normal/15 bg-priority-normal/6 px-2.5 py-1 text-[10px] font-semibold text-priority-normal/90 cursor-pointer hover:bg-priority-normal/12 hover:border-priority-normal/25 transition-all">
+                              <Minus className="w-2.5 h-2.5" /> Normal
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2.5 rounded-xl">Tâche courante à intégrer au fil de la journée</PopoverContent>
+                        </Popover>
+                      </div>
                     </div>
 
                     {/* Action cards */}
