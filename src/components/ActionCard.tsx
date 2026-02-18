@@ -85,142 +85,164 @@ const ActionCard = ({
             onClick();
           }
         }}
-        className={`smart-card ${priorityCardClass} w-full text-left p-4 transition-all duration-300 ${isTerminal ? 'opacity-50' : ''} ${isSelected ? 'ring-2 ring-primary/50 shadow-md shadow-primary/10 bg-primary/[0.03]' : 'bg-card'}`}
+        className={`group relative w-full text-left rounded-2xl border transition-all duration-300 overflow-hidden ${
+          isTerminal
+            ? 'opacity-60 bg-muted/30 border-border/60'
+            : isSelected
+              ? 'ring-2 ring-primary/40 shadow-lg shadow-primary/8 bg-card border-primary/20'
+              : 'bg-card border-border hover:shadow-md hover:border-border/80 hover:-translate-y-0.5'
+        }`}
       >
-        {/* Meta row */}
-        <div className="flex items-center gap-1.5 mb-3 flex-wrap">
-          <Badge variant="outline" className={`${badgeSizeCard} ${priorityConf.pillClass}`}>
-            <PriorityIcon className="w-3 h-3" />
-            {priorityConf.label}
-          </Badge>
-
-
-          {isDelegated && action.status !== 'delegated' && (
-            <Badge variant="outline" className={`${badgeSizeCard} border-primary/30 text-primary bg-primary/5`}>
-              <Users className="w-3 h-3" />
-              Déléguée
-            </Badge>
-          )}
-
-          {isTerminal && onUndo && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="ml-auto h-5 text-[11px] px-2"
-              onClick={(e) => {
-                e.stopPropagation();
-                onUndo();
-              }}
-            >
-              Rouvrir
-            </Button>
-          )}
-        </div>
-
-        {/* Main content */}
-        <div className="flex items-start gap-3">
-          <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-            isDone ? 'bg-success/10' : action.status === 'rejected' ? 'bg-destructive/10' : action.status === 'delegated' ? 'bg-primary/10' : 'bg-muted'
-          }`}>
-            {isDone ? (
-              <CheckCircle2 className="w-4.5 h-4.5 text-success" />
-            ) : action.status === 'rejected' ? (
-              <XCircle className="w-4.5 h-4.5 text-destructive" />
-            ) : action.status === 'delegated' ? (
-              <Users className="w-4.5 h-4.5 text-primary" />
-            ) : (
-              <CategoryIcon className="w-4.5 h-4.5 text-muted-foreground" />
-            )}
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <h3 className={`font-semibold text-base text-foreground leading-tight ${isTerminal ? 'line-through' : ''}`}>
-              {action.title}
-            </h3>
-            <p className="text-sm text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-              {action.subtitle}
-            </p>
-
-            {action.status === 'rejected' && action.tags?.find(t => t.startsWith('Rejet:')) && (
-              <p className="text-[11px] text-destructive mt-1.5">
-                {action.tags.find(t => t.startsWith('Rejet:'))}
-              </p>
-            )}
-
-            {!isTerminal && (effectiveShowTime || effectiveShowImpact) && (
-              <div className="flex items-center gap-3 mt-1.5">
-                {effectiveShowTime && action.estimated_minutes && action.estimated_minutes > 0 && (
-                  <p className="text-xs text-muted-foreground font-medium flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    ~{action.estimated_minutes} min
-                  </p>
-                )}
-                {effectiveShowImpact && action.revenue_impact && action.revenue_impact > 0 && (
-                  <p className="text-xs text-success font-medium">
-                    +{action.revenue_impact}€ potentiel
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          {!isTerminal && (
-            <ChevronRight className="w-4 h-4 text-muted-foreground/50 shrink-0 mt-1" />
-          )}
-        </div>
-
-        {/* Quick actions */}
-        {showQuickActions && (
-          <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap gap-2">
-            {typeof onReject === 'function' && (
-              <Button
-                type="button"
-                variant="outline"
-                size="default"
-                className="flex-1 text-sm text-destructive border-destructive/30 hover:bg-destructive/10"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setRejectOpen(true);
-                }}
-              >
-                <XCircle className="w-4 h-4 mr-2" />
-                Impossible
-              </Button>
-            )}
-            {canDelegate && !isDelegated && typeof onDelegate === 'function' && (
-              <Button
-                type="button"
-                variant="outline"
-                size="default"
-                className="flex-1 text-sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelegate();
-                }}
-              >
-                <Users className="w-4 h-4 mr-2" />
-                Déléguer
-              </Button>
-            )}
-
-            {typeof onComplete === 'function' && (
-              <Button
-                type="button"
-                variant="success"
-                size="default"
-                className="flex-1 text-sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onComplete();
-                }}
-              >
-                <CheckCircle2 className="w-4 h-4 mr-2" />
-                Réalisée
-              </Button>
-            )}
-          </div>
+        {/* Priority accent bar */}
+        {!isTerminal && (
+          <div
+            className="absolute top-0 left-0 w-1 h-full rounded-l-2xl"
+            style={{ backgroundColor: `hsl(var(--priority-${priority}))` }}
+          />
         )}
+
+        <div className="p-4 pl-5">
+          {/* Meta row */}
+          <div className="flex items-center gap-1.5 mb-2.5 flex-wrap">
+            <Badge variant="outline" className={`${badgeSizeCard} rounded-full ${priorityConf.pillClass}`}>
+              <PriorityIcon className="w-3 h-3" />
+              {priorityConf.label}
+            </Badge>
+
+            {isDelegated && action.status !== 'delegated' && (
+              <Badge variant="outline" className={`${badgeSizeCard} rounded-full border-primary/30 text-primary bg-primary/5`}>
+                <Users className="w-3 h-3" />
+                Déléguée
+              </Badge>
+            )}
+
+            {isTerminal && onUndo && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="ml-auto h-5 text-[11px] px-2 rounded-full"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onUndo();
+                }}
+              >
+                Rouvrir
+              </Button>
+            )}
+          </div>
+
+          {/* Main content */}
+          <div className="flex items-start gap-3">
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+              isDone
+                ? 'bg-success/10'
+                : action.status === 'rejected'
+                  ? 'bg-destructive/10'
+                  : action.status === 'delegated'
+                    ? 'bg-primary/10'
+                    : 'bg-muted/80 group-hover:bg-muted'
+            }`}>
+              {isDone ? (
+                <CheckCircle2 className="w-5 h-5 text-success" />
+              ) : action.status === 'rejected' ? (
+                <XCircle className="w-5 h-5 text-destructive" />
+              ) : action.status === 'delegated' ? (
+                <Users className="w-5 h-5 text-primary" />
+              ) : (
+                <CategoryIcon className="w-5 h-5 text-muted-foreground" />
+              )}
+            </div>
+
+            <div className="flex-1 min-w-0">
+              <h3 className={`font-semibold text-[15px] text-foreground leading-snug ${isTerminal ? 'line-through decoration-muted-foreground/40' : ''}`}>
+                {action.title}
+              </h3>
+              <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2 leading-relaxed">
+                {action.subtitle}
+              </p>
+
+              {action.status === 'rejected' && action.tags?.find(t => t.startsWith('Rejet:')) && (
+                <p className="text-[11px] text-destructive mt-1.5 flex items-center gap-1">
+                  <XCircle className="w-3 h-3 shrink-0" />
+                  {action.tags.find(t => t.startsWith('Rejet:'))?.replace('Rejet: ', '')}
+                </p>
+              )}
+
+              {!isTerminal && (effectiveShowTime || effectiveShowImpact) && (
+                <div className="flex items-center gap-3 mt-2">
+                  {effectiveShowTime && action.estimated_minutes && action.estimated_minutes > 0 && (
+                    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground font-medium bg-muted/60 px-2 py-0.5 rounded-full">
+                      <Clock className="w-3 h-3" />
+                      ~{action.estimated_minutes} min
+                    </span>
+                  )}
+                  {effectiveShowImpact && action.revenue_impact && action.revenue_impact > 0 && (
+                    <span className="inline-flex items-center text-[11px] text-success font-semibold bg-success/8 px-2 py-0.5 rounded-full">
+                      +{action.revenue_impact}€ potentiel
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {!isTerminal && (
+              <ChevronRight className="w-4 h-4 text-muted-foreground/30 shrink-0 mt-1.5 group-hover:text-muted-foreground/60 transition-colors" />
+            )}
+          </div>
+
+          {/* Quick actions */}
+          {showQuickActions && (
+            <div className="mt-3 pt-3 border-t border-border/40 flex flex-wrap gap-2">
+              {typeof onReject === 'function' && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="default"
+                  className="flex-1 text-sm rounded-xl text-destructive border-destructive/20 hover:bg-destructive/8 hover:border-destructive/40 transition-all"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setRejectOpen(true);
+                  }}
+                >
+                  <XCircle className="w-4 h-4 mr-1.5" />
+                  Impossible
+                </Button>
+              )}
+              {canDelegate && !isDelegated && typeof onDelegate === 'function' && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="default"
+                  className="flex-1 text-sm rounded-xl hover:border-primary/40 hover:bg-primary/5 transition-all"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelegate();
+                  }}
+                >
+                  <Users className="w-4 h-4 mr-1.5" />
+                  Déléguer
+                </Button>
+              )}
+
+              {typeof onComplete === 'function' && (
+                <Button
+                  type="button"
+                  variant="success"
+                  size="default"
+                  className="flex-1 text-sm rounded-xl shadow-sm shadow-success/20 hover:shadow-md hover:shadow-success/30 transition-all"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onComplete();
+                  }}
+                >
+                  <CheckCircle2 className="w-4 h-4 mr-1.5" />
+                  Réalisée
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
       </motion.div>
 
       {/* Reject dialog */}
