@@ -127,6 +127,7 @@ export const useActions = () => {
           a.id === actionId ? { ...a, ...updates } : a
         )
       );
+      window.dispatchEvent(new CustomEvent('actions-updated'));
 
       // If action was marked as done, notify the manager (for delegated actions)
       if (status === 'done') {
@@ -161,6 +162,7 @@ export const useActions = () => {
 
     if (!error) {
       setActions((prev) => prev.map((a) => (a.id === actionId ? { ...a, ...updates } : a)));
+      window.dispatchEvent(new CustomEvent('actions-updated'));
     }
 
     return { error };
@@ -168,6 +170,13 @@ export const useActions = () => {
 
   useEffect(() => {
     fetchActions();
+  }, [fetchActions]);
+
+  // Sync across multiple useActions instances
+  useEffect(() => {
+    const handler = () => fetchActions();
+    window.addEventListener('actions-updated', handler);
+    return () => window.removeEventListener('actions-updated', handler);
   }, [fetchActions]);
 
   const pendingActions = actions.filter(a => a.status === 'pending');
