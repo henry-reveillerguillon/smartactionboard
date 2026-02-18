@@ -36,8 +36,8 @@ const onboardingSchema = z
 type OnboardingValues = z.infer<typeof onboardingSchema>;
 
 const allSteps = [
-  { id: "identity", label: "Identité", icon: User },
   { id: "role", label: "Rôle", icon: Shield },
+  { id: "identity", label: "Identité", icon: User },
   { id: "store", label: "Magasin", icon: Store },
 ] as const;
 
@@ -222,13 +222,13 @@ export default function Onboarding() {
             <Sparkles className="w-7 h-7 text-primary" />
           </div>
           <h1 className="text-2xl font-bold text-foreground">
-            {currentStepId === "identity" && "Bienvenue sur NovaRetail"}
-            {currentStepId === "role" && `Ravi de te connaître, ${firstName || "…"}`}
+            {currentStepId === "role" && "Bienvenue sur NovaRetail"}
+            {currentStepId === "identity" && "Dis-nous qui tu es"}
             {currentStepId === "store" && "Dernière étape"}
           </h1>
           <p className="text-sm text-muted-foreground mt-1.5 max-w-xs mx-auto">
-            {currentStepId === "identity" && "Dis-nous qui tu es pour personnaliser ton expérience."}
             {currentStepId === "role" && "Choisis ton rôle pour adapter l'interface."}
+            {currentStepId === "identity" && "Personnalise ton expérience avec ton nom."}
             {currentStepId === "store" && "Quel magasin souhaites-tu suivre ?"}
           </p>
         </motion.div>
