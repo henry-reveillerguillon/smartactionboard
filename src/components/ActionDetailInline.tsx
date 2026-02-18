@@ -133,13 +133,13 @@ const ActionDetailInline = ({
           </section>
 
           {/* Data source */}
-          <section className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${config.bgColor} border border-transparent`}>
-            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0`}>
-              <CategoryIcon className={`w-4 h-4 ${config.color}`} />
+          <section className="flex items-center gap-3 rounded-xl px-3 py-2.5 bg-muted/50 border border-border">
+            <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
+              <CategoryIcon className="w-4 h-4 text-muted-foreground" />
             </div>
             <div>
               <p className="text-[11px] text-muted-foreground font-medium">Source de données</p>
-              <p className={`text-sm font-semibold ${config.color}`}>{config.label}</p>
+              <p className="text-sm font-semibold text-foreground">{config.label}</p>
             </div>
           </section>
 
