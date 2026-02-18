@@ -212,7 +212,7 @@ const ActionCard = ({
                 }}
               >
                 <CheckCircle2 className="w-4 h-4 mr-2" />
-                Fait
+                Réalisée
               </Button>
             )}
           </div>
