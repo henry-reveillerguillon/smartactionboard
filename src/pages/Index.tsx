@@ -7,7 +7,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } f
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { UserRound, ChevronRight, Clock, RefreshCw, Users, User, Info, AlertTriangle, AlertCircle, Minus } from "lucide-react";
+import { UserRound, ChevronRight, Clock, RefreshCw, Users, User, Info, AlertTriangle, AlertCircle, Minus, CheckCircle2 } from "lucide-react";
 import { type WeatherKind } from "@/components/WeatherCitySelect";
 import { WeatherPill } from "@/components/WeatherPill";
 import { getStoredBriefTime } from "@/lib/weatherPrefs";
@@ -636,10 +636,22 @@ const Index = () => {
                   )}
 
                   {/* Actions section */}
-                  <section className="space-y-3">
-                    {/* Header with filter + generate button */}
-                    <div className="flex items-center justify-between gap-3 flex-wrap">
-                      <h2 className="text-base font-semibold text-foreground">Actions du jour</h2>
+                  <section className="space-y-4">
+                    {/* Section header card */}
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                          <CheckCircle2 className="w-4 h-4 text-primary" />
+                        </div>
+                        <div>
+                          <h2 className="text-base font-semibold text-foreground leading-tight">Actions du jour</h2>
+                          <p className="text-[11px] text-muted-foreground">
+                            {todaysActions.length === 0
+                              ? "Aucune tâche"
+                              : `${todaysActions.filter(a => a.status !== 'done' && a.status !== 'rejected').length} restante${todaysActions.filter(a => a.status !== 'done' && a.status !== 'rejected').length > 1 ? 's' : ''}`}
+                          </p>
+                        </div>
+                      </div>
                       <div className="flex items-center gap-2">
                         <ToggleGroup
                           type="single"
@@ -663,29 +675,29 @@ const Index = () => {
                       </div>
                     </div>
 
-                    {/* Légende priorités */}
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[11px] text-muted-foreground mr-0.5">Priorité :</span>
+                    {/* Légende priorités — compact inline pills */}
+                    <div className="flex items-center gap-1.5 px-1">
+                      <span className="text-[10px] text-muted-foreground/70 uppercase tracking-wider font-medium mr-1">Priorité</span>
                       <Popover>
                         <PopoverTrigger asChild>
-                          <button className="inline-flex items-center gap-1 rounded-md bg-priority-critical/10 px-2 py-0.5 text-[11px] font-medium text-priority-critical cursor-pointer hover:bg-priority-critical/20 transition-colors">
-                            <AlertTriangle className="w-3 h-3" /> Critique
+                          <button className="inline-flex items-center gap-1 rounded-full bg-priority-critical/8 px-2 py-0.5 text-[10px] font-medium text-priority-critical/80 cursor-pointer hover:bg-priority-critical/15 transition-colors">
+                            <AlertTriangle className="w-2.5 h-2.5" /> Critique
                           </button>
                         </PopoverTrigger>
                         <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2">Fort impact CA, à traiter immédiatement</PopoverContent>
                       </Popover>
                       <Popover>
                         <PopoverTrigger asChild>
-                          <button className="inline-flex items-center gap-1 rounded-md bg-priority-important/10 px-2 py-0.5 text-[11px] font-medium text-priority-important cursor-pointer hover:bg-priority-important/20 transition-colors">
-                            <AlertCircle className="w-3 h-3" /> Important
+                          <button className="inline-flex items-center gap-1 rounded-full bg-priority-important/8 px-2 py-0.5 text-[10px] font-medium text-priority-important/80 cursor-pointer hover:bg-priority-important/15 transition-colors">
+                            <AlertCircle className="w-2.5 h-2.5" /> Important
                           </button>
                         </PopoverTrigger>
                         <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2">Gain potentiel à saisir dans la journée</PopoverContent>
                       </Popover>
                       <Popover>
                         <PopoverTrigger asChild>
-                          <button className="inline-flex items-center gap-1 rounded-md bg-priority-normal/10 px-2 py-0.5 text-[11px] font-medium text-priority-normal cursor-pointer hover:bg-priority-normal/20 transition-colors">
-                            <Minus className="w-3 h-3" /> Normal
+                          <button className="inline-flex items-center gap-1 rounded-full bg-priority-normal/8 px-2 py-0.5 text-[10px] font-medium text-priority-normal/80 cursor-pointer hover:bg-priority-normal/15 transition-colors">
+                            <Minus className="w-2.5 h-2.5" /> Normal
                           </button>
                         </PopoverTrigger>
                         <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2">Tâche courante à intégrer au fil de la journée</PopoverContent>
@@ -693,22 +705,29 @@ const Index = () => {
                     </div>
 
                     {/* Action cards */}
-                    <div className="space-y-2.5">
+                    <div className="space-y-3">
                       {actionsLoading ? (
-                        <Card className="rounded-xl p-4 border border-border">
-                          <div className="h-4 w-32 rounded bg-secondary animate-pulse" />
-                          <div className="mt-2 h-3 w-full rounded bg-secondary animate-pulse" />
-                          <div className="mt-1.5 h-3 w-2/3 rounded bg-secondary animate-pulse" />
-                        </Card>
+                        <>
+                          {[1, 2, 3].map(i => (
+                            <div key={i} className="rounded-2xl border border-border bg-card p-4 space-y-2 animate-pulse">
+                              <div className="h-4 w-24 rounded-full bg-muted" />
+                              <div className="h-3.5 w-3/4 rounded-full bg-muted" />
+                              <div className="h-3 w-1/2 rounded-full bg-muted" />
+                            </div>
+                          ))}
+                        </>
                       ) : todaysActions.length === 0 ? (
-                        <Card className="rounded-xl p-6 border border-border text-center">
+                        <div className="rounded-2xl border border-dashed border-border bg-muted/30 p-8 text-center">
+                          <div className="w-10 h-10 mx-auto mb-3 rounded-xl bg-muted flex items-center justify-center">
+                            <CheckCircle2 className="w-5 h-5 text-muted-foreground" />
+                          </div>
                           <p className="text-sm font-medium text-foreground">Aucune tâche pour aujourd'hui</p>
                           <p className="mt-1 text-xs text-muted-foreground">
                             {isManager
-                              ? 'Clique sur "IA" pour générer ton brief.'
+                              ? 'Clique sur "Actualiser" pour générer ton brief.'
                               : "Ton manager mettra les tâches à disposition."}
                           </p>
-                        </Card>
+                        </div>
                       ) : (
                         todaysActions.map((action, idx) => (
                           <motion.div
@@ -754,7 +773,7 @@ const Index = () => {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="w-full text-xs text-muted-foreground hover:text-foreground"
+                        className="w-full text-xs text-muted-foreground hover:text-foreground rounded-xl"
                         onClick={() => setShowAllTasks(!showAllTasks)}
                       >
                         {showAllTasks ? `Voir moins` : `Voir les ${allTodaysActions.length - 3} autres tâches`}
