@@ -160,7 +160,7 @@ const ActionDetail = ({
             <section className="flex items-start gap-3 bg-destructive/5 rounded-xl p-4 border border-destructive/20">
               <XCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
               <div>
-                <p className="text-xs font-medium text-destructive mb-0.5">Motif du rejet</p>
+                <p className="text-xs font-medium text-destructive mb-0.5">Motif</p>
                 <p className="text-sm text-muted-foreground">{rejectReason.replace('Rejet: ', '')}</p>
               </div>
             </section>
