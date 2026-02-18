@@ -53,7 +53,7 @@ const ActionDetailInline = ({
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 12 }}
         transition={{ duration: 0.2 }}
-        className={`rounded-2xl border border-border flex flex-col h-fit max-h-[calc(100vh-180px)] sticky top-24 overflow-hidden ${statusConf.bgColor}`}
+        className={`rounded-2xl border border-border flex flex-col h-fit max-h-[calc(100vh-180px)] sticky top-24 overflow-hidden bg-card`}
       >
         {/* Header */}
         <div className="px-5 pt-4 pb-3">
