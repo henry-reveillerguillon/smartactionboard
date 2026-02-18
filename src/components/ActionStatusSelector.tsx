@@ -109,7 +109,7 @@ export function ActionStatusSelector({
       <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Rejeter cette action</DialogTitle>
+            <DialogTitle>Marquer comme impossible</DialogTitle>
             <DialogDescription>
               Sélectionnez un motif pour enrichir les futures recommandations.
             </DialogDescription>
@@ -180,7 +180,7 @@ export function ActionStatusSelector({
               ) : (
                 <XCircle className="w-4 h-4 mr-2" />
               )}
-              Confirmer le rejet
+              Confirmer
             </Button>
           </DialogFooter>
         </DialogContent>

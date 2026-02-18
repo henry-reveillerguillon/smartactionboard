@@ -9,7 +9,7 @@ export const actionStatusConfig: Record<ActionStatus, { label: string; color: st
   in_progress: { label: 'En cours', color: 'text-info', bgColor: 'bg-info/10' },
   done: { label: 'Réalisée', color: 'text-success', bgColor: 'bg-success/10' },
   delegated: { label: 'Déléguée', color: 'text-primary', bgColor: 'bg-primary/10' },
-  rejected: { label: 'Rejetée', color: 'text-destructive', bgColor: 'bg-destructive/10' },
+  rejected: { label: 'Impossible', color: 'text-destructive', bgColor: 'bg-destructive/10' },
 };
 
 /** Predefined reasons for rejection */

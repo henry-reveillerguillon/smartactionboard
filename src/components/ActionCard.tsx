@@ -181,7 +181,7 @@ const ActionCard = ({
                 }}
               >
                 <XCircle className="w-4 h-4 mr-2" />
-                Rejeter
+                Impossible
               </Button>
             )}
             {canDelegate && !isDelegated && typeof onDelegate === 'function' && (
@@ -225,7 +225,7 @@ const ActionCard = ({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <XCircle className="w-5 h-5 text-destructive" />
-              Rejeter cette action
+              Marquer comme impossible
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
               {action.title}
