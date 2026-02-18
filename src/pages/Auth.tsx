@@ -28,6 +28,7 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [signupRole, setSignupRole] = useState<"manager" | "equipe" | "siege">("equipe");
+  const [signupSuccess, setSignupSuccess] = useState(false);
 
   // Redirect if already logged in
   useEffect(() => {
@@ -87,13 +88,15 @@ const Auth = () => {
         }
         const { error } = await signUp(email, password);
         if (error) {
-          setError(
-            error.message.includes("User already registered")
-              ? "Un compte existe déjà avec cette adresse. Connectez-vous."
-              : error.message
-          );
+          if (error.message.includes("User already registered")) {
+            setError("Un compte existe déjà avec cette adresse. Connectez-vous.");
+          } else if (error.message.includes("over_email_send_rate_limit") || error.message.includes("security purposes")) {
+            setError("Trop de tentatives. Veuillez patienter quelques secondes avant de réessayer.");
+          } else {
+            setError(error.message);
+          }
         } else {
-          navigate("/onboarding", { replace: true, state: { prefRole: parsedRole.data } });
+          setSignupSuccess(true);
         }
       }
     } catch {
@@ -150,7 +153,7 @@ const Auth = () => {
                 <button
                   key={t}
                   type="button"
-                  onClick={() => { setTab(t); setError(null); }}
+                  onClick={() => { setTab(t); setError(null); setSignupSuccess(false); }}
                   className={`flex-1 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
                     tab === t
                       ? "bg-card text-foreground shadow-sm"
@@ -163,6 +166,30 @@ const Auth = () => {
             </div>
 
             {/* Form */}
+            {signupSuccess ? (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-center space-y-3 py-4"
+              >
+                <div className="w-12 h-12 mx-auto rounded-full bg-success/10 flex items-center justify-center">
+                  <Mail className="w-6 h-6 text-success" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground">Vérifiez votre e-mail</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Un lien de confirmation a été envoyé à <span className="font-medium text-foreground">{email}</span>. 
+                  Cliquez dessus pour activer votre compte.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-2"
+                  onClick={() => { setTab("login"); setSignupSuccess(false); }}
+                >
+                  Se connecter
+                </Button>
+              </motion.div>
+            ) : (
             <form onSubmit={handleSubmit} className="space-y-3.5">
               <div className="space-y-3">
                 <div className="relative group">
@@ -222,6 +249,7 @@ const Auth = () => {
                 )}
               </Button>
             </form>
+            )}
 
             {/* Switch tab hint */}
             <p className="text-center text-xs text-muted-foreground">
