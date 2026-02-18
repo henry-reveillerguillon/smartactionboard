@@ -22,26 +22,14 @@ const onboardingSchema = z
     lastName: z.string().trim().min(1, "Le nom est requis").max(30, "30 caractères max"),
     storeId: z.string().trim().optional().default(""),
     role: z.enum(["manager", "equipe", "siege"]).default("equipe"),
-    managerInviteCode: z.string().trim().max(80).optional(),
   })
   .superRefine((val, ctx) => {
-    // Store is required for non-siege roles
     if (val.role !== "siege" && (!val.storeId || val.storeId.trim().length === 0)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Choisis un magasin",
         path: ["storeId"],
       });
-    }
-    if (val.role === "manager" || val.role === "siege") {
-      const code = (val.managerInviteCode ?? "").trim();
-      if (!code) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Code d'invitation requis",
-          path: ["managerInviteCode"],
-        });
-      }
     }
   });
 
@@ -71,7 +59,6 @@ export default function Onboarding() {
       lastName: "",
       storeId: "",
       role: prefRole ?? "equipe",
-      managerInviteCode: "",
     },
     mode: "onSubmit",
   });
@@ -100,7 +87,6 @@ export default function Onboarding() {
         lastName: (profile.last_name ?? "").trim(),
         storeId: (profile.store_id ?? "").trim(),
         role: prefRole ?? "equipe",
-        managerInviteCode: "",
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -171,10 +157,7 @@ export default function Onboarding() {
     }
 
     const { error: roleErr } = await supabase.functions.invoke("set-role-with-invite", {
-      body: {
-        role: values.role,
-        inviteCode: (values.role === "manager" || values.role === "siege") ? (values.managerInviteCode ?? "").trim() : undefined,
-      },
+      body: { role: values.role },
     });
     if (roleErr) {
       let msg = "Impossible d'appliquer le rôle. Réessaie.";
@@ -386,34 +369,6 @@ export default function Onboarding() {
                       )}
                     />
 
-                    {(watchedRole === "manager" || watchedRole === "siege") && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                      >
-                        <FormField
-                          control={form.control}
-                          name="managerInviteCode"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Code d'invitation</FormLabel>
-                              <FormControl>
-                                <Input
-                                  placeholder="Saisis ton code"
-                                  autoComplete="one-time-code"
-                                  inputMode="text"
-                                  maxLength={80}
-                                  className="h-12 text-base"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </motion.div>
-                    )}
                   </motion.div>
                 )}
 
