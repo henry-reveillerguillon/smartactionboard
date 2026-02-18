@@ -511,61 +511,88 @@ const Index = () => {
 
       <main className="px-4 py-5 sm:px-6">
         <div className="mx-auto w-full max-w-6xl">
-          {/* Hero: Greeting */}
+          {/* Hero greeting card */}
           <motion.section
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-between gap-4 mb-4"
+            className="rounded-2xl bg-card border border-border p-5 mb-6 relative overflow-hidden"
           >
-            <div className="min-w-0">
-              <h2 className="text-lg font-semibold text-foreground mb-0.5">
-                {authLoading ? "Chargement…" : greetingLine}
-              </h2>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.p
-                  key={`${activeStoreLabel}:${headerWeatherLabel.kind}`}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="text-sm text-muted-foreground"
-                >
-                  {isSiege
-                    ? "Vue d'ensemble de l'activité de vos magasins."
-                    : briefIntro(briefRole as UserRole)}
-                </motion.p>
-              </AnimatePresence>
+            {/* Decorative gradient accent */}
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-info to-success rounded-t-2xl" />
+
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-xl font-bold text-foreground mb-1">
+                  {authLoading ? "Chargement…" : greetingLine}
+                </h2>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.p
+                    key={`${activeStoreLabel}:${headerWeatherLabel.kind}`}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="text-sm text-muted-foreground"
+                  >
+                    {isSiege
+                      ? "Vue d'ensemble de l'activité de vos magasins."
+                      : briefIntro(briefRole as UserRole)}
+                  </motion.p>
+                </AnimatePresence>
+              </div>
+
+              {/* Quick stats */}
+              {!isSiege && featureFlags.feature_progression && (
+                <div className="flex items-center gap-4 shrink-0">
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-primary">{progressPct}%</p>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Progression</p>
+                  </div>
+                  {featureFlags.feature_business_impact && (
+                    <>
+                      <div className="w-px h-10 bg-border" />
+                      <div className="text-center">
+                        <p className="text-2xl font-bold text-success">+{performance.todayGain}€</p>
+                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Gain</p>
+                      </div>
+                    </>
+                  )}
+                  {featureFlags.feature_time_estimate && remainingMinutes > 0 && (
+                    <>
+                      <div className="w-px h-10 bg-border" />
+                      <div className="text-center">
+                        <p className="text-2xl font-bold text-muted-foreground flex items-center gap-1 justify-center">
+                          <Clock className="w-4 h-4" />
+                          {remainingMinutes >= 60
+                            ? `${Math.floor(remainingMinutes / 60)}h${remainingMinutes % 60 > 0 ? String(remainingMinutes % 60).padStart(2, "0") : ""}`
+                            : `${remainingMinutes}min`}
+                        </p>
+                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Restant</p>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
 
-            {/* Quick stats (hidden for siege – they have their own KPIs) */}
-            {!isSiege && featureFlags.feature_progression && (
-              <div className="flex items-center gap-4 shrink-0">
-                <div className="text-center">
-                  <p className="text-xl font-bold text-primary">{progressPct}%</p>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Progression</p>
+            {/* Integrated progress bar */}
+            {!isSiege && (
+              <div className="mt-4">
+                <div className="flex items-center justify-between mb-1.5">
+                  <p className="text-xs text-muted-foreground font-medium">
+                    {completedCount}/{total} tâches réalisées
+                  </p>
+                  {progressPct === 100 && (
+                    <span className="text-xs font-semibold text-success">Bravo ! 🎉</span>
+                  )}
                 </div>
-                {featureFlags.feature_business_impact && (
-                  <>
-                    <div className="w-px h-8 bg-border" />
-                    <div className="text-center">
-                      <p className="text-xl font-bold text-success">+{performance.todayGain}€</p>
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Gain</p>
-                    </div>
-                  </>
-                )}
-                {featureFlags.feature_time_estimate && remainingMinutes > 0 && (
-                  <>
-                    <div className="w-px h-8 bg-border" />
-                    <div className="text-center">
-                      <p className="text-xl font-bold text-muted-foreground flex items-center gap-1 justify-center">
-                        <Clock className="w-4 h-4" />
-                        {remainingMinutes >= 60
-                          ? `${Math.floor(remainingMinutes / 60)}h${remainingMinutes % 60 > 0 ? String(remainingMinutes % 60).padStart(2, "0") : ""}`
-                          : `${remainingMinutes}min`}
-                      </p>
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Restant</p>
-                    </div>
-                  </>
-                )}
+                <div className="h-2.5 rounded-full bg-muted overflow-hidden">
+                  <motion.div
+                    className="h-full rounded-full bg-gradient-to-r from-primary to-info"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${progressPct}%` }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                  />
+                </div>
               </div>
             )}
           </motion.section>
@@ -576,16 +603,6 @@ const Index = () => {
             </div>
           ) : (
             <>
-              {/* Progress bar */}
-              <div className="progress-container h-2 mb-4">
-                <motion.div
-                  className="progress-bar"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${progressPct}%` }}
-                  transition={{ duration: 0.5, ease: "easeOut" }}
-                />
-              </div>
-
               {/* Main layout: on md+ with active action, show split view */}
               <div className={`grid gap-6 ${
                 !isMobile && activeAction
