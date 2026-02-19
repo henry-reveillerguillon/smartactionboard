@@ -85,16 +85,26 @@ export function RecentHistoryPanel({
                   <p className="text-sm font-medium text-foreground capitalize">
                     {formatDayFull(day)}
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    {agg.done}/{agg.total} action{agg.total !== 1 ? "s" : ""} terminée{agg.done !== 1 ? "s" : ""}
-                  </p>
+                  {agg.total > 0 ? (
+                    <p className="text-xs text-muted-foreground">
+                      {agg.done}/{agg.total} action{agg.total !== 1 ? "s" : ""} terminée{agg.done !== 1 ? "s" : ""}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-muted-foreground/60 italic">
+                      Aucune tâche planifiée
+                    </p>
+                  )}
                 </div>
-                <Badge
-                  variant={agg.revenue > 0 ? "default" : "outline"}
-                  className="text-xs font-bold shrink-0"
-                >
-                  +{agg.revenue}€
-                </Badge>
+                {agg.total > 0 ? (
+                  <Badge
+                    variant={agg.revenue > 0 ? "default" : "outline"}
+                    className="text-xs font-bold shrink-0"
+                  >
+                    +{agg.revenue}€
+                  </Badge>
+                ) : (
+                  <span className="text-xs text-muted-foreground/40 shrink-0">—</span>
+                )}
               </div>
             </Card>
           );
