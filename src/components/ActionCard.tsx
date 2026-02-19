@@ -87,7 +87,7 @@ const ActionCard = ({
         }}
         className={`group relative w-full text-left rounded-2xl border transition-all duration-300 overflow-hidden ${
           isTerminal
-            ? 'opacity-60 bg-muted/30 border-border/60'
+            ? 'opacity-60 bg-card border-border/60'
             : isSelected
               ? 'ring-2 ring-primary/40 shadow-lg shadow-primary/8 bg-card border-primary/20'
               : 'bg-card border-border hover:shadow-md hover:border-border/80 hover:-translate-y-0.5'
