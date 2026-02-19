@@ -53,29 +53,47 @@ const ActionDetailInline = ({
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 12 }}
         transition={{ duration: 0.2 }}
-        className={`rounded-2xl border border-border flex flex-col h-fit max-h-[calc(100vh-180px)] sticky top-24 overflow-hidden bg-card`}
+        className="rounded-2xl border border-border flex flex-col h-fit max-h-[calc(100vh-180px)] sticky top-24 overflow-hidden bg-card"
       >
+        {/* Priority accent bar */}
+        {!isTerminal && (
+          <div
+            className="h-1 w-full"
+            style={{ backgroundColor: `hsl(var(--priority-${priority}))` }}
+          />
+        )}
+
         {/* Header */}
         <div className="px-5 pt-4 pb-3">
           <div className="flex items-start justify-between gap-2 mb-3">
-            <div className="flex items-center gap-2 flex-wrap">
-              <Badge variant="outline" className={`${badgeSizeDetail} ${priorityConf.pillClass}`}>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <Badge variant="outline" className={`${badgeSizeDetail} rounded-full ${priorityConf.pillClass}`}>
                 <PriorityIcon className="w-3.5 h-3.5" />
                 {priorityConf.label}
               </Badge>
               {isDelegated && action.status !== 'delegated' && (
-                <Badge variant="outline" className={`${badgeSizeDetail} border-primary/30 text-primary bg-primary/5`}>
+                <Badge variant="outline" className={`${badgeSizeDetail} rounded-full border-primary/30 text-primary bg-primary/5`}>
                   <Users className="w-3.5 h-3.5" />
                   Déléguée
                 </Badge>
               )}
+              {isTerminal && (
+                <Badge variant="outline" className={`${badgeSizeDetail} rounded-full ${
+                  action.status === 'done'
+                    ? 'border-success/30 text-success bg-success/5'
+                    : 'border-destructive/30 text-destructive bg-destructive/5'
+                }`}>
+                  <StatusIcon className="w-3.5 h-3.5" />
+                  {statusConf.label}
+                </Badge>
+              )}
             </div>
-            <Button variant="ghost" size="icon" className="shrink-0 -mt-1 -mr-2 h-8 w-8" onClick={onClose}>
+            <Button variant="ghost" size="icon" className="shrink-0 -mt-1 -mr-2 h-8 w-8 rounded-full" onClick={onClose}>
               <X className="w-4 h-4" />
             </Button>
           </div>
 
-          <h3 className="text-lg font-bold leading-tight text-foreground">{action.title}</h3>
+          <h3 className={`text-lg font-bold leading-tight text-foreground ${isTerminal ? 'line-through decoration-muted-foreground/40' : ''}`}>{action.title}</h3>
           <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{action.subtitle}</p>
         </div>
 
@@ -157,7 +175,7 @@ const ActionDetailInline = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-border space-y-2">
+        <div className="px-5 py-3 border-t border-border/40 space-y-2">
           {!isTerminal && (
             <ActionStatusSelector
               currentStatus={action.status}
@@ -168,7 +186,7 @@ const ActionDetailInline = ({
             />
           )}
           {isTerminal && (
-            <Button variant="outline" size="sm" className="w-full" onClick={() => onStatusChange('pending')}>
+            <Button variant="outline" size="default" className="w-full rounded-xl" onClick={() => onStatusChange('pending')}>
               <Clock className="w-4 h-4 mr-2" />
               Rouvrir cette action
             </Button>
