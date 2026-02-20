@@ -663,19 +663,6 @@ const Index = () => {
                             onValueChange={(v) => v && setScopeFilter(v as "all" | "personal" | "delegated")}
                             className="bg-secondary/50 p-0.5 rounded-lg"
                           ></ToggleGroup>
-                          {isManager && (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              className="h-8 text-xs rounded-xl gap-1.5 border-border/60 hover:border-primary/30 hover:bg-primary/5 transition-all"
-                              disabled={generating}
-                              onClick={() => void generateActions()}
-                            >
-                              <RefreshCw className={`w-3.5 h-3.5 ${generating ? "animate-spin" : ""}`} />
-                              {generating ? "Génération…" : "Actualiser"}
-                            </Button>
-                          )}
                         </div>
                       </div>
 
@@ -783,6 +770,19 @@ const Index = () => {
                       >
                         {showAllTasks ? `Voir moins` : `Voir les ${allTodaysActions.length - 3} autres tâches`}
                         <ChevronRight className={`w-4 h-4 ml-1 transition-transform ${showAllTasks ? "rotate-90" : ""}`} />
+                      </Button>
+                    )}
+                    {isManager && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="w-full h-9 text-xs rounded-xl gap-1.5 border-border/60 hover:border-primary/30 hover:bg-primary/5 transition-all"
+                        disabled={generating}
+                        onClick={() => void generateActions()}
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${generating ? "animate-spin" : ""}`} />
+                        {generating ? "Génération…" : "Actualiser"}
                       </Button>
                     )}
                   </section>
