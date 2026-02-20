@@ -734,9 +734,9 @@ const Index = () => {
                               isSelected={activeActionId === action.id}
                               onClick={() => setActiveActionId(action.id)}
                               onUndo={(action.status === "done" || action.status === "rejected") ? () => undoDone(action.id) : undefined}
-                              onComplete={action.status === "pending" ? () => void markDone(action.id) : undefined}
+                              onComplete={action.status === "pending" || action.status === "in_progress" ? () => void markDone(action.id) : undefined}
                               onDelegate={
-                                isManager && featureFlags.feature_delegation && action.status === "pending"
+                                isManager && featureFlags.feature_delegation && (action.status === "pending" || action.status === "in_progress")
                                   ? async () => {
                                       const { error } = await delegateAction(action.id);
                                       if (error) {
@@ -747,7 +747,7 @@ const Index = () => {
                               }
                               canDelegate={isManager && featureFlags.feature_delegation}
                               onReject={
-                                action.status === "pending"
+                                action.status === "pending" || action.status === "in_progress"
                                   ? async (reason: string) => {
                                       await updateActionStatus(action.id, "rejected", reason);
                                     }
