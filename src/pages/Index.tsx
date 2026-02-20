@@ -798,15 +798,6 @@ const Index = () => {
                         ))
                       )}
                     </div>
-                    {/* Show more / less button */}
-                    {hasMoreTasks && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="w-full text-xs text-muted-foreground hover:text-foreground rounded-xl"
-                        onClick={() => setShowAllTasks(!showAllTasks)}
-                      ></Button>
-                    )}
                     {isManager && (
                       <Button
                         type="button"
