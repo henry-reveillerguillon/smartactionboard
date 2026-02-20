@@ -762,6 +762,15 @@ const Index = () => {
                     </div>
                     {/* Show more / less button */}
                     {hasMoreTasks && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="w-full text-xs text-muted-foreground hover:text-foreground rounded-xl"
+                        onClick={() => setShowAllTasks(!showAllTasks)}
+                      >
+                        {showAllTasks ? `Voir moins` : `Voir les ${allTodaysActions.length - 3} autres tâches`}
+                        <ChevronRight className={`w-4 h-4 ml-1 transition-transform ${showAllTasks ? "rotate-90" : ""}`} />
+                      </Button>
                     )}
                     {isManager && (
                       <Button
