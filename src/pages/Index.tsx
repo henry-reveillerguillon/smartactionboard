@@ -805,11 +805,7 @@ const Index = () => {
                         size="sm"
                         className="w-full text-xs text-muted-foreground hover:text-foreground rounded-xl"
                         onClick={() => setShowAllTasks(!showAllTasks)}
-                      >
-                        <ChevronRight
-                          className={`w-4 h-4 ml-1 transition-transform ${showAllTasks ? "rotate-90" : ""}`}
-                        />
-                      </Button>
+                      ></Button>
                     )}
                     {isManager && (
                       <Button
