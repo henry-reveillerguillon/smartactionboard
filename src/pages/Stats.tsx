@@ -170,16 +170,24 @@ export default function Stats() {
           {/* Day summary */}
           <Card className="p-4 flex items-center justify-between gap-4">
             <div>
-              <p className="text-xs text-muted-foreground">
-                {dayAgg.done}/{dayAgg.total} action{dayAgg.total !== 1 ? "s" : ""} terminée{dayAgg.done !== 1 ? "s" : ""}
-              </p>
+              {dayAgg.total > 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  {dayAgg.done}/{dayAgg.total} action{dayAgg.total !== 1 ? "s" : ""} terminée{dayAgg.done !== 1 ? "s" : ""}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground/60 italic">Aucune tâche planifiée</p>
+              )}
             </div>
-            <Badge
-              variant={dayAgg.revenue > 0 ? "default" : "secondary"}
-              className="text-sm font-bold shrink-0"
-            >
-              +{dayAgg.revenue}€
-            </Badge>
+            {dayAgg.total > 0 ? (
+              <Badge
+                variant={dayAgg.revenue > 0 ? "default" : "secondary"}
+                className="text-sm font-bold shrink-0"
+              >
+                +{dayAgg.revenue}€
+              </Badge>
+            ) : (
+              <span className="text-sm text-muted-foreground/40 shrink-0">—</span>
+            )}
           </Card>
         </div>
 
