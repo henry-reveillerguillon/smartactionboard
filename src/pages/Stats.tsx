@@ -231,7 +231,7 @@ export default function Stats() {
                 </Card>
               ) : displayActions.length === 0 ? (
                 <Card className="rounded-2xl border border-border bg-card p-6 text-center">
-                  <Calendar className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+                  <CalendarIcon className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
                   <p className="text-sm text-muted-foreground">
                     Aucune action ce jour.
                   </p>
