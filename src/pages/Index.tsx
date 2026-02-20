@@ -746,7 +746,7 @@ const Index = () => {
                               index={idx}
                               isSelected={activeActionId === action.id}
                               onClick={() => setActiveActionId(action.id)}
-                              onUndo={action.status === "done" ? () => undoDone(action.id) : undefined}
+                              onUndo={(action.status === "done" || action.status === "rejected") ? () => undoDone(action.id) : undefined}
                               onComplete={action.status === "pending" ? () => void markDone(action.id) : undefined}
                               onDelegate={
                                 isManager && featureFlags.feature_delegation && action.status === "pending"
