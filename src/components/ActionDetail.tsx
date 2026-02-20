@@ -2,7 +2,7 @@ import {
   TrendingUp, Lightbulb, Users,
   Clock, XCircle, Timer,
 } from 'lucide-react';
-import { Action, ActionStatus, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
+import { Action, ActionStatus, ActionPriority, isDelegatedAction, isTerminalStatus } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ActionStatusSelector } from '@/components/ActionStatusSelector';
@@ -14,7 +14,7 @@ import {
   DrawerTitle,
   DrawerDescription,
 } from '@/components/ui/drawer';
-import { categoryConfig, priorityConfig, statusIcons, badgeSizeDetail } from '@/lib/actionUIConfig';
+import { categoryConfig, priorityConfig, badgeSizeDetail } from '@/lib/actionUIConfig';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 
 interface ActionDetailProps {
@@ -42,8 +42,6 @@ const ActionDetail = ({
   const isDelegated = isDelegatedAction(action);
   
   const isTerminal = isTerminalStatus(action.status);
-  const statusConf = actionStatusConfig[action.status];
-  const StatusIcon = statusIcons[action.status];
 
   const priority = (action.priority ?? 'normal') as ActionPriority;
   const priorityConf = priorityConfig[priority];

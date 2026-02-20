@@ -7,7 +7,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } f
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { UserRound, ChevronRight, Clock, RefreshCw, Users, User, Info, AlertTriangle, AlertCircle, Minus, CheckCircle2 } from "lucide-react";
+import { ChevronRight, Clock, RefreshCw, Users, Info, AlertTriangle, AlertCircle, Minus, CheckCircle2 } from "lucide-react";
 import { type WeatherKind } from "@/components/WeatherCitySelect";
 import { WeatherPill } from "@/components/WeatherPill";
 import { getStoredBriefTime } from "@/lib/weatherPrefs";
