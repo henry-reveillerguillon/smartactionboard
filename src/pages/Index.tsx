@@ -7,7 +7,17 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } f
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ChevronRight, Clock, RefreshCw, Users, Info, AlertTriangle, AlertCircle, Minus, CheckCircle2 } from "lucide-react";
+import {
+  ChevronRight,
+  Clock,
+  RefreshCw,
+  Users,
+  Info,
+  AlertTriangle,
+  AlertCircle,
+  Minus,
+  CheckCircle2,
+} from "lucide-react";
 import { type WeatherKind } from "@/components/WeatherCitySelect";
 import { WeatherPill } from "@/components/WeatherPill";
 import { getStoredBriefTime } from "@/lib/weatherPrefs";
@@ -249,7 +259,11 @@ const Index = () => {
       if (!error) {
         triggerConfetti();
         const action = dbActions.find((a) => a.id === id);
-        toast({ title: "Action terminée", description: `+${action?.revenue_impact ?? 0}€ de gain estimé`, variant: "success" as any });
+        toast({
+          title: "Action terminée",
+          description: `+${action?.revenue_impact ?? 0}€ de gain estimé`,
+          variant: "success" as any,
+        });
       }
     },
     [triggerConfetti, updateActionStatus, dbActions],
@@ -416,8 +430,6 @@ const Index = () => {
     }
   }, [actionsLoading, autoGenTriggered, generating, allTodaysActions.length, user, generateActions, isManager]);
 
-
-
   // Reset live weather when switching cities; user refreshes manually (per UX choice)
   useEffect(() => {
     setLiveWeather(null);
@@ -522,9 +534,7 @@ const Index = () => {
 
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-bold text-foreground mb-1">
-                  {authLoading ? "Chargement…" : greetingLine}
-                </h2>
+                <h2 className="text-xl font-bold text-foreground mb-1">{authLoading ? "Chargement…" : greetingLine}</h2>
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.p
                     key={`${activeStoreLabel}:${headerWeatherLabel.kind}`}
@@ -533,9 +543,7 @@ const Index = () => {
                     exit={{ opacity: 0 }}
                     className="text-sm text-muted-foreground"
                   >
-                    {isSiege
-                      ? "Vue d'ensemble de l'activité de vos magasins."
-                      : briefIntro(briefRole as UserRole)}
+                    {isSiege ? "Vue d'ensemble de l'activité de vos magasins." : briefIntro(briefRole as UserRole)}
                   </motion.p>
                 </AnimatePresence>
               </div>
@@ -545,7 +553,9 @@ const Index = () => {
                 <div className="flex items-center gap-4 shrink-0">
                   <div className="text-center">
                     <p className="text-2xl font-bold text-primary">{progressPct}%</p>
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Progression</p>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+                      Progression
+                    </p>
                   </div>
                   {featureFlags.feature_business_impact && (
                     <>
@@ -566,7 +576,9 @@ const Index = () => {
                             ? `${Math.floor(remainingMinutes / 60)}h${remainingMinutes % 60 > 0 ? String(remainingMinutes % 60).padStart(2, "0") : ""}`
                             : `${remainingMinutes}min`}
                         </p>
-                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Restant</p>
+                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+                          Restant
+                        </p>
                       </div>
                     </>
                   )}
@@ -581,9 +593,7 @@ const Index = () => {
                   <p className="text-xs text-muted-foreground font-medium">
                     {completedCount}/{total} tâches réalisées
                   </p>
-                  {progressPct === 100 && (
-                    <span className="text-xs font-semibold text-success">Bravo ! 🎉</span>
-                  )}
+                  {progressPct === 100 && <span className="text-xs font-semibold text-success">Bravo ! 🎉</span>}
                 </div>
                 <div className="h-2.5 rounded-full bg-muted overflow-hidden">
                   <motion.div
@@ -604,13 +614,11 @@ const Index = () => {
           ) : (
             <>
               {/* Main layout: on md+ with active action, show split view */}
-              <div className={`grid gap-6 ${
-                !isMobile && activeAction
-                  ? 'md:grid-cols-2'
-                  : 'grid-cols-1 lg:grid-cols-12'
-              }`}>
+              <div
+                className={`grid gap-6 ${!isMobile && activeAction ? "md:grid-cols-2" : "grid-cols-1 lg:grid-cols-12"}`}
+              >
                 {/* Left column: Brief status + Actions */}
-                <div className={`${!isMobile && activeAction ? '' : 'lg:col-span-7'} space-y-4`}>
+                <div className={`${!isMobile && activeAction ? "" : "lg:col-span-7"} space-y-4`}>
                   {/* Brief status compact */}
                   {featureFlags.feature_brief && (
                     <div
@@ -620,7 +628,8 @@ const Index = () => {
                     >
                       <Clock className={`h-4 w-4 shrink-0 ${isLate ? "text-destructive" : "text-success"}`} />
                       <p className={`text-sm font-medium ${isLate ? "text-destructive" : "text-success"}`}>
-                        Brief à {briefTime} — <span className="font-semibold">{isLate ? "En retard" : "À l'heure"}</span>
+                        Brief à {briefTime} —{" "}
+                        <span className="font-semibold">{isLate ? "En retard" : "À l'heure"}</span>
                       </p>
                     </div>
                   )}
@@ -645,13 +654,21 @@ const Index = () => {
                             <CheckCircle2 className="w-5 h-5 text-primary" />
                           </div>
                           <div>
-                            <h2 className="text-lg font-bold text-foreground leading-tight tracking-tight">Actions du jour</h2>
+                            <h2 className="text-lg font-bold text-foreground leading-tight tracking-tight">
+                              Actions du jour
+                            </h2>
                             <p className="text-xs text-muted-foreground mt-0.5">
                               {(() => {
-                                const remaining = allTodaysActions.filter(a => a.status !== 'done' && a.status !== 'rejected').length;
+                                const remaining = allTodaysActions.filter(
+                                  (a) => a.status !== "done" && a.status !== "rejected",
+                                ).length;
                                 if (allTodaysActions.length === 0) return "Aucune tâche planifiée";
                                 if (remaining === 0) return "Toutes les tâches sont terminées 🎉";
-                                return <>{remaining} restante{remaining > 1 ? 's' : ''} sur {allTodaysActions.length}</>;
+                                return (
+                                  <>
+                                    {remaining} restante{remaining > 1 ? "s" : ""} sur {allTodaysActions.length}
+                                  </>
+                                );
                               })()}
                             </p>
                           </div>
@@ -668,14 +685,18 @@ const Index = () => {
 
                       {/* Priority legend — elegant inline */}
                       <div className="flex items-center gap-2 pt-1 border-t border-border/40">
-                        <span className="text-[10px] text-muted-foreground/60 uppercase tracking-widest font-semibold mr-0.5">Priorité</span>
+                        <span className="text-[10px] text-muted-foreground/60 uppercase tracking-widest font-semibold mr-0.5">
+                          Priorité
+                        </span>
                         <Popover>
                           <PopoverTrigger asChild>
                             <button className="inline-flex items-center gap-1 rounded-full border border-priority-critical/15 bg-priority-critical/6 px-2.5 py-1 text-[10px] font-semibold text-priority-critical/90 cursor-pointer hover:bg-priority-critical/12 hover:border-priority-critical/25 transition-all">
                               <AlertTriangle className="w-2.5 h-2.5" /> Critique
                             </button>
                           </PopoverTrigger>
-                          <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2.5 rounded-xl">Fort impact CA, à traiter immédiatement</PopoverContent>
+                          <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2.5 rounded-xl">
+                            Fort impact CA, à traiter immédiatement
+                          </PopoverContent>
                         </Popover>
                         <Popover>
                           <PopoverTrigger asChild>
@@ -683,7 +704,9 @@ const Index = () => {
                               <AlertCircle className="w-2.5 h-2.5" /> Important
                             </button>
                           </PopoverTrigger>
-                          <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2.5 rounded-xl">Gain potentiel à saisir dans la journée</PopoverContent>
+                          <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2.5 rounded-xl">
+                            Gain potentiel à saisir dans la journée
+                          </PopoverContent>
                         </Popover>
                         <Popover>
                           <PopoverTrigger asChild>
@@ -691,7 +714,9 @@ const Index = () => {
                               <Minus className="w-2.5 h-2.5" /> Normal
                             </button>
                           </PopoverTrigger>
-                          <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2.5 rounded-xl">Tâche courante à intégrer au fil de la journée</PopoverContent>
+                          <PopoverContent side="bottom" className="text-xs w-auto max-w-[220px] p-2.5 rounded-xl">
+                            Tâche courante à intégrer au fil de la journée
+                          </PopoverContent>
                         </Popover>
                       </div>
                     </div>
@@ -700,8 +725,11 @@ const Index = () => {
                     <div className="space-y-3">
                       {actionsLoading ? (
                         <>
-                          {[1, 2, 3].map(i => (
-                            <div key={i} className="rounded-2xl border border-border bg-card p-4 space-y-2 animate-pulse">
+                          {[1, 2, 3].map((i) => (
+                            <div
+                              key={i}
+                              className="rounded-2xl border border-border bg-card p-4 space-y-2 animate-pulse"
+                            >
                               <div className="h-4 w-24 rounded-full bg-muted" />
                               <div className="h-3.5 w-3/4 rounded-full bg-muted" />
                               <div className="h-3 w-1/2 rounded-full bg-muted" />
@@ -733,10 +761,20 @@ const Index = () => {
                               index={idx}
                               isSelected={activeActionId === action.id}
                               onClick={() => setActiveActionId(action.id)}
-                              onUndo={(action.status === "done" || action.status === "rejected") ? () => undoDone(action.id) : undefined}
-                              onComplete={action.status === "pending" || action.status === "in_progress" ? () => void markDone(action.id) : undefined}
+                              onUndo={
+                                action.status === "done" || action.status === "rejected"
+                                  ? () => undoDone(action.id)
+                                  : undefined
+                              }
+                              onComplete={
+                                action.status === "pending" || action.status === "in_progress"
+                                  ? () => void markDone(action.id)
+                                  : undefined
+                              }
                               onDelegate={
-                                isManager && featureFlags.feature_delegation && (action.status === "pending" || action.status === "in_progress")
+                                isManager &&
+                                featureFlags.feature_delegation &&
+                                (action.status === "pending" || action.status === "in_progress")
                                   ? async () => {
                                       const { error } = await delegateAction(action.id);
                                       if (error) {
@@ -768,8 +806,9 @@ const Index = () => {
                         className="w-full text-xs text-muted-foreground hover:text-foreground rounded-xl"
                         onClick={() => setShowAllTasks(!showAllTasks)}
                       >
-                        {showAllTasks ? `Voir moins` : `Voir les ${allTodaysActions.length - 3} autres tâches`}
-                        <ChevronRight className={`w-4 h-4 ml-1 transition-transform ${showAllTasks ? "rotate-90" : ""}`} />
+                        <ChevronRight
+                          className={`w-4 h-4 ml-1 transition-transform ${showAllTasks ? "rotate-90" : ""}`}
+                        />
                       </Button>
                     )}
                     {isManager && (
@@ -789,20 +828,22 @@ const Index = () => {
 
                   {/* Bravo celebration */}
                   <AnimatePresence>
-                    {completedCount >= 3 && completedCount === allTodaysActions.length && allTodaysActions.length > 0 && (
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        className="text-center py-6"
-                      >
-                        <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-success/10 flex items-center justify-center">
-                          <span className="text-2xl">🚀</span>
-                        </div>
-                        <h3 className="text-lg font-semibold text-foreground">Bravo {firstName} !</h3>
-                        <p className="text-sm text-muted-foreground">Toutes les tâches sont terminées.</p>
-                      </motion.div>
-                    )}
+                    {completedCount >= 3 &&
+                      completedCount === allTodaysActions.length &&
+                      allTodaysActions.length > 0 && (
+                        <motion.div
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.95 }}
+                          className="text-center py-6"
+                        >
+                          <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-success/10 flex items-center justify-center">
+                            <span className="text-2xl">🚀</span>
+                          </div>
+                          <h3 className="text-lg font-semibold text-foreground">Bravo {firstName} !</h3>
+                          <p className="text-sm text-muted-foreground">Toutes les tâches sont terminées.</p>
+                        </motion.div>
+                      )}
                   </AnimatePresence>
                 </div>
 
@@ -826,7 +867,11 @@ const Index = () => {
                         }
                         if (status === "done") {
                           triggerConfetti();
-                          toast({ title: "Action terminée", description: `+${activeAction.revenue_impact ?? 0}€ de gain estimé`, variant: "success" as any });
+                          toast({
+                            title: "Action terminée",
+                            description: `+${activeAction.revenue_impact ?? 0}€ de gain estimé`,
+                            variant: "success" as any,
+                          });
                         }
                       }
                       setActiveActionId(null);
@@ -834,22 +879,20 @@ const Index = () => {
                     canDelegate={isManager && featureFlags.feature_delegation}
                     isManager={isManager}
                   />
-                ) : (featureFlags.feature_progression || featureFlags.feature_history) ? (
-                <div className="lg:col-span-5 space-y-4">
-                  {featureFlags.feature_progression && (
-                    <ProgressionChart series={performance.series} />
-                  )}
+                ) : featureFlags.feature_progression || featureFlags.feature_history ? (
+                  <div className="lg:col-span-5 space-y-4">
+                    {featureFlags.feature_progression && <ProgressionChart series={performance.series} />}
 
-                  {featureFlags.feature_history && (
-                    <RecentHistoryPanel
-                      actions={dbActions}
-                      days={7}
-                      onDayClick={() => navigate("/stats")}
-                      footerLabel="Voir l'historique complet"
-                      onFooterClick={() => navigate("/stats")}
-                    />
-                  )}
-                </div>
+                    {featureFlags.feature_history && (
+                      <RecentHistoryPanel
+                        actions={dbActions}
+                        days={7}
+                        onDayClick={() => navigate("/stats")}
+                        footerLabel="Voir l'historique complet"
+                        onFooterClick={() => navigate("/stats")}
+                      />
+                    )}
+                  </div>
                 ) : null}
               </div>
             </>
@@ -877,7 +920,11 @@ const Index = () => {
               }
               if (status === "done") {
                 triggerConfetti();
-                toast({ title: "Action terminée", description: `+${activeAction.revenue_impact ?? 0}€ de gain estimé`, variant: "success" as any });
+                toast({
+                  title: "Action terminée",
+                  description: `+${activeAction.revenue_impact ?? 0}€ de gain estimé`,
+                  variant: "success" as any,
+                });
               }
             }
             setActiveActionId(null);
