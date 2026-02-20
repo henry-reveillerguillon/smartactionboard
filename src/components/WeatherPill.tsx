@@ -11,12 +11,6 @@ const weatherIcon: Record<WeatherKind, typeof CloudRain> = {
   snow: Snowflake,
 };
 
-const weatherGradient: Record<WeatherKind, string> = {
-  sun: "from-amber-500/10 to-orange-500/5",
-  cloud: "from-slate-400/10 to-slate-300/5",
-  rain: "from-blue-500/10 to-cyan-400/5",
-  snow: "from-sky-200/15 to-indigo-200/5",
-};
 
 export function WeatherPill({
   storeLabel,
@@ -36,7 +30,6 @@ export function WeatherPill({
   className?: string;
 }) {
   const Icon = weatherIcon[label.kind];
-  const gradient = weatherGradient[label.kind];
 
   const y = useMotionValue(0);
   const chevronOpacity = useTransform(y, [0, 30], [0, 1]);
@@ -56,9 +49,8 @@ export function WeatherPill({
       }}
       whileDrag={{ scale: 1.03 }}
       className={cn(
-        "relative flex items-center gap-2.5 rounded-xl border border-border/50 bg-gradient-to-r px-3.5 py-2 max-w-full transition-shadow duration-200",
+        "relative flex items-center gap-2.5 rounded-xl border border-border/50 bg-card px-3.5 py-2 max-w-full transition-shadow duration-200",
         onOpenDetails && "touch-none cursor-grab active:cursor-grabbing",
-        gradient,
         onOpenDetails && "hover:shadow-sm hover:border-border",
         className,
       )}
