@@ -116,7 +116,7 @@ const ActionCard = ({
               </Badge>
             )}
 
-            {isTerminal && onUndo && (
+            {(isTerminal || isDelegated) && onUndo && (
               <Button
                 type="button"
                 variant="ghost"
