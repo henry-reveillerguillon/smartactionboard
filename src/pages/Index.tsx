@@ -271,9 +271,19 @@ const Index = () => {
 
   const undoDone = useCallback(
     async (id: string) => {
-      await updateActionStatus(id, "pending");
+      const action = todaysActions.find(a => a.id === id);
+      if (action?.status === 'delegated' || action?.scope === 'team') {
+        // Undelegate: reset scope and delegation fields
+        const updates: any = { status: 'pending', scope: 'self', manager_user_id: null, store_id: null, completed_at: null };
+        const { error } = await supabase.from('actions').update(updates).eq('id', id);
+        if (!error) {
+          window.dispatchEvent(new CustomEvent('actions-updated'));
+        }
+      } else {
+        await updateActionStatus(id, "pending");
+      }
     },
-    [updateActionStatus],
+    [updateActionStatus, todaysActions],
   );
 
   const refreshWeather = useCallback(
@@ -762,7 +772,7 @@ const Index = () => {
                               isSelected={activeActionId === action.id}
                               onClick={() => setActiveActionId(action.id)}
                               onUndo={
-                                action.status === "done" || action.status === "rejected"
+                                action.status === "done" || action.status === "rejected" || action.status === "delegated"
                                   ? () => undoDone(action.id)
                                   : undefined
                               }
