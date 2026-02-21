@@ -170,7 +170,7 @@ const Index = () => {
 
   // Filter: 'all' | 'personal' | 'delegated'
   const [scopeFilter, setScopeFilter] = useState<"all" | "personal" | "delegated">("all");
-  const [showAllTasks, setShowAllTasks] = useState(false);
+  
 
   const allTodaysActions = useMemo(() => {
     const filtered = dbActions
@@ -209,13 +209,7 @@ const Index = () => {
     });
   }, [dbActions, todayKey, scopeFilter]);
 
-  // Limit to 3 tasks by default
-  const todaysActions = useMemo(() => {
-    if (showAllTasks) return allTodaysActions;
-    return allTodaysActions.slice(0, 100);
-  }, [allTodaysActions, showAllTasks]);
-
-  const hasMoreTasks = allTodaysActions.length > 3;
+  const todaysActions = allTodaysActions;
 
   const completedCount = useMemo(() => allTodaysActions.filter((a) => a.status === "done").length, [allTodaysActions]);
   const remainingMinutes = useMemo(
@@ -808,20 +802,6 @@ const Index = () => {
                         ))
                       )}
                     </div>
-                    {/* Show more / less button */}
-                    {hasMoreTasks && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="w-full text-xs text-muted-foreground hover:text-foreground rounded-xl"
-                        onClick={() => setShowAllTasks(!showAllTasks)}
-                      >
-                        {showAllTasks ? `Voir moins` : `Voir les ${allTodaysActions.length - 3} autres tâches`}
-                        <ChevronRight
-                          className={`w-4 h-4 ml-1 transition-transform ${showAllTasks ? "rotate-90" : ""}`}
-                        />
-                      </Button>
-                    )}
                     {isManager && (
                       <Button
                         type="button"
