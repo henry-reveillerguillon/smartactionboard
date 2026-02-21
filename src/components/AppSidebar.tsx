@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUnreadNotificationsCount } from "@/hooks/useNotifications";
 import { useTodayActionCount } from "@/hooks/useTodayActionCount";
+import { FeedbackDialog } from "@/components/FeedbackDialog";
 
 import {
   Sidebar,
@@ -210,6 +211,7 @@ export function AppSidebar() {
 
       {/* User footer */}
       <SidebarFooter className="border-t border-sidebar-border/60 p-3 space-y-2">
+        <FeedbackDialog />
 
         <NavLink
           to="/profile"
