@@ -27,7 +27,7 @@ export function AppHeader({
       )}
     >
       <div className="w-full">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {left ? <div className="shrink-0">{left}</div> : null}
 
@@ -53,7 +53,7 @@ export function AppHeader({
           </div>
 
           {right ? (
-            <div className="w-full sm:w-auto sm:shrink-0 min-w-0 flex justify-end">
+            <div className="shrink-0 flex items-center">
               {right}
             </div>
           ) : null}
