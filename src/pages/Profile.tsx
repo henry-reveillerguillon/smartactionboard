@@ -98,8 +98,7 @@ const Profile = () => {
   return (
     <div className="min-h-dvh bg-background text-foreground overflow-x-hidden">
       <AppHeader
-        eyebrow="Profil"
-        title={authLoading ? "Chargement…" : displayName}
+        title="Profil"
         subtitle={roleLoading ? "Chargement…" : `${roleLabel} • ${storeName}`}
         left={<SidebarTrigger className="shrink-0 hidden md:flex" />}
       />
