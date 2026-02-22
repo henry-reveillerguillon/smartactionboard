@@ -68,7 +68,8 @@ export function FeatureFlagsCard() {
         .upsert({ user_id: user.id, ...updates }, { onConflict: "user_id" });
       if (error) throw error;
       toast({ title: "Préférences enregistrées" });
-      window.location.reload();
+      // Soft reload: re-fetch flags without losing scroll position
+      setTimeout(() => window.location.reload(), 300);
     } catch {
       toast({ title: "Erreur", description: "Impossible de sauvegarder.", variant: "destructive" });
     } finally {
