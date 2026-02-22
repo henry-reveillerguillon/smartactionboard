@@ -1,17 +1,15 @@
-import { Home, BarChart3, Bell, UserRound, Menu, CheckCircle2 } from "lucide-react";
+import { Home, BarChart3, Bell, UserRound, CheckCircle2 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useUnreadNotificationsCount } from "@/hooks/useNotifications";
 import { useTodayActionCount } from "@/hooks/useTodayActionCount";
-import { useSidebar } from "@/components/ui/sidebar";
 
 export function MobileTabBar() {
   const { flags } = useFeatureFlags();
   const { role, loading } = useUserRole();
   const { count: unreadCount } = useUnreadNotificationsCount();
   const { count: todayActionCount, allDone: todayAllDone } = useTodayActionCount();
-  const { setOpenMobile } = useSidebar();
 
   const isSiege = !loading && role === "siege";
 
@@ -46,13 +44,6 @@ export function MobileTabBar() {
             <span className="text-[10px] font-medium">{tab.label}</span>
           </NavLink>
         ))}
-        <button
-          onClick={() => setOpenMobile(true)}
-          className="flex flex-1 flex-col items-center gap-0.5 py-2 text-muted-foreground transition-colors active:text-primary"
-        >
-          <Menu className="h-5 w-5" />
-          <span className="text-[10px] font-medium">Menu</span>
-        </button>
       </div>
     </nav>
   );
