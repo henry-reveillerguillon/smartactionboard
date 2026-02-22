@@ -512,17 +512,30 @@ const Index = () => {
         subtitle={new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
         left={<SidebarTrigger className="mt-0.5 hidden md:flex" />}
         right={
-          featureFlags.feature_weather ? (
-            <WeatherPill
-              storeLabel={activeStoreLabel}
-              label={headerWeatherLabel}
-              onRefresh={refreshWeather}
-              onOpenDetails={openWeatherDetails}
-              refreshing={refreshingWeather}
-              meta={weatherUpdatedAt ? `MAJ ${formatHHMM(weatherUpdatedAt)}` : undefined}
-              className="w-full sm:w-[320px]"
-            />
-          ) : null
+          <div className="flex items-center gap-2">
+            {featureFlags.feature_help_center && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9 text-muted-foreground hover:text-primary"
+                onClick={() => navigate("/help")}
+                aria-label="Centre d'aide"
+              >
+                <HelpCircle className="w-[18px] h-[18px]" />
+              </Button>
+            )}
+            {featureFlags.feature_weather && (
+              <WeatherPill
+                storeLabel={activeStoreLabel}
+                label={headerWeatherLabel}
+                onRefresh={refreshWeather}
+                onOpenDetails={openWeatherDetails}
+                refreshing={refreshingWeather}
+                meta={weatherUpdatedAt ? `MAJ ${formatHHMM(weatherUpdatedAt)}` : undefined}
+                className="w-full sm:w-[320px]"
+              />
+            )}
+          </div>
         }
       />
 
@@ -551,17 +564,6 @@ const Index = () => {
                     {isSiege ? "Vue d'ensemble de l'activité de vos magasins." : briefIntro(briefRole as UserRole)}
                   </motion.p>
                 </AnimatePresence>
-                {featureFlags.feature_help_center && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="mt-2 gap-1.5 text-xs h-7"
-                    onClick={() => navigate("/help")}
-                  >
-                    <HelpCircle className="w-3.5 h-3.5" />
-                    Centre d'aide
-                  </Button>
-                )}
               </div>
 
               {/* Quick stats */}
