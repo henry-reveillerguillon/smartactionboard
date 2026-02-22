@@ -224,6 +224,7 @@ export type Database = {
           feature_brief: boolean
           feature_business_impact: boolean
           feature_delegation: boolean
+          feature_help_center: boolean
           feature_history: boolean
           feature_progression: boolean
           feature_reject_comment: boolean
@@ -243,6 +244,7 @@ export type Database = {
           feature_brief?: boolean
           feature_business_impact?: boolean
           feature_delegation?: boolean
+          feature_help_center?: boolean
           feature_history?: boolean
           feature_progression?: boolean
           feature_reject_comment?: boolean
@@ -262,6 +264,7 @@ export type Database = {
           feature_brief?: boolean
           feature_business_impact?: boolean
           feature_delegation?: boolean
+          feature_help_center?: boolean
           feature_history?: boolean
           feature_progression?: boolean
           feature_reject_comment?: boolean

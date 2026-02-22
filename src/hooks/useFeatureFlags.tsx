@@ -12,6 +12,7 @@ export interface FeatureFlags {
   feature_progression: boolean;
   feature_reject_comment: boolean;
   feature_history: boolean;
+  feature_help_center: boolean;
   in_app_notifications_enabled: boolean;
 }
 
@@ -24,6 +25,7 @@ const defaultFlags: FeatureFlags = {
   feature_progression: false,
   feature_reject_comment: false,
   feature_history: false,
+  feature_help_center: false,
   in_app_notifications_enabled: false,
 };
 
@@ -39,7 +41,7 @@ export function useFeatureFlags() {
     try {
       const { data, error } = await supabase
         .from("user_preferences")
-        .select("feature_weather, feature_delegation, feature_brief, feature_business_impact, feature_time_estimate, feature_progression, feature_reject_comment, feature_history, in_app_notifications_enabled")
+        .select("feature_weather, feature_delegation, feature_brief, feature_business_impact, feature_time_estimate, feature_progression, feature_reject_comment, feature_history, feature_help_center, in_app_notifications_enabled")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -55,6 +57,7 @@ export function useFeatureFlags() {
           feature_progression: data.feature_progression ?? false,
           feature_reject_comment: data.feature_reject_comment ?? false,
           feature_history: data.feature_history ?? false,
+          feature_help_center: (data as any).feature_help_center ?? false,
           in_app_notifications_enabled: data.in_app_notifications_enabled ?? false,
         });
       }

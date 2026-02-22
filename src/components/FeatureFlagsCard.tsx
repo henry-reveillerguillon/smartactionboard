@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3, MessageSquare, History, Bell, Save } from "lucide-react";
+import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3, MessageSquare, History, Bell, Save, HelpCircle } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { useFeatureFlags, FeatureFlags } from "@/hooks/useFeatureFlags";
@@ -27,6 +27,7 @@ const flagsMeta: Array<{
   { key: "feature_history", label: "Historique", description: "Afficher la page Historique et la section historique récent", icon: History, roles: ["manager", "equipe"] },
   { key: "in_app_notifications_enabled", label: "Notifications", description: "Activer les notifications in-app et push", icon: Bell, roles: ["manager", "equipe", "siege"] },
   { key: "feature_reject_comment", label: "Commentaire de rejet", description: "Permettre d'ajouter un commentaire libre lors du rejet", icon: MessageSquare, roles: ["manager", "equipe"] },
+  { key: "feature_help_center", label: "Centre d'aide", description: "Accéder aux tutoriels vidéo et à la FAQ intégrée", icon: HelpCircle, roles: ["manager", "equipe", "siege"] },
 ];
 
 export function FeatureFlagsCard() {

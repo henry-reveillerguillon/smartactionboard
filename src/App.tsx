@@ -17,6 +17,7 @@ import SiegeTeam from "./pages/SiegeTeam";
 
 import Stores from "./pages/Stores";
 import Notifications from "./pages/Notifications";
+import HelpCenter from "./pages/HelpCenter";
 import Logout from "./pages/Logout";
 import NotFound from "./pages/NotFound";
 import { Navigate } from "react-router-dom";
@@ -142,6 +143,18 @@ const AnimatedRoutes = () => {
               <RequireAuth>
                 <RequireOnboarding>
                   <Notifications />
+                </RequireOnboarding>
+              </RequireAuth>
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/help"
+          element={
+            <PageTransition>
+              <RequireAuth>
+                <RequireOnboarding>
+                  <HelpCenter />
                 </RequireOnboarding>
               </RequireAuth>
             </PageTransition>
