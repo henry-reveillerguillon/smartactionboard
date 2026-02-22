@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Minus,
   CheckCircle2,
+  HelpCircle,
 } from "lucide-react";
 import { type WeatherKind } from "@/components/WeatherCitySelect";
 import { WeatherPill } from "@/components/WeatherPill";
@@ -550,6 +551,17 @@ const Index = () => {
                     {isSiege ? "Vue d'ensemble de l'activité de vos magasins." : briefIntro(briefRole as UserRole)}
                   </motion.p>
                 </AnimatePresence>
+                {featureFlags.feature_help_center && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-2 gap-1.5 text-xs h-7"
+                    onClick={() => navigate("/help")}
+                  >
+                    <HelpCircle className="w-3.5 h-3.5" />
+                    Centre d'aide
+                  </Button>
+                )}
               </div>
 
               {/* Quick stats */}
