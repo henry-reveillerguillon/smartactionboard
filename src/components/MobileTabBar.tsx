@@ -1,4 +1,4 @@
-import { Home, BarChart3, Bell, UserRound, CheckCircle2 } from "lucide-react";
+import { Home, BarChart3, Bell, UserRound, CheckCircle2, HelpCircle } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -17,6 +17,7 @@ export function MobileTabBar() {
     { to: "/", icon: Home, label: "Accueil", show: true, badge: todayActionCount },
     { to: "/stats", icon: BarChart3, label: "Historique", show: flags.feature_history && !isSiege },
     { to: "/notifications", icon: Bell, label: "Notifs", show: flags.in_app_notifications_enabled, badge: unreadCount },
+    { to: "/help", icon: HelpCircle, label: "Aide", show: flags.feature_help_center },
     { to: "/profile", icon: UserRound, label: "Profil", show: true },
   ].filter((t) => t.show);
 
