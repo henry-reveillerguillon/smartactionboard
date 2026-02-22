@@ -1,4 +1,4 @@
-import { Home, BarChart3, Users, Store, Bell, Sparkles, CheckCircle2 } from "lucide-react";
+import { Home, BarChart3, Users, Store, Bell, Sparkles, CheckCircle2, HelpCircle } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
@@ -94,6 +94,12 @@ export function AppSidebar() {
       url: "/stats",
       icon: BarChart3,
       show: featureFlags.feature_history && !isSiegeRole,
+    },
+    {
+      title: "Centre d'aide",
+      url: "/help",
+      icon: HelpCircle,
+      show: featureFlags.feature_help_center,
     },
   ];
 
