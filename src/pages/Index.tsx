@@ -512,16 +512,16 @@ const Index = () => {
         subtitle={new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
         left={<SidebarTrigger className="mt-0.5 hidden md:flex" />}
         right={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {featureFlags.feature_help_center && (
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9 text-muted-foreground hover:text-primary"
+                className="h-8 w-8 text-muted-foreground hover:text-primary shrink-0"
                 onClick={() => navigate("/help")}
                 aria-label="Centre d'aide"
               >
-                <HelpCircle className="w-[18px] h-[18px]" />
+                <HelpCircle className="w-4 h-4" />
               </Button>
             )}
             {featureFlags.feature_weather && (
@@ -532,7 +532,7 @@ const Index = () => {
                 onOpenDetails={openWeatherDetails}
                 refreshing={refreshingWeather}
                 meta={weatherUpdatedAt ? `MAJ ${formatHHMM(weatherUpdatedAt)}` : undefined}
-                className="w-full sm:w-[320px]"
+                className="max-w-[200px] sm:max-w-[320px]"
               />
             )}
           </div>
@@ -550,8 +550,8 @@ const Index = () => {
             {/* Decorative gradient accent */}
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-info to-success rounded-t-2xl" />
 
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0 flex-1">
+            <div className="space-y-4">
+              <div className="min-w-0">
                 <h2 className="text-xl font-bold text-foreground mb-1">{authLoading ? "Chargement…" : greetingLine}</h2>
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.p
@@ -568,7 +568,7 @@ const Index = () => {
 
               {/* Quick stats */}
               {!isSiege && featureFlags.feature_progression && (
-                <div className="flex items-center gap-4 shrink-0">
+                <div className="flex items-center gap-4 flex-wrap">
                   <div className="text-center">
                     <p className="text-2xl font-bold text-primary">{progressPct}%</p>
                     <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
