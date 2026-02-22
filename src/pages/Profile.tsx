@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { LogOut, Trash2, Moon, Sun } from "lucide-react";
@@ -62,6 +63,7 @@ const Profile = () => {
   const { user, profile, loading: authLoading, signOut } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
   const { stores, getStore } = useStores();
+  const { flags } = useFeatureFlags();
 
   const [signingOut, setSigningOut] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -201,7 +203,7 @@ const Profile = () => {
 
         {role !== "equipe" && <FeatureFlagsCard />}
 
-        <NotificationPreferencesCard />
+        {flags.in_app_notifications_enabled && <NotificationPreferencesCard />}
       </main>
     </div>
   );
