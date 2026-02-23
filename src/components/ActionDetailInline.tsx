@@ -113,7 +113,7 @@ const ActionDetailInline = ({
                 </div>
               </section>
             )}
-            {flags.feature_business_impact && action.revenue_impact && action.revenue_impact > 0 && (
+            {flags.feature_progression && action.revenue_impact && action.revenue_impact > 0 && (
               <section className="flex-1 flex items-center gap-3 bg-muted/50 rounded-xl p-3 border border-border">
                 <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                   <TrendingUp className="w-4 h-4 text-primary" />
