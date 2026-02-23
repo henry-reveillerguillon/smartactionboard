@@ -122,12 +122,12 @@ export const useActions = () => {
       .eq('id', actionId);
 
     if (!error) {
+      // Optimistic local update — no full refetch needed
       setActions(prev =>
         prev.map(a =>
           a.id === actionId ? { ...a, ...updates } : a
         )
       );
-      window.dispatchEvent(new CustomEvent('actions-updated'));
 
       // If action was marked as done, notify the manager (for delegated actions)
       if (status === 'done') {
@@ -162,7 +162,6 @@ export const useActions = () => {
 
     if (!error) {
       setActions((prev) => prev.map((a) => (a.id === actionId ? { ...a, ...updates } : a)));
-      window.dispatchEvent(new CustomEvent('actions-updated'));
     }
 
     return { error };
