@@ -272,13 +272,14 @@ const Index = () => {
         const updates: any = { status: 'pending', scope: 'self', manager_user_id: null, store_id: null, completed_at: null };
         const { error } = await supabase.from('actions').update(updates).eq('id', id);
         if (!error) {
-          window.dispatchEvent(new CustomEvent('actions-updated'));
+          // Refetch to sync state
+          refetchActions();
         }
       } else {
         await updateActionStatus(id, "pending");
       }
     },
-    [updateActionStatus, todaysActions],
+    [updateActionStatus, todaysActions, refetchActions],
   );
 
   const refreshWeather = useCallback(
@@ -770,9 +771,11 @@ const Index = () => {
                         todaysActions.map((action, idx) => (
                           <motion.div
                             key={action.id}
-                            initial={{ opacity: 0, y: 8 }}
+                            initial={false}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: idx * 0.04 }}
+                            exit={{ opacity: 0, y: -8 }}
+                            layout
+                            transition={{ duration: 0.2 }}
                           >
                             <ActionCard
                               action={action}
