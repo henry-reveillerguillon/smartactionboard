@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -741,6 +741,7 @@ const Index = () => {
                     </div>
 
                     {/* Action cards */}
+                    <LayoutGroup>
                     <div className="space-y-3">
                       {actionsLoading ? (
                         <>
@@ -768,14 +769,19 @@ const Index = () => {
                           </p>
                         </div>
                       ) : (
-                        todaysActions.map((action, idx) => (
+                        <AnimatePresence mode="popLayout">
+                        {todaysActions.map((action, idx) => (
                           <motion.div
                             key={action.id}
-                            initial={false}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -8 }}
                             layout
-                            transition={{ duration: 0.2 }}
+                            initial={{ opacity: 0, scale: 0.96 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
+                            transition={{
+                              layout: { type: "spring", stiffness: 500, damping: 35 },
+                              opacity: { duration: 0.2 },
+                              scale: { duration: 0.2 },
+                            }}
                           >
                             <ActionCard
                               action={action}
@@ -816,9 +822,11 @@ const Index = () => {
                               showBusinessImpact={featureFlags.feature_business_impact}
                             />
                           </motion.div>
-                        ))
+                        ))}
+                        </AnimatePresence>
                       )}
                     </div>
+                    </LayoutGroup>
                     {isManager && (
                       <Button
                         type="button"
