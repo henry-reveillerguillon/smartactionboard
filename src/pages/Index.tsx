@@ -183,18 +183,23 @@ const Index = () => {
         return true;
       });
 
-    // Sort: actionable first (pending, in_progress), then terminal (done, rejected) at the bottom
+    // Sort: non-terminal first, then by priority, then by status detail
     return filtered.sort((a, b) => {
-      // 1. Priority: critical > important > normal
+      // 1. Terminal (done/rejected) always at the bottom
+      const isTerminal = (s: string) => s === "done" || s === "rejected" ? 1 : 0;
+      const termDiff = isTerminal(a.status) - isTerminal(b.status);
+      if (termDiff !== 0) return termDiff;
+
+      // 2. Priority: critical > important > normal
       const priorityOrder = (p: string) => {
         if (p === "critical") return 0;
         if (p === "important") return 1;
-        return 2; // normal
+        return 2;
       };
       const priDiff = priorityOrder(a.priority ?? "normal") - priorityOrder(b.priority ?? "normal");
       if (priDiff !== 0) return priDiff;
 
-      // 2. Status: actionable first, terminal last
+      // 3. Status detail: pending > in_progress > delegated > done > rejected
       const statusOrder = (s: string) => {
         if (s === "pending") return 0;
         if (s === "in_progress") return 1;
