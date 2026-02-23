@@ -195,7 +195,7 @@ export default function Stats() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left: chart + actions */}
           <div className="lg:col-span-7 space-y-5">
-            {featureFlags.feature_progression && (
+            {featureFlags.feature_progression && featureFlags.feature_business_impact && (
               <PerformanceWidget todayGain={performance.todayGain} series={performance.series} />
             )}
 
