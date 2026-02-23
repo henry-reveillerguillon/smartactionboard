@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -58,7 +59,6 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading }: Pro
     mode: "onChange",
   });
 
-  // Sync form when profile changes
   const prevFirstName = useRef(profile?.first_name);
   const prevLastName = useRef(profile?.last_name);
   if (profile?.first_name !== prevFirstName.current || profile?.last_name !== prevLastName.current) {
@@ -73,7 +73,6 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading }: Pro
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
-
     if (!file.type.startsWith("image/")) {
       toast({ title: "Format invalide", description: "Veuillez choisir une image.", variant: "destructive" });
       return;
@@ -82,26 +81,21 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading }: Pro
       toast({ title: "Fichier trop volumineux", description: "Maximum 2 Mo.", variant: "destructive" });
       return;
     }
-
     setUploading(true);
     try {
       const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
       const path = `${user.id}/avatar.${ext}`;
-
       const { error: uploadError } = await supabase.storage
         .from("avatars")
         .upload(path, file, { upsert: true, contentType: file.type });
       if (uploadError) throw uploadError;
-
       const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(path);
       const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
-
       const { error: updateError } = await supabase
         .from("profiles")
         .update({ avatar_url: publicUrl })
         .eq("user_id", user.id);
       if (updateError) throw updateError;
-
       await refreshProfile();
       toast({ title: "Photo mise à jour" });
     } catch (err: any) {
@@ -158,156 +152,163 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading }: Pro
   const avatarBusy = uploading || deleting;
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 8 }}
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-card rounded-2xl p-5 border border-border"
     >
-      {/* Avatar + Identity row */}
-      <div className="flex items-start gap-4">
-        {/* Avatar with hover overlay */}
-        <div className="relative group shrink-0">
-          <Avatar className="w-16 h-16 text-lg border-2 border-border">
-            <AvatarImage src={avatarUrl ?? undefined} alt="Photo de profil" />
-            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
-          <button
-            type="button"
-            disabled={avatarBusy}
-            onClick={() => fileInputRef.current?.click()}
-            className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer disabled:cursor-wait"
-            aria-label="Changer la photo"
-          >
-            {uploading ? (
-              <Loader2 className="w-5 h-5 text-white animate-spin" />
-            ) : (
-              <Camera className="w-5 h-5 text-white" />
-            )}
-          </button>
-        </div>
+      <Card className="relative overflow-hidden border-border">
+        {/* Gradient accent */}
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary/60 to-info" />
 
-        {/* Identity info */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="font-semibold text-foreground truncate text-base">
-                {authLoading ? (
-                  <span className="inline-block h-5 w-40 rounded bg-secondary animate-pulse" />
-                ) : (
-                  displayName
-                )}
-              </p>
-              <p className="text-sm text-muted-foreground">{roleLabel}</p>
-              <div className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Store className="w-3.5 h-3.5" />
-                {storesLoading ? (
-                  <span className="inline-block h-4 w-28 rounded bg-secondary animate-pulse" />
-                ) : (
-                  <span className="truncate">{storeName}</span>
-                )}
-              </div>
-            </div>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setEditing((v) => !v)}
-              aria-label={editing ? "Fermer l'édition" : "Modifier le profil"}
-              className="text-muted-foreground shrink-0"
-            >
-              {editing ? <X className="w-5 h-5" /> : <PencilLine className="w-5 h-5" />}
-            </Button>
-          </div>
-
-          {/* Avatar action links */}
-          <div className="flex items-center gap-3 mt-2">
-            <button
-              type="button"
-              disabled={avatarBusy}
-              onClick={() => fileInputRef.current?.click()}
-              className="text-xs text-primary hover:underline disabled:opacity-50"
-            >
-              {avatarUrl ? "Changer la photo" : "Ajouter une photo"}
-            </button>
-            {avatarUrl && (
+        <div className="p-6">
+          <div className="flex items-start gap-4">
+            {/* Avatar */}
+            <div className="relative group shrink-0">
+              <Avatar className="w-16 h-16 text-lg border-2 border-border">
+                <AvatarImage src={avatarUrl ?? undefined} alt="Photo de profil" />
+                <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
               <button
                 type="button"
                 disabled={avatarBusy}
-                onClick={handleDeleteAvatar}
-                className="text-xs text-destructive hover:underline disabled:opacity-50"
+                onClick={() => fileInputRef.current?.click()}
+                className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer disabled:cursor-wait"
+                aria-label="Changer la photo"
               >
-                Supprimer
+                {uploading ? (
+                  <Loader2 className="w-5 h-5 text-white animate-spin" />
+                ) : (
+                  <Camera className="w-5 h-5 text-white" />
+                )}
               </button>
-            )}
-          </div>
-        </div>
-      </div>
+            </div>
 
-      {/* Edit form */}
-      {editing && (
-        <div className="mt-5 pt-5 border-t border-border">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="firstName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Prénom</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Ex : Julie" autoComplete="given-name" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="lastName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nom</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Ex : Dupont" autoComplete="family-name" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="flex items-center justify-end gap-2">
+            {/* Identity info */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-bold text-foreground truncate text-lg">
+                    {authLoading ? (
+                      <span className="inline-block h-5 w-40 rounded bg-secondary animate-pulse" />
+                    ) : (
+                      displayName
+                    )}
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-0.5">{roleLabel}</p>
+                  <div className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <Store className="w-3.5 h-3.5" />
+                    {storesLoading ? (
+                      <span className="inline-block h-4 w-28 rounded bg-secondary animate-pulse" />
+                    ) : (
+                      <span className="truncate">{storeName}</span>
+                    )}
+                  </div>
+                </div>
+
                 <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => {
-                    form.reset({
-                      firstName: (profile?.first_name ?? "").trim(),
-                      lastName: (profile?.last_name ?? "").trim(),
-                    });
-                    setEditing(false);
-                  }}
-                  disabled={saving}
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setEditing((v) => !v)}
+                  aria-label={editing ? "Fermer l'édition" : "Modifier le profil"}
+                  className="text-muted-foreground shrink-0"
                 >
-                  Annuler
-                </Button>
-                <Button type="submit" disabled={saving || !form.formState.isValid}>
-                  <Save className="w-4 h-4 mr-2" />
-                  {saving ? "Enregistrement…" : "Enregistrer"}
+                  {editing ? <X className="w-5 h-5" /> : <PencilLine className="w-5 h-5" />}
                 </Button>
               </div>
-            </form>
-          </Form>
-        </div>
-      )}
 
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="hidden"
-        onChange={handleUpload}
-      />
-    </motion.section>
+              <div className="flex items-center gap-3 mt-2">
+                <button
+                  type="button"
+                  disabled={avatarBusy}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="text-xs text-primary hover:underline disabled:opacity-50"
+                >
+                  {avatarUrl ? "Changer la photo" : "Ajouter une photo"}
+                </button>
+                {avatarUrl && (
+                  <button
+                    type="button"
+                    disabled={avatarBusy}
+                    onClick={handleDeleteAvatar}
+                    className="text-xs text-destructive hover:underline disabled:opacity-50"
+                  >
+                    Supprimer
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Edit form */}
+          {editing && (
+            <div className="mt-5 pt-5 border-t border-border">
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="firstName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Prénom</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Ex : Julie" autoComplete="given-name" className="h-11" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="lastName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Nom</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Ex : Dupont" autoComplete="family-name" className="h-11" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="flex items-center justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        form.reset({
+                          firstName: (profile?.first_name ?? "").trim(),
+                          lastName: (profile?.last_name ?? "").trim(),
+                        });
+                        setEditing(false);
+                      }}
+                      disabled={saving}
+                    >
+                      Annuler
+                    </Button>
+                    <Button type="submit" size="sm" disabled={saving || !form.formState.isValid}>
+                      <Save className="w-4 h-4 mr-2" />
+                      {saving ? "Enregistrement…" : "Enregistrer"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </div>
+          )}
+        </div>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={handleUpload}
+        />
+      </Card>
+    </motion.div>
   );
 }

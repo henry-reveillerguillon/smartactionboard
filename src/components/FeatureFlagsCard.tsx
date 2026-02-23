@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ToggleRight, Cloud, Users, Megaphone, Clock, BarChart3, MessageSquare, History, Bell, Save, HelpCircle } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useFeatureFlags, FeatureFlags } from "@/hooks/useFeatureFlags";
 import { useUserRole } from "@/hooks/useUserRole";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,10 +37,7 @@ export function FeatureFlagsCard() {
   const [draft, setDraft] = useState<FeatureFlags>(flags);
   const [saving, setSaving] = useState(false);
 
-  // Sync draft when flags load/change from server
-  useEffect(() => {
-    setDraft(flags);
-  }, [flags]);
+  useEffect(() => { setDraft(flags); }, [flags]);
 
   const visibleFlags = useMemo(
     () => flagsMeta.filter((f) => f.roles.includes(role as RoleKey)),
@@ -57,16 +55,13 @@ export function FeatureFlagsCard() {
     try {
       const updates: Record<string, boolean> = {};
       for (const f of visibleFlags) {
-        if (draft[f.key] !== flags[f.key]) {
-          updates[f.key] = draft[f.key];
-        }
+        if (draft[f.key] !== flags[f.key]) updates[f.key] = draft[f.key];
       }
       const { error } = await supabase
         .from("user_preferences")
         .upsert({ user_id: user.id, ...updates }, { onConflict: "user_id" });
       if (error) throw error;
       toast({ title: "Préférences enregistrées" });
-      // Soft reload: re-fetch flags without losing scroll position
       setTimeout(() => window.location.reload(), 300);
     } catch {
       toast({ title: "Erreur", description: "Impossible de sauvegarder.", variant: "destructive" });
@@ -78,70 +73,61 @@ export function FeatureFlagsCard() {
   if (visibleFlags.length === 0) return null;
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 8 }}
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.18 }}
-      className="bg-card rounded-2xl p-5 border border-border"
+      transition={{ delay: 0.15 }}
     >
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-          <ToggleRight className="w-5 h-5 text-primary" />
-        </div>
-        <div>
-          <h2 className="font-semibold text-foreground">Fonctionnalités</h2>
-          <p className="text-sm text-muted-foreground">Activer ou désactiver les modules</p>
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        {visibleFlags.map(({ key, label, description, icon: Icon }) => (
-          <div key={key} className="flex items-center justify-between gap-3 py-2">
-            <div className="flex items-start gap-3 min-w-0">
-              <Icon className="w-5 h-5 text-muted-foreground mt-0.5 shrink-0" />
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground">{label}</p>
-                <p className="text-sm text-muted-foreground">{description}</p>
-              </div>
-            </div>
-            <Switch
-              checked={draft[key]}
-              onCheckedChange={(v) => setDraft((d) => ({ ...d, [key]: v }))}
-              disabled={loading || saving}
-            />
+      <Card className="overflow-hidden border-border">
+        <div className="px-6 py-4 border-b border-border bg-muted/30">
+          <div className="flex items-center gap-2.5">
+            <ToggleRight className="w-4.5 h-4.5 text-muted-foreground" />
+            <h3 className="font-semibold text-foreground">Fonctionnalités</h3>
           </div>
-        ))}
-      </div>
+        </div>
 
-      <AnimatePresence>
-        {hasChanges && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="pt-4 flex items-center gap-2">
-              <Button
-                onClick={handleSave}
-                disabled={saving}
-                className="flex-1 min-w-0"
-              >
-                <Save className="w-4 h-4 mr-2 shrink-0" />
-                <span className="truncate">{saving ? "Enregistrement…" : "Valider"}</span>
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => setDraft(flags)}
-                disabled={saving}
-                className="shrink-0"
-              >
-                Annuler
-              </Button>
+        <div className="p-6 space-y-1">
+          {visibleFlags.map(({ key, label, description, icon: Icon }) => (
+            <div key={key} className="flex items-center justify-between gap-3 py-3 rounded-xl hover:bg-muted/30 px-2 -mx-2 transition-colors">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4 text-primary" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+                </div>
+              </div>
+              <Switch
+                checked={draft[key]}
+                onCheckedChange={(v) => setDraft((d) => ({ ...d, [key]: v }))}
+                disabled={loading || saving}
+              />
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.section>
+          ))}
+        </div>
+
+        <AnimatePresence>
+          {hasChanges && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden"
+            >
+              <div className="px-6 pb-5 flex items-center gap-2">
+                <Button onClick={handleSave} disabled={saving} size="sm" className="flex-1 min-w-0">
+                  <Save className="w-4 h-4 mr-2 shrink-0" />
+                  <span className="truncate">{saving ? "Enregistrement…" : "Valider"}</span>
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setDraft(flags)} disabled={saving} className="shrink-0">
+                  Annuler
+                </Button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </Card>
+    </motion.div>
   );
 }

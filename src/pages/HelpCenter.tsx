@@ -143,57 +143,27 @@ const tutorials: Tutorial[] = [
 
 /* ── FAQ ── */
 const faqItems = [
-  {
-    q: "Comment changer mon magasin de référence ?",
-    a: "Rends-toi dans ton Profil, puis contacte ton manager pour qu'il te réassigne au bon magasin. Le changement sera instantané.",
-  },
-  {
-    q: "Pourquoi je ne vois pas certaines fonctionnalités ?",
-    a: "Certaines fonctionnalités sont contrôlées par des feature flags. Va dans Profil → section 'Fonctionnalités' pour les activer ou les désactiver.",
-  },
-  {
-    q: "Comment supprimer mon compte ?",
-    a: "Dans la page Profil, clique sur le bouton 'Supprimer' dans la section Compte. Cette action est irréversible et supprime toutes tes données.",
-  },
-  {
-    q: "Mes actions ne se mettent pas à jour, que faire ?",
-    a: "Vérifie ta connexion internet. Tu peux aussi tirer la page vers le bas pour rafraîchir, ou utiliser le bouton de rafraîchissement en haut de la page.",
-  },
-  {
-    q: "Comment devenir manager ?",
-    a: "Le rôle manager est attribué lors de l'onboarding ou par un administrateur siège. Contacte ton responsable si tu penses devoir changer de rôle.",
-  },
-  {
-    q: "Comment activer le mode sombre ?",
-    a: "Va dans Profil → section 'Apparence' et active le toggle pour passer en mode sombre.",
-  },
-  {
-    q: "Comment envoyer un feedback ou signaler un bug ?",
-    a: "Utilise le bouton 'Donner mon avis' dans le menu latéral. Tu peux noter l'application et écrire un message libre.",
-  },
-  {
-    q: "Comment voir les performances de mon équipe ?",
-    a: "Si tu es manager, la page 'Gestion magasin' te donne accès aux statistiques de ton équipe. Les managers siège ont accès aux performances réseau.",
-  },
+  { q: "Comment changer mon magasin de référence ?", a: "Rends-toi dans ton Profil, puis contacte ton manager pour qu'il te réassigne au bon magasin. Le changement sera instantané." },
+  { q: "Pourquoi je ne vois pas certaines fonctionnalités ?", a: "Certaines fonctionnalités sont contrôlées par des feature flags. Va dans Profil → section 'Fonctionnalités' pour les activer ou les désactiver." },
+  { q: "Comment supprimer mon compte ?", a: "Dans la page Profil, clique sur le bouton 'Supprimer' dans la section Compte. Cette action est irréversible et supprime toutes tes données." },
+  { q: "Mes actions ne se mettent pas à jour, que faire ?", a: "Vérifie ta connexion internet. Tu peux aussi tirer la page vers le bas pour rafraîchir, ou utiliser le bouton de rafraîchissement en haut de la page." },
+  { q: "Comment devenir manager ?", a: "Le rôle manager est attribué lors de l'onboarding ou par un administrateur siège. Contacte ton responsable si tu penses devoir changer de rôle." },
+  { q: "Comment activer le mode sombre ?", a: "Va dans Profil → section 'Apparence' et active le toggle pour passer en mode sombre." },
+  { q: "Comment envoyer un feedback ou signaler un bug ?", a: "Utilise le bouton 'Donner mon avis' dans le menu latéral. Tu peux noter l'application et écrire un message libre." },
+  { q: "Comment voir les performances de mon équipe ?", a: "Si tu es manager, la page 'Gestion magasin' te donne accès aux statistiques de ton équipe. Les managers siège ont accès aux performances réseau." },
 ];
 
 /* ── FAQ Item component ── */
 function FAQItem({ item }: { item: (typeof faqItems)[0] }) {
   const [open, setOpen] = useState(false);
   return (
-    <button
-      type="button"
-      onClick={() => setOpen(!open)}
-      className="w-full text-left"
-    >
+    <button type="button" onClick={() => setOpen(!open)} className="w-full text-left">
       <div className="flex items-start gap-3 py-3.5 border-b border-border/60 last:border-0">
         <HelpCircle className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-medium text-foreground">{item.q}</p>
-            <ChevronDown
-              className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-            />
+            <ChevronDown className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
           </div>
           <AnimatePresence>
             {open && (
@@ -204,9 +174,7 @@ function FAQItem({ item }: { item: (typeof faqItems)[0] }) {
                 transition={{ duration: 0.2 }}
                 className="overflow-hidden"
               >
-                <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                  {item.a}
-                </p>
+                <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{item.a}</p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -225,8 +193,7 @@ function TutorialDetail({ tutorial, onBack }: { tutorial: Tutorial; onBack: () =
   const toggleStep = (idx: number) => {
     setCompletedSteps((prev) => {
       const next = new Set(prev);
-      if (next.has(idx)) next.delete(idx);
-      else next.add(idx);
+      if (next.has(idx)) next.delete(idx); else next.add(idx);
       return next;
     });
   };
@@ -241,110 +208,94 @@ function TutorialDetail({ tutorial, onBack }: { tutorial: Tutorial; onBack: () =
       transition={{ duration: 0.2 }}
       className="space-y-5"
     >
-      {/* Back button + header */}
       <Button variant="ghost" size="sm" onClick={onBack} className="gap-1.5 -ml-2 text-muted-foreground">
-        <ChevronLeft className="w-4 h-4" />
-        Retour aux tutoriels
+        <ChevronLeft className="w-4 h-4" /> Retour aux tutoriels
       </Button>
 
-      <Card className="p-5 sm:p-6">
-        <div className="flex items-start gap-4 mb-5">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-            <Icon className="w-6 h-6 text-primary" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-bold text-foreground">{tutorial.title}</h2>
-            <p className="text-sm text-muted-foreground mt-0.5">{tutorial.description}</p>
-            <div className="flex items-center gap-2 mt-2">
-              <Badge variant="secondary" className="text-[10px]">{tutorial.category}</Badge>
-              <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                <PlayCircle className="w-3 h-3" />
-                {tutorial.duration} de lecture
-              </span>
+      <Card className="overflow-hidden border-border">
+        {/* Gradient accent */}
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary/60 to-info" />
+
+        <div className="p-5 sm:p-6">
+          <div className="flex items-start gap-4 mb-5">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
+              <Icon className="w-6 h-6 text-primary" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-lg font-bold text-foreground">{tutorial.title}</h2>
+              <p className="text-sm text-muted-foreground mt-0.5">{tutorial.description}</p>
+              <div className="flex items-center gap-2 mt-2">
+                <Badge variant="secondary" className="text-[10px]">{tutorial.category}</Badge>
+                <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                  <PlayCircle className="w-3 h-3" /> {tutorial.duration} de lecture
+                </span>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Progress */}
-        <div className="mb-5">
-          <div className="flex items-center justify-between mb-1.5">
-            <p className="text-xs text-muted-foreground font-medium">
-              {completedSteps.size}/{tutorial.steps.length} étapes complétées
-            </p>
-            {allDone && <span className="text-xs font-semibold text-success">Terminé ! 🎉</span>}
+          {/* Progress */}
+          <div className="mb-5">
+            <div className="flex items-center justify-between mb-1.5">
+              <p className="text-xs text-muted-foreground font-medium">
+                {completedSteps.size}/{tutorial.steps.length} étapes complétées
+              </p>
+              {allDone && <span className="text-xs font-semibold text-success">Terminé !</span>}
+            </div>
+            <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
+              <motion.div
+                className="h-full bg-primary rounded-full"
+                initial={{ width: 0 }}
+                animate={{ width: `${(completedSteps.size / tutorial.steps.length) * 100}%` }}
+                transition={{ duration: 0.3 }}
+              />
+            </div>
           </div>
-          <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
-            <motion.div
-              className="h-full bg-primary rounded-full"
-              initial={{ width: 0 }}
-              animate={{ width: `${(completedSteps.size / tutorial.steps.length) * 100}%` }}
-              transition={{ duration: 0.3 }}
-            />
-          </div>
-        </div>
 
-        {/* Steps */}
-        <div className="space-y-3">
-          {tutorial.steps.map((step, idx) => {
-            const done = completedSteps.has(idx);
-            return (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => toggleStep(idx)}
-                className={`w-full text-left rounded-xl border-2 p-4 transition-all duration-200 ${
-                  done
-                    ? "border-success/30 bg-success/5"
-                    : "border-border bg-card hover:border-primary/30"
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold transition-colors ${
-                      done
-                        ? "bg-success text-success-foreground"
-                        : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {done ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
+          {/* Steps */}
+          <div className="space-y-3">
+            {tutorial.steps.map((step, idx) => {
+              const done = completedSteps.has(idx);
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => toggleStep(idx)}
+                  className={`w-full text-left rounded-xl border-2 p-4 transition-all duration-200 ${
+                    done ? "border-success/30 bg-success/5" : "border-border bg-card hover:border-primary/30"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold transition-colors ${
+                      done ? "bg-success text-success-foreground" : "bg-muted text-muted-foreground"
+                    }`}>
+                      {done ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className={`text-sm font-semibold ${done ? "text-success line-through" : "text-foreground"}`}>{step.title}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{step.detail}</p>
+                    </div>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className={`text-sm font-semibold ${done ? "text-success line-through" : "text-foreground"}`}>
-                      {step.title}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                      {step.detail}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
+
+          {tutorial.tip && (
+            <div className="mt-5 rounded-xl bg-info/10 border border-info/20 p-4">
+              <p className="text-sm text-foreground">
+                <span className="font-semibold">Astuce : </span>{tutorial.tip}
+              </p>
+            </div>
+          )}
+
+          {tutorial.linkTo && (
+            <div className="mt-5 pt-4 border-t border-border">
+              <Button variant="outline" size="sm" onClick={() => navigate(tutorial.linkTo!)} className="gap-2">
+                {tutorial.linkLabel} <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
+          )}
         </div>
-
-        {/* Tip */}
-        {tutorial.tip && (
-          <div className="mt-5 rounded-xl bg-info/10 border border-info/20 p-4">
-            <p className="text-sm text-foreground">
-              <span className="font-semibold">💡 Astuce : </span>
-              {tutorial.tip}
-            </p>
-          </div>
-        )}
-
-        {/* Action link */}
-        {tutorial.linkTo && (
-          <div className="mt-5 pt-4 border-t border-border">
-            <Button
-              variant="outline"
-              onClick={() => navigate(tutorial.linkTo!)}
-              className="gap-2"
-            >
-              {tutorial.linkLabel}
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </div>
-        )}
       </Card>
     </motion.div>
   );
@@ -380,11 +331,7 @@ export default function HelpCenter() {
       <main className="mx-auto w-full max-w-3xl px-4 sm:px-6 pt-5 pb-8 space-y-5">
         <AnimatePresence mode="wait">
           {selectedTutorial ? (
-            <TutorialDetail
-              key="detail"
-              tutorial={selectedTutorial}
-              onBack={() => setSelectedTutorial(null)}
-            />
+            <TutorialDetail key="detail" tutorial={selectedTutorial} onBack={() => setSelectedTutorial(null)} />
           ) : (
             <motion.div
               key="list"
@@ -394,29 +341,21 @@ export default function HelpCenter() {
               className="space-y-5"
             >
               {/* Search */}
-              <div className="relative">
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  placeholder="Rechercher un sujet…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="pl-9 h-11"
-                />
-              </div>
+                <Input placeholder="Rechercher un sujet…" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 h-11" />
+              </motion.div>
 
               {/* Tabs */}
-              <div className="flex gap-2">
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="flex gap-2">
                 <Button
                   variant={tab === "tutorials" ? "default" : "outline"}
                   size="sm"
                   onClick={() => setTab("tutorials")}
                   className="gap-1.5"
                 >
-                  <PlayCircle className="w-4 h-4" />
-                  Tutoriels
-                  <Badge variant="secondary" className="ml-1 text-[10px] h-4 px-1.5">
-                    {filteredTutorials.length}
-                  </Badge>
+                  <PlayCircle className="w-4 h-4" /> Tutoriels
+                  <Badge variant="secondary" className="ml-1 text-[10px] h-4 px-1.5">{filteredTutorials.length}</Badge>
                 </Button>
                 <Button
                   variant={tab === "faq" ? "default" : "outline"}
@@ -424,52 +363,34 @@ export default function HelpCenter() {
                   onClick={() => setTab("faq")}
                   className="gap-1.5"
                 >
-                  <HelpCircle className="w-4 h-4" />
-                  FAQ
-                  <Badge variant="secondary" className="ml-1 text-[10px] h-4 px-1.5">
-                    {filteredFaq.length}
-                  </Badge>
+                  <HelpCircle className="w-4 h-4" /> FAQ
+                  <Badge variant="secondary" className="ml-1 text-[10px] h-4 px-1.5">{filteredFaq.length}</Badge>
                 </Button>
-              </div>
+              </motion.div>
 
               {/* Tutorials tab */}
               {tab === "tutorials" && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="grid gap-3 sm:grid-cols-2"
-                >
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="grid gap-3 sm:grid-cols-2">
                   {filteredTutorials.length === 0 ? (
-                    <p className="text-sm text-muted-foreground col-span-full text-center py-8">
-                      Aucun tutoriel trouvé.
-                    </p>
+                    <p className="text-sm text-muted-foreground col-span-full text-center py-8">Aucun tutoriel trouvé.</p>
                   ) : (
                     filteredTutorials.map((t) => (
                       <Card
                         key={t.id}
                         onClick={() => setSelectedTutorial(t)}
-                        className="p-4 flex gap-3 items-start hover:shadow-md hover:border-primary/30 transition-all cursor-pointer group"
+                        className="overflow-hidden p-4 flex gap-3 items-start hover:shadow-md hover:border-primary/30 transition-all cursor-pointer group border-border"
                       >
                         <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/15 transition-colors">
                           <t.icon className="w-5 h-5 text-primary" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-0.5">
-                            <h3 className="text-sm font-semibold text-foreground truncate">
-                              {t.title}
-                            </h3>
-                          </div>
-                          <p className="text-xs text-muted-foreground line-clamp-2">
-                            {t.description}
-                          </p>
+                          <h3 className="text-sm font-semibold text-foreground truncate">{t.title}</h3>
+                          <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{t.description}</p>
                           <div className="flex items-center justify-between gap-2 mt-2">
                             <div className="flex items-center gap-2">
-                              <Badge variant="secondary" className="text-[10px]">
-                                {t.category}
-                              </Badge>
+                              <Badge variant="secondary" className="text-[10px]">{t.category}</Badge>
                               <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                                <PlayCircle className="w-3 h-3" />
-                                {t.duration}
+                                <PlayCircle className="w-3 h-3" /> {t.duration}
                               </span>
                             </div>
                             <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/50 group-hover:text-primary transition-colors" />
@@ -483,15 +404,19 @@ export default function HelpCenter() {
 
               {/* FAQ tab */}
               {tab === "faq" && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  <Card className="p-4 sm:p-5">
-                    {filteredFaq.length === 0 ? (
-                      <p className="text-sm text-muted-foreground text-center py-8">
-                        Aucune question trouvée.
-                      </p>
-                    ) : (
-                      filteredFaq.map((f, i) => <FAQItem key={i} item={f} />)
-                    )}
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+                  <Card className="overflow-hidden border-border">
+                    <div className="px-5 py-3.5 border-b border-border bg-muted/30 flex items-center gap-2">
+                      <HelpCircle className="w-4 h-4 text-primary" />
+                      <h3 className="font-semibold text-foreground text-sm">Questions fréquentes</h3>
+                    </div>
+                    <div className="p-4 sm:p-5">
+                      {filteredFaq.length === 0 ? (
+                        <p className="text-sm text-muted-foreground text-center py-8">Aucune question trouvée.</p>
+                      ) : (
+                        filteredFaq.map((f, i) => <FAQItem key={i} item={f} />)
+                      )}
+                    </div>
                   </Card>
                 </motion.div>
               )}

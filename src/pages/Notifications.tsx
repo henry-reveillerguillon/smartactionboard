@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Bell, Check, CheckCheck } from "lucide-react";
+import { motion } from "framer-motion";
 
 import { AppHeader } from "@/components/AppHeader";
 import { RefreshButton } from "@/components/RefreshButton";
@@ -63,58 +64,79 @@ export default function Notifications() {
         }
       />
 
-      <main className="px-4 sm:px-6 py-6 overflow-x-hidden">
-        <Card className="rounded-2xl border border-border bg-card p-5 overflow-hidden">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Bell className="w-4 h-4 text-primary" />
+      <main className="px-4 sm:px-6 py-6 overflow-x-hidden max-w-3xl mx-auto">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <Card className="overflow-hidden border-border">
+            <div className="px-5 py-3.5 border-b border-border bg-muted/30 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Bell className="w-4 h-4 text-primary" />
+                <h3 className="font-semibold text-foreground text-sm">Centre de notifications</h3>
+              </div>
+              {unreadCount > 0 && (
+                <Badge variant="secondary" className="text-xs font-semibold tabular-nums">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </Badge>
+              )}
             </div>
-            <h2 className="font-semibold text-foreground">Centre de notifications</h2>
-            {unreadCount > 0 ? (
-              <Badge variant="secondary" className="ml-auto">
-                {unreadCount > 99 ? "99+" : unreadCount}
-              </Badge>
-            ) : null}
-          </div>
 
-          {loading ? (
-            <p className="mt-4 text-sm text-muted-foreground">Chargement…</p>
-          ) : !hasAny ? (
-            <p className="mt-4 text-sm text-muted-foreground">Tu n’as aucune notification pour l’instant.</p>
-          ) : (
-            <div className="mt-4 space-y-3">
-              {notifications.map((n) => (
-                <div key={n.id} className={"rounded-xl border border-border p-4 " + (n.read ? "opacity-70" : "")}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-foreground truncate">{n.title}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">{n.message}</p>
-                      <p className="mt-2 text-xs text-muted-foreground">{formatWhen(n.created_at)}</p>
-                    </div>
-
-                    {!n.read ? (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={async () => {
-                          try {
-                            await markAsRead(n.id);
-                          } catch (e) {
-                            console.error(e);
-                            toast({ title: "Échec", description: "Impossible de marquer comme lu." });
-                          }
-                        }}
-                      >
-                        <Check className="mr-2 h-4 w-4" />
-                        Lu
-                      </Button>
-                    ) : null}
-                  </div>
+            {loading ? (
+              <div className="p-6">
+                <p className="text-sm text-muted-foreground">Chargement…</p>
+              </div>
+            ) : !hasAny ? (
+              <div className="py-12 text-center">
+                <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-muted flex items-center justify-center">
+                  <Bell className="w-7 h-7 text-muted-foreground" />
                 </div>
-              ))}
-            </div>
-          )}
-        </Card>
+                <p className="font-medium text-foreground">Aucune notification</p>
+                <p className="text-sm text-muted-foreground mt-1">Tu n'as aucune notification pour l'instant.</p>
+              </div>
+            ) : (
+              <div className="p-3 space-y-1">
+                {notifications.map((n) => (
+                  <div
+                    key={n.id}
+                    className={`rounded-xl p-4 transition-colors hover:bg-muted/30 ${
+                      n.read ? "opacity-60" : ""
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          {!n.read && (
+                            <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
+                          )}
+                          <p className="text-sm font-semibold text-foreground truncate">{n.title}</p>
+                        </div>
+                        <p className="mt-1 text-sm text-muted-foreground">{n.message}</p>
+                        <p className="mt-2 text-xs text-muted-foreground">{formatWhen(n.created_at)}</p>
+                      </div>
+
+                      {!n.read && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="shrink-0 text-xs h-8"
+                          onClick={async () => {
+                            try {
+                              await markAsRead(n.id);
+                            } catch (e) {
+                              console.error(e);
+                              toast({ title: "Échec", description: "Impossible de marquer comme lu." });
+                            }
+                          }}
+                        >
+                          <Check className="mr-1.5 h-3.5 w-3.5" />
+                          Lu
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        </motion.div>
       </main>
     </div>
   );
