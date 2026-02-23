@@ -206,7 +206,7 @@ const Index = () => {
       const staDiff = statusOrder(a.status) - statusOrder(b.status);
       if (staDiff !== 0) return staDiff;
 
-      return (a.created_at ?? "").localeCompare(b.created_at ?? "");
+      return (b.created_at ?? "").localeCompare(a.created_at ?? "");
     });
   }, [dbActions, todayKey, scopeFilter]);
 
