@@ -178,14 +178,14 @@ export default function Stats() {
                 <p className="text-xs text-muted-foreground/60 italic">Aucune tâche planifiée</p>
               )}
             </div>
-            {dayAgg.total > 0 ? (
+            {featureFlags.feature_business_impact && dayAgg.total > 0 ? (
               <Badge
                 variant={dayAgg.revenue > 0 ? "default" : "secondary"}
                 className="text-sm font-bold shrink-0"
               >
                 +{dayAgg.revenue}€
               </Badge>
-            ) : (
+            ) : !featureFlags.feature_business_impact ? null : (
               <span className="text-sm text-muted-foreground/40 shrink-0">—</span>
             )}
           </Card>
@@ -253,6 +253,7 @@ export default function Stats() {
               days={14}
               onDayClick={(day) => setSelectedDay(day)}
               selectedDay={displayDay}
+              hideRevenue={!featureFlags.feature_business_impact}
             />
           </div>
         </div>
