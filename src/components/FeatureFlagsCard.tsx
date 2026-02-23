@@ -127,15 +127,16 @@ export function FeatureFlagsCard() {
               <Button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1"
+                className="flex-1 min-w-0"
               >
-                <Save className="w-4 h-4 mr-2" />
-                {saving ? "Enregistrement…" : "Valider les modifications"}
+                <Save className="w-4 h-4 mr-2 shrink-0" />
+                <span className="truncate">{saving ? "Enregistrement…" : "Valider"}</span>
               </Button>
               <Button
                 variant="secondary"
                 onClick={() => setDraft(flags)}
                 disabled={saving}
+                className="shrink-0"
               >
                 Annuler
               </Button>

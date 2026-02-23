@@ -44,6 +44,7 @@ export default function Notifications() {
               size="sm"
               variant="secondary"
               disabled={loading || unreadCount === 0}
+              className="shrink-0 whitespace-nowrap"
               onClick={async () => {
                 try {
                   await markAllAsRead();
@@ -55,14 +56,15 @@ export default function Notifications() {
               }}
             >
               <CheckCheck className="mr-2 h-4 w-4" />
-              Tout marquer comme lu
+              <span className="hidden sm:inline">Tout marquer comme lu</span>
+              <span className="sm:hidden">Tout lu</span>
             </Button>
           </div>
         }
       />
 
-      <main className="px-4 sm:px-6 py-6">
-        <Card className="rounded-2xl border border-border bg-card p-5">
+      <main className="px-4 sm:px-6 py-6 overflow-x-hidden">
+        <Card className="rounded-2xl border border-border bg-card p-5 overflow-hidden">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
               <Bell className="w-4 h-4 text-primary" />
