@@ -18,6 +18,8 @@ interface RecentHistoryPanelProps {
   /** Footer link */
   footerLabel?: string;
   onFooterClick?: () => void;
+  /** Hide revenue badges */
+  hideRevenue?: boolean;
 }
 
 export function RecentHistoryPanel({
@@ -27,6 +29,7 @@ export function RecentHistoryPanel({
   selectedDay,
   footerLabel,
   onFooterClick,
+  hideRevenue = false,
 }: RecentHistoryPanelProps) {
   const todayKey = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
 
@@ -95,16 +98,16 @@ export function RecentHistoryPanel({
                     </p>
                   )}
                 </div>
-                {agg.total > 0 ? (
+                {!hideRevenue && agg.total > 0 ? (
                   <Badge
                     variant={agg.revenue > 0 ? "default" : "outline"}
                     className="text-xs font-bold shrink-0"
                   >
                     +{agg.revenue}€
                   </Badge>
-                ) : (
+                ) : !hideRevenue && agg.total === 0 ? (
                   <span className="text-xs text-muted-foreground/40 shrink-0">—</span>
-                )}
+                ) : null}
               </div>
             </Card>
           );

@@ -898,6 +898,7 @@ const Index = () => {
                         onDayClick={() => navigate("/stats")}
                         footerLabel="Voir l'historique complet"
                         onFooterClick={() => navigate("/stats")}
+                        hideRevenue={!featureFlags.feature_business_impact}
                       />
                     )}
                   </div>
