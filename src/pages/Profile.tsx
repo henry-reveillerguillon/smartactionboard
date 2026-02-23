@@ -6,6 +6,7 @@ import { LogOut, Trash2, Moon, Sun, UserCog } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,7 +25,6 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useStores } from "@/hooks/useStores";
 import { supabase } from "@/integrations/supabase/client";
 import { NotificationPreferencesCard } from "@/components/NotificationPreferencesCard";
-
 import { FeatureFlagsCard } from "@/components/FeatureFlagsCard";
 import { ProfileIdentityCard } from "@/components/ProfileIdentityCard";
 import { AppHeader } from "@/components/AppHeader";
@@ -33,28 +33,29 @@ function DarkModeCard() {
   const { theme, setTheme } = useTheme();
   const isDark = theme === "dark";
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 8 }}
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.06 }}
-      className="bg-card rounded-2xl p-5 border border-border"
+      transition={{ delay: 0.05 }}
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-            {isDark ? <Moon className="w-5 h-5 text-primary" /> : <Sun className="w-5 h-5 text-primary" />}
+      <Card className="overflow-hidden border-border">
+        <div className="p-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+              {isDark ? <Moon className="w-5 h-5 text-primary" /> : <Sun className="w-5 h-5 text-primary" />}
+            </div>
+            <div>
+              <h2 className="font-semibold text-foreground">Apparence</h2>
+              <p className="text-xs text-muted-foreground mt-0.5">{isDark ? "Mode sombre activé" : "Mode clair activé"}</p>
+            </div>
           </div>
-          <div>
-            <h2 className="font-semibold text-foreground">Apparence</h2>
-            <p className="text-sm text-muted-foreground">{isDark ? "Mode sombre activé" : "Mode clair activé"}</p>
-          </div>
+          <Switch
+            checked={isDark}
+            onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
+          />
         </div>
-        <Switch
-          checked={isDark}
-          onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
-        />
-      </div>
-    </motion.section>
+      </Card>
+    </motion.div>
   );
 }
 
@@ -91,12 +92,6 @@ const Profile = () => {
     }
   };
 
-  const displayName = (() => {
-    const parts = [profile?.first_name, profile?.last_name].map(s => (s ?? "").trim()).filter(Boolean);
-    if (parts.length) return parts.join(" ");
-    return user?.email?.split("@")[0] ?? "Profil";
-  })();
-
   return (
     <div className="min-h-dvh bg-background text-foreground overflow-x-hidden">
       <AppHeader
@@ -114,100 +109,96 @@ const Profile = () => {
 
         <DarkModeCard />
 
-        <motion.section
-          initial={{ opacity: 0, y: 8 }}
+        {/* Account card */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.12 }}
-          className="bg-card rounded-2xl p-5 border border-border"
+          transition={{ delay: 0.1 }}
         >
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                <UserCog className="w-5 h-5 text-primary" />
-              </div>
-              <div className="min-w-0">
-                <h2 className="font-semibold text-foreground">Compte</h2>
-              {(profile?.first_name || profile?.last_name) && (
-                <p className="text-sm text-foreground mt-1 truncate">
-                  {[profile?.first_name, profile?.last_name].filter(Boolean).join(" ")}
-                </p>
-              )}
-              <p className="text-sm text-muted-foreground mt-0.5 truncate">{user?.email ?? "—"}</p>
+          <Card className="overflow-hidden border-border">
+            <div className="px-6 py-4 border-b border-border bg-muted/30">
+              <div className="flex items-center gap-2.5">
+                <UserCog className="w-4.5 h-4.5 text-muted-foreground" />
+                <h3 className="font-semibold text-foreground">Compte</h3>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="secondary" disabled={deleting}>
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Se déconnecter
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Se déconnecter ?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Vous devrez vous reconnecter pour accéder à l'application.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Annuler</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleSignOut}>Déconnexion</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+            <div className="p-6">
+              <div className="space-y-1">
+                {(profile?.first_name || profile?.last_name) && (
+                  <p className="text-sm text-foreground truncate">
+                    {[profile?.first_name, profile?.last_name].filter(Boolean).join(" ")}
+                  </p>
+                )}
+                <p className="text-sm text-muted-foreground truncate">{user?.email ?? "—"}</p>
+              </div>
 
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="destructive" disabled={deleting || signingOut}>
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Supprimer
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Supprimer votre compte ?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Cette action est irréversible. Vos données (profil, actions, notifications) seront supprimées.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Annuler</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={async () => {
-                        if (!user) return;
-                        setDeleting(true);
-                        try {
-                          const { error } = await supabase.functions.invoke("delete-account", {
-                            body: {},
-                          });
-                          if (error) throw error;
-                          await signOut();
-                          navigate("/auth", { replace: true });
-                        } catch (e) {
-                          console.error("delete account failed", e);
-                          toast({
-                            title: "Suppression impossible",
-                            description: "Veuillez réessayer.",
-                            variant: "destructive",
-                          });
-                        } finally {
-                          setDeleting(false);
-                        }
-                      }}
-                    >
-                      Supprimer définitivement
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+              <div className="flex flex-wrap items-center gap-2 mt-4">
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="secondary" size="sm" disabled={deleting}>
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Se déconnecter
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Se déconnecter ?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Vous devrez vous reconnecter pour accéder à l'application.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Annuler</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleSignOut}>Déconnexion</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive" size="sm" disabled={deleting || signingOut}>
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Supprimer
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Supprimer votre compte ?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Cette action est irréversible. Vos données (profil, actions, notifications) seront supprimées.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Annuler</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={async () => {
+                          if (!user) return;
+                          setDeleting(true);
+                          try {
+                            const { error } = await supabase.functions.invoke("delete-account", { body: {} });
+                            if (error) throw error;
+                            await signOut();
+                            navigate("/auth", { replace: true });
+                          } catch (e) {
+                            console.error("delete account failed", e);
+                            toast({ title: "Suppression impossible", description: "Veuillez réessayer.", variant: "destructive" });
+                          } finally {
+                            setDeleting(false);
+                          }
+                        }}
+                      >
+                        Supprimer définitivement
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
             </div>
-          </div>
-        </motion.section>
+          </Card>
+        </motion.div>
 
         {role !== "equipe" && <FeatureFlagsCard />}
-
         {flags.in_app_notifications_enabled && <NotificationPreferencesCard />}
       </main>
     </div>
