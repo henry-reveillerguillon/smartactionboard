@@ -145,7 +145,7 @@ const ActionDetailInline = ({
               </div>
               <div className="flex-1 min-w-0">
                 <h4 className="text-sm font-semibold text-foreground mb-1">Que faire ?</h4>
-                <p className="text-sm text-muted-foreground leading-relaxed">{action.instruction}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{action.instruction}</p>
               </div>
             </div>
           </section>
