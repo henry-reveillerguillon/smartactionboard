@@ -9,12 +9,13 @@ import {
   RefreshCw,
   Shield,
   AlertCircle,
+  MapPin,
+  Settings2,
 } from "lucide-react";
 import { z } from "zod";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { RefreshButton } from "@/components/RefreshButton";
-
 import { AppHeader } from "@/components/AppHeader";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -58,6 +58,21 @@ const storeLabelSchema = z.string().trim().min(1, "Nom requis").max(80, "80 cara
 const cityIdSchema = z.string().trim().min(1).max(40);
 const uuidSchema = z.string().uuid();
 
+// Avatar colors based on name hash
+const avatarColors = [
+  "bg-primary/15 text-primary",
+  "bg-success/15 text-success",
+  "bg-info/15 text-info",
+  "bg-warning/15 text-warning",
+  "bg-destructive/15 text-destructive",
+];
+
+function getAvatarColor(name: string) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return avatarColors[Math.abs(hash) % avatarColors.length];
+}
+
 export default function Stores() {
   const navigate = useNavigate();
   const { user, profile, loading: authLoading, refreshProfile } = useAuth();
@@ -69,12 +84,12 @@ export default function Stores() {
   const storeId = (profile?.store_id ?? "").trim();
   const store = useMemo(() => (storeId ? getStore(storeId) : null), [getStore, storeId]);
 
-  // ─── Store settings state ─────────────────────────────
+  // ─── Store settings state
   const [draftLabel, setDraftLabel] = useState("");
   const [draftCityId, setDraftCityId] = useState(cityOptions[0]?.id ?? "");
   const [saving, setSaving] = useState(false);
 
-  // ─── Team management state ────────────────────────────
+  // ─── Team management state
   const [teamLoading, setTeamLoading] = useState(false);
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   const [availableUsers, setAvailableUsers] = useState<AvailableUser[]>([]);
@@ -86,14 +101,12 @@ export default function Stores() {
     if (!authLoading && !user) navigate("/auth");
   }, [authLoading, navigate, user]);
 
-  // Siege users should use their dedicated store list
   useEffect(() => {
     if (!roleLoading && role === "siege") navigate("/", { replace: true });
   }, [roleLoading, role, navigate]);
 
   const isManager = role === "manager";
 
-  // Hydrate drafts from current store
   useEffect(() => {
     if (!store) return;
     setDraftLabel(store.label);
@@ -108,14 +121,12 @@ export default function Stores() {
 
   const saveStore = useCallback(async () => {
     if (!isManager || !storeId) return;
-
     const labelParsed = storeLabelSchema.safeParse(draftLabel);
     const cityParsed = cityIdSchema.safeParse(draftCityId);
     if (!labelParsed.success || !cityParsed.success) {
       toast({ title: "Champs invalides", description: "Vérifie le nom et la ville." });
       return;
     }
-
     setSaving(true);
     try {
       await updateStore(storeId, { label: labelParsed.data, city_id: cityParsed.data });
@@ -129,22 +140,17 @@ export default function Stores() {
     }
   }, [draftCityId, draftLabel, isManager, refreshProfile, storeId, updateStore]);
 
-  // ─── Team refresh ─────────────────────────────────────
+  // ─── Team refresh
   const refreshTeam = useCallback(async () => {
     if (!user?.id) return;
-
     setTeamLoading(true);
     try {
-      // Fetch available users
       const { data: unassignedResponse, error: unassignedError } = await supabase
         .functions.invoke("list-unassigned-users");
       if (unassignedError) console.error("Failed to fetch unassigned users", unassignedError);
       else setAvailableUsers((unassignedResponse?.users ?? []) as AvailableUser[]);
 
-      if (!storeId) {
-        setTeamMembers([]);
-        return;
-      }
+      if (!storeId) { setTeamMembers([]); return; }
 
       const { data: profiles, error } = await supabase
         .from("profiles")
@@ -167,10 +173,7 @@ export default function Stores() {
       }
 
       setTeamMembers(
-        (profiles ?? []).map((p) => ({
-          ...p,
-          role: roleMap[p.user_id] ?? "equipe",
-        })),
+        (profiles ?? []).map((p) => ({ ...p, role: roleMap[p.user_id] ?? "equipe" })),
       );
     } catch (e) {
       console.error("team refresh failed", e);
@@ -180,15 +183,12 @@ export default function Stores() {
     }
   }, [user?.id, storeId]);
 
-  useEffect(() => {
-    refreshTeam();
-  }, [refreshTeam]);
+  useEffect(() => { refreshTeam(); }, [refreshTeam]);
 
   const assignUserToStore = useCallback(
     async (userId: string) => {
       const uid = uuidSchema.safeParse(userId);
       if (!uid.success || !storeId) return;
-
       setAddingUserId(userId);
       try {
         const { data, error } = await supabase.functions.invoke("assign-store-member", {
@@ -196,8 +196,7 @@ export default function Stores() {
         });
         if (error) throw error;
         if (data?.error) throw new Error(data.error);
-
-        toast({ title: "Membre ajouté ✓", description: "Le collaborateur a rejoint votre équipe." });
+        toast({ title: "Membre ajouté", description: "Le collaborateur a rejoint votre équipe." });
         await refreshTeam();
       } catch (e) {
         console.error("assign store failed", e);
@@ -213,7 +212,6 @@ export default function Stores() {
     if (!memberToRemove) return;
     const parsed = uuidSchema.safeParse(memberToRemove.user_id);
     if (!parsed.success) return;
-
     setTeamLoading(true);
     try {
       const { error } = await supabase.functions.invoke("unassign-store-member", {
@@ -231,241 +229,319 @@ export default function Stores() {
     }
   }, [refreshTeam, memberToRemove]);
 
+  const cityLabel = useMemo(() => {
+    return cityOptions.find((c) => c.id === (store?.city_id ?? draftCityId))?.city ?? "";
+  }, [cityOptions, store?.city_id, draftCityId]);
+
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <AppHeader
         title="Gestion magasin"
         subtitle={store ? store.label : storesLoading ? "Chargement…" : "Magasin non défini"}
         left={<SidebarTrigger className="mt-0.5 hidden md:flex" />}
-        right={
-          isManager ? (
-            <RefreshButton onClick={refreshTeam} loading={teamLoading} />
-          ) : null
-        }
+        right={isManager ? <RefreshButton onClick={refreshTeam} loading={teamLoading} /> : null}
       />
 
       <main className="px-4 py-6 sm:px-6">
-        <div className="mx-auto w-full max-w-3xl space-y-6">
-          {/* Restricted access banner */}
+        <div className="mx-auto w-full max-w-3xl space-y-8">
+          {/* Restricted access */}
           {!roleLoading && !isManager && (
-            <Card className="p-5 border-border">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center shrink-0">
-                  <StoreIcon className="w-5 h-5 text-muted-foreground" />
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+              <Card className="p-6 border-border">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center shrink-0">
+                    <StoreIcon className="w-6 h-6 text-muted-foreground" />
+                  </div>
+                  <div>
+                    <h2 className="font-semibold text-foreground text-lg">Accès restreint</h2>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Cette page est réservée aux Managers.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="font-semibold text-foreground">Accès restreint</h2>
-                  <p className="text-sm text-muted-foreground mt-1">Cette page est réservée aux Managers.</p>
-                </div>
-              </div>
-            </Card>
+              </Card>
+            </motion.div>
           )}
 
-          {/* ─── Store Settings Card ─────────────────── */}
-          <Card className="p-5">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                <StoreIcon className="w-4 h-4 text-primary" />
-              </div>
-              <h2 className="font-semibold text-foreground">Réglages du magasin</h2>
-            </div>
-
-            {!storeId ? (
-              <p className="mt-3 text-sm text-muted-foreground">Aucun magasin n'est associé à ton profil.</p>
-            ) : storesLoading ? (
-              <p className="mt-3 text-sm text-muted-foreground">Chargement…</p>
-            ) : !store ? (
-              <p className="mt-3 text-sm text-muted-foreground">Magasin introuvable (id: {storeId}).</p>
-            ) : (
-              <div className="mt-4 grid gap-4">
-                <div className="grid gap-2">
-                  <Label>Nom du magasin</Label>
-                  <Input
-                    value={draftLabel}
-                    onChange={(e) => setDraftLabel(e.target.value)}
-                    disabled={!isManager || saving}
-                  />
-                </div>
-
-                <div className="grid gap-2">
-                  <Label>Ville (météo)</Label>
-                  <div className={!isManager ? "opacity-60 pointer-events-none" : undefined}>
-                    <WeatherCitySelect value={draftCityId} options={cityOptions} onChange={setDraftCityId} />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-2">
-                  <Button
-                    variant="secondary"
-                    disabled={!isDirty || saving || !isManager}
-                    onClick={() => {
-                      setDraftLabel(store.label);
-                      setDraftCityId(store.city_id);
-                    }}
-                  >
-                    Annuler
-                  </Button>
-                  <Button disabled={!isDirty || saving || !isManager} onClick={saveStore}>
-                    Enregistrer
-                  </Button>
-                </div>
-              </div>
-            )}
-          </Card>
-
-          {/* ─── Team Management Section ─────────────── */}
-          {isManager && (
-            <>
-              <Separator />
-
-              {!storeId ? (
-                <Card className="border-amber-500/30 bg-amber-500/5 p-4">
-                  <div className="flex items-start gap-3">
-                    <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-medium text-foreground">Aucun magasin assigné</p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        Configure d'abord ton magasin ci-dessus pour gérer ton équipe.
-                      </p>
+          {/* ─── Store Hero Card ─────────────────── */}
+          {isManager && store && (
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+              <Card className="relative overflow-hidden border-border">
+                {/* Gradient accent */}
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary/60 to-info" />
+                <div className="p-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
+                        <StoreIcon className="w-7 h-7 text-primary" />
+                      </div>
+                      <div>
+                        <h2 className="text-xl font-bold text-foreground">{store.label}</h2>
+                        <div className="flex items-center gap-3 mt-1.5">
+                          <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                            <MapPin className="w-3.5 h-3.5" />
+                            {cityLabel}
+                          </span>
+                          <span className="text-border">·</span>
+                          <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                            <Users className="w-3.5 h-3.5" />
+                            {teamMembers.length} membre{teamMembers.length !== 1 ? "s" : ""}
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </Card>
+                </div>
+              </Card>
+            </motion.div>
+          )}
+
+          {/* ─── Store Settings ─────────────────── */}
+          {isManager && (
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
+              <Card className="overflow-hidden border-border">
+                <div className="px-6 py-4 border-b border-border bg-muted/30">
+                  <div className="flex items-center gap-2.5">
+                    <Settings2 className="w-4.5 h-4.5 text-muted-foreground" />
+                    <h3 className="font-semibold text-foreground">Réglages</h3>
+                  </div>
+                </div>
+
+                {!storeId ? (
+                  <div className="p-6">
+                    <p className="text-sm text-muted-foreground">Aucun magasin n'est associé à ton profil.</p>
+                  </div>
+                ) : storesLoading ? (
+                  <div className="p-6">
+                    <p className="text-sm text-muted-foreground">Chargement…</p>
+                  </div>
+                ) : !store ? (
+                  <div className="p-6">
+                    <p className="text-sm text-muted-foreground">Magasin introuvable.</p>
+                  </div>
+                ) : (
+                  <div className="p-6 space-y-5">
+                    <div className="grid sm:grid-cols-2 gap-5">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                          Nom du magasin
+                        </Label>
+                        <Input
+                          value={draftLabel}
+                          onChange={(e) => setDraftLabel(e.target.value)}
+                          disabled={!isManager || saving}
+                          className="h-11"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                          Ville (météo)
+                        </Label>
+                        <div className={!isManager ? "opacity-60 pointer-events-none" : undefined}>
+                          <WeatherCitySelect value={draftCityId} options={cityOptions} onChange={setDraftCityId} />
+                        </div>
+                      </div>
+                    </div>
+
+                    <AnimatePresence>
+                      {isDirty && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="flex items-center justify-end gap-2 overflow-hidden"
+                        >
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={saving}
+                            onClick={() => {
+                              setDraftLabel(store.label);
+                              setDraftCityId(store.city_id);
+                            }}
+                          >
+                            Annuler
+                          </Button>
+                          <Button size="sm" disabled={saving} onClick={saveStore}>
+                            {saving ? <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" /> : null}
+                            Enregistrer
+                          </Button>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )}
+              </Card>
+            </motion.div>
+          )}
+
+          {/* ─── Team Management ─────────────────── */}
+          {isManager && (
+            <>
+              {!storeId ? (
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+                  <Card className="border-warning/30 bg-warning/5 p-5">
+                    <div className="flex items-start gap-3">
+                      <AlertCircle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-foreground">Aucun magasin assigné</p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          Configure d'abord ton magasin ci-dessus pour gérer ton équipe.
+                        </p>
+                      </div>
+                    </div>
+                  </Card>
+                </motion.div>
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Left: Current team */}
-                  <section className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <Users className="w-4 h-4 text-primary" />
-                      <h2 className="font-semibold text-foreground">Équipe actuelle</h2>
-                      <Badge variant="secondary" className="text-xs">
-                        {teamMembers.length}
-                      </Badge>
-                    </div>
+                  <motion.section
+                    className="space-y-3"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1 }}
+                  >
+                    <Card className="overflow-hidden border-border">
+                      <div className="px-5 py-3.5 border-b border-border bg-muted/30 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Users className="w-4 h-4 text-primary" />
+                          <h3 className="font-semibold text-foreground text-sm">Équipe actuelle</h3>
+                        </div>
+                        <Badge variant="secondary" className="text-xs font-semibold tabular-nums">
+                          {teamMembers.length}
+                        </Badge>
+                      </div>
 
-                    <div className="space-y-2">
-                      {teamMembers.length === 0 ? (
-                        <Card className="p-6 text-center">
-                          <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-muted flex items-center justify-center">
-                            <Users className="w-6 h-6 text-muted-foreground" />
+                      <div className="p-3 space-y-1.5">
+                        {teamMembers.length === 0 ? (
+                          <div className="py-8 text-center">
+                            <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-muted flex items-center justify-center">
+                              <Users className="w-7 h-7 text-muted-foreground" />
+                            </div>
+                            <p className="font-medium text-foreground">Équipe vide</p>
+                            <p className="text-sm text-muted-foreground mt-1">
+                              Ajoutez des collaborateurs depuis la liste ci-contre.
+                            </p>
                           </div>
-                          <p className="font-medium text-foreground">Équipe vide</p>
-                          <p className="text-sm text-muted-foreground mt-1">
-                            Ajoutez des collaborateurs depuis la liste ci-contre.
-                          </p>
-                        </Card>
-                      ) : (
-                        <AnimatePresence mode="popLayout">
-                          {teamMembers.map((member, idx) => (
-                            <motion.div
-                              key={member.user_id}
-                              initial={{ opacity: 0, y: 8 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, x: -20 }}
-                              transition={{ delay: idx * 0.03 }}
-                            >
-                              <Card className="p-3 hover:border-primary/30 transition-colors">
-                                <div className="flex items-center justify-between gap-3">
-                                  <div className="flex items-center gap-3 min-w-0">
-                                    <div
-                                      className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-medium ${
-                                        member.role === "manager"
-                                          ? "bg-primary/10 text-primary"
-                                          : "bg-secondary text-muted-foreground"
-                                      }`}
-                                    >
-                                      {(member.display_name ?? "?")[0].toUpperCase()}
-                                    </div>
-                                    <div className="min-w-0">
-                                      <p className="font-medium text-foreground truncate">
-                                        {member.display_name ||
-                                          `Utilisateur ${member.user_id.slice(0, 6)}`}
-                                      </p>
-                                      <div className="flex items-center gap-1.5 mt-0.5">
+                        ) : (
+                          <AnimatePresence mode="popLayout">
+                            {teamMembers.map((member, idx) => {
+                              const name = member.display_name || `Utilisateur ${member.user_id.slice(0, 6)}`;
+                              const colorClass = getAvatarColor(name);
+                              return (
+                                <motion.div
+                                  key={member.user_id}
+                                  initial={{ opacity: 0, y: 8 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0, x: -20 }}
+                                  transition={{ delay: idx * 0.03 }}
+                                  className="group"
+                                >
+                                  <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-muted/50 transition-colors">
+                                    <div className="flex items-center gap-3 min-w-0">
+                                      <div
+                                        className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold shrink-0 ${colorClass}`}
+                                      >
+                                        {name[0].toUpperCase()}
+                                      </div>
+                                      <div className="min-w-0">
+                                        <p className="font-medium text-foreground truncate text-sm">
+                                          {name}
+                                        </p>
                                         {member.role === "manager" ? (
-                                          <Badge
-                                            variant="secondary"
-                                            className="text-xs gap-1 bg-primary/10 text-primary border-0"
-                                          >
+                                          <span className="inline-flex items-center gap-1 text-xs text-primary font-medium mt-0.5">
                                             <Shield className="w-3 h-3" />
                                             Manager
-                                          </Badge>
+                                          </span>
                                         ) : (
-                                          <Badge variant="secondary" className="text-xs border-0">
-                                            Équipe
-                                          </Badge>
+                                          <span className="text-xs text-muted-foreground mt-0.5">
+                                            Équipier
+                                          </span>
                                         )}
                                       </div>
                                     </div>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+                                      onClick={() => setMemberToRemove(member)}
+                                      disabled={teamLoading}
+                                    >
+                                      <UserMinus className="w-4 h-4" />
+                                    </Button>
                                   </div>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-8 w-8"
-                                    onClick={() => setMemberToRemove(member)}
-                                    disabled={teamLoading}
-                                  >
-                                    <UserMinus className="w-4 h-4" />
-                                  </Button>
-                                </div>
-                              </Card>
-                            </motion.div>
-                          ))}
-                        </AnimatePresence>
-                      )}
-                    </div>
-                  </section>
+                                </motion.div>
+                              );
+                            })}
+                          </AnimatePresence>
+                        )}
+                      </div>
+                    </Card>
+                  </motion.section>
 
                   {/* Right: Available users */}
-                  <section className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <UserPlus className="w-4 h-4 text-success" />
-                      <h2 className="font-semibold text-foreground">Utilisateurs disponibles</h2>
-                    </div>
+                  <motion.section
+                    className="space-y-3"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.15 }}
+                  >
+                    <Card className="overflow-hidden border-border">
+                      <div className="px-5 py-3.5 border-b border-border bg-muted/30 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <UserPlus className="w-4 h-4 text-success" />
+                          <h3 className="font-semibold text-foreground text-sm">Disponibles</h3>
+                        </div>
+                        {availableUsers.length > 0 && (
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {availableUsers.length} utilisateur{availableUsers.length !== 1 ? "s" : ""}
+                          </span>
+                        )}
+                      </div>
 
-                    <div className="space-y-2">
-                      {availableUsers.length === 0 ? (
-                        <Card className="p-6 text-center">
-                          <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-success/10 flex items-center justify-center">
-                            <UserCheck className="w-6 h-6 text-success" />
+                      <div className="p-3 space-y-1.5">
+                        {availableUsers.length === 0 ? (
+                          <div className="py-8 text-center">
+                            <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-success/10 flex items-center justify-center">
+                              <UserCheck className="w-7 h-7 text-success" />
+                            </div>
+                            <p className="font-medium text-foreground">Tout le monde est assigné</p>
+                            <p className="text-sm text-muted-foreground mt-1">
+                              Tous les utilisateurs ont déjà un magasin.
+                            </p>
                           </div>
-                          <p className="font-medium text-foreground">Tout le monde est assigné</p>
-                          <p className="text-sm text-muted-foreground mt-1">
-                            Tous les utilisateurs ont déjà un magasin.
-                          </p>
-                        </Card>
-                      ) : (
-                        <>
-                          <p className="text-xs text-muted-foreground">
-                            {availableUsers.length} utilisateur
-                            {availableUsers.length !== 1 ? "s" : ""} sans magasin
-                          </p>
+                        ) : (
                           <AnimatePresence mode="popLayout">
-                            {availableUsers.map((u, idx) => (
-                              <motion.div
-                                key={u.user_id}
-                                initial={{ opacity: 0, y: 8 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, x: 20 }}
-                                transition={{ delay: idx * 0.03 }}
-                              >
-                                <Card className="p-3 hover:border-success/30 transition-colors">
-                                  <div className="flex items-center justify-between gap-3">
+                            {availableUsers.map((u, idx) => {
+                              const name = u.display_name || `Utilisateur ${u.user_id.slice(0, 6)}`;
+                              const colorClass = getAvatarColor(name);
+                              return (
+                                <motion.div
+                                  key={u.user_id}
+                                  initial={{ opacity: 0, y: 8 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0, x: 20 }}
+                                  transition={{ delay: idx * 0.03 }}
+                                  className="group"
+                                >
+                                  <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-muted/50 transition-colors">
                                     <div className="flex items-center gap-3 min-w-0">
-                                      <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center text-sm font-medium text-muted-foreground">
-                                        {(u.display_name ?? "?")[0].toUpperCase()}
+                                      <div
+                                        className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold shrink-0 ${colorClass}`}
+                                      >
+                                        {name[0].toUpperCase()}
                                       </div>
                                       <div className="min-w-0">
-                                        <p className="font-medium text-foreground truncate">
-                                          {u.display_name ||
-                                            `Utilisateur ${u.user_id.slice(0, 6)}`}
+                                        <p className="font-medium text-foreground truncate text-sm">
+                                          {name}
                                         </p>
-                                        <p className="text-xs text-muted-foreground">Non assigné</p>
+                                        <span className="text-xs text-muted-foreground">Non assigné</span>
                                       </div>
                                     </div>
                                     <Button
                                       size="sm"
                                       variant="outline"
-                                      className="shrink-0 gap-1.5 border-success/30 text-success hover:bg-success/10 hover:text-success"
+                                      className="shrink-0 gap-1.5 border-success/30 text-success hover:bg-success/10 hover:text-success rounded-xl h-8 text-xs"
                                       onClick={() => assignUserToStore(u.user_id)}
                                       disabled={teamLoading || addingUserId === u.user_id}
                                     >
@@ -477,14 +553,14 @@ export default function Stores() {
                                       Ajouter
                                     </Button>
                                   </div>
-                                </Card>
-                              </motion.div>
-                            ))}
+                                </motion.div>
+                              );
+                            })}
                           </AnimatePresence>
-                        </>
-                      )}
-                    </div>
-                  </section>
+                        )}
+                      </div>
+                    </Card>
+                  </motion.section>
                 </div>
               )}
             </>
