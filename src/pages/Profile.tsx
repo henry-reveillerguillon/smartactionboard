@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { LogOut, Trash2, Moon, Sun } from "lucide-react";
+import { LogOut, Trash2, Moon, Sun, UserCog } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -121,14 +121,19 @@ const Profile = () => {
           className="bg-card rounded-2xl p-5 border border-border"
         >
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="font-semibold text-foreground">Compte</h2>
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                <UserCog className="w-5 h-5 text-primary" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-semibold text-foreground">Compte</h2>
               {(profile?.first_name || profile?.last_name) && (
                 <p className="text-sm text-foreground mt-1 truncate">
                   {[profile?.first_name, profile?.last_name].filter(Boolean).join(" ")}
                 </p>
               )}
               <p className="text-sm text-muted-foreground mt-0.5 truncate">{user?.email ?? "—"}</p>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
