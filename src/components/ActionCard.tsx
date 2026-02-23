@@ -44,7 +44,7 @@ const ActionCard = ({
   const { flags } = useFeatureFlags();
 
   const effectiveShowTime = showTimeEstimate && flags.feature_time_estimate;
-  const effectiveShowImpact = showBusinessImpact && flags.feature_business_impact;
+  const effectiveShowImpact = showBusinessImpact && flags.feature_progression;
 
   const config = categoryConfig[action.category];
   const CategoryIcon = config.icon;

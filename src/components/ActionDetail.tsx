@@ -99,7 +99,7 @@ const ActionDetail = ({
               </section>
             )}
 
-            {flags.feature_business_impact && action.revenue_impact && action.revenue_impact > 0 && (
+            {flags.feature_progression && action.revenue_impact && action.revenue_impact > 0 && (
               <section className="flex-1 flex items-center gap-3 bg-muted/50 rounded-xl p-4 border border-border">
                 <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                   <TrendingUp className="w-5 h-5 text-primary" />

@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ToggleRight, Cloud, Users, Megaphone, TrendingUp, Clock, BarChart3, MessageSquare, History, Bell, Save, HelpCircle } from "lucide-react";
+import { ToggleRight, Cloud, Users, Megaphone, Clock, BarChart3, MessageSquare, History, Bell, Save, HelpCircle } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { useFeatureFlags, FeatureFlags } from "@/hooks/useFeatureFlags";
@@ -21,9 +21,7 @@ const flagsMeta: Array<{
   { key: "feature_weather", label: "Météo", description: "Afficher la météo du magasin sur le tableau de bord", icon: Cloud, roles: ["manager", "equipe", "siege"] },
   { key: "feature_delegation", label: "Délégation", description: "Permettre la délégation de tâches à l'équipe", icon: Users, roles: ["manager"] },
   { key: "feature_brief", label: "Brief magasin", description: "Afficher le statut du brief quotidien", icon: Megaphone, roles: ["manager", "equipe"] },
-  { key: "feature_business_impact", label: "Impact business", description: "Afficher l'impact financier estimé sur les cartes d'action", icon: TrendingUp, roles: ["manager", "equipe"] },
-  { key: "feature_time_estimate", label: "Temps estimé", description: "Afficher la durée estimée sur les cartes d'action", icon: Clock, roles: ["manager", "equipe"] },
-  { key: "feature_progression", label: "Graphiques", description: "Afficher les graphiques de progression sur le tableau de bord et l'historique", icon: BarChart3, roles: ["manager", "equipe"] },
+  { key: "feature_progression", label: "Performance", description: "Afficher les graphiques, gains et impact business", icon: BarChart3, roles: ["manager", "equipe"] },
   { key: "feature_history", label: "Historique", description: "Afficher la page Historique et la section historique récent", icon: History, roles: ["manager", "equipe"] },
   { key: "in_app_notifications_enabled", label: "Notifications", description: "Activer les notifications in-app et push", icon: Bell, roles: ["manager", "equipe", "siege"] },
   { key: "feature_reject_comment", label: "Commentaire de rejet", description: "Permettre d'ajouter un commentaire libre lors du rejet", icon: MessageSquare, roles: ["manager", "equipe"] },

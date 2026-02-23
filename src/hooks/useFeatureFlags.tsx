@@ -48,13 +48,14 @@ export function useFeatureFlags() {
       if (error) throw error;
 
       if (data) {
+        const progression = data.feature_progression ?? false;
         setFlags({
           feature_weather: data.feature_weather ?? false,
           feature_delegation: data.feature_delegation ?? false,
           feature_brief: data.feature_brief ?? false,
-          feature_business_impact: data.feature_business_impact ?? false,
+          feature_business_impact: progression,
           feature_time_estimate: data.feature_time_estimate ?? false,
-          feature_progression: data.feature_progression ?? false,
+          feature_progression: progression,
           feature_reject_comment: data.feature_reject_comment ?? false,
           feature_history: data.feature_history ?? false,
           feature_help_center: (data as any).feature_help_center ?? false,

@@ -576,7 +576,7 @@ const Index = () => {
                       Progression
                     </p>
                   </div>
-                  {featureFlags.feature_business_impact && (
+                  {featureFlags.feature_progression && (
                     <>
                       <div className="w-px h-10 bg-border" />
                       <div className="text-center">
@@ -819,7 +819,7 @@ const Index = () => {
                                   : undefined
                               }
                               showTimeEstimate={featureFlags.feature_time_estimate}
-                              showBusinessImpact={featureFlags.feature_business_impact}
+                              showBusinessImpact={featureFlags.feature_progression}
                             />
                           </motion.div>
                         ))}
@@ -906,7 +906,7 @@ const Index = () => {
                         onDayClick={() => navigate("/stats")}
                         footerLabel="Voir l'historique complet"
                         onFooterClick={() => navigate("/stats")}
-                        hideRevenue={!featureFlags.feature_business_impact}
+                        hideRevenue={!featureFlags.feature_progression}
                       />
                     )}
                   </div>
