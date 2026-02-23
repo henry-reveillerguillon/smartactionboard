@@ -514,17 +514,6 @@ const Index = () => {
         left={<SidebarTrigger className="mt-0.5 hidden md:flex" />}
         right={
           <div className="flex items-center gap-1.5">
-            {featureFlags.feature_help_center && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary shrink-0"
-                onClick={() => navigate("/help")}
-                aria-label="Centre d'aide"
-              >
-                <HelpCircle className="w-4 h-4" />
-              </Button>
-            )}
             {featureFlags.feature_weather && (
               <WeatherPill
                 storeLabel={activeStoreLabel}
@@ -535,6 +524,17 @@ const Index = () => {
                 meta={weatherUpdatedAt ? `MAJ ${formatHHMM(weatherUpdatedAt)}` : undefined}
                 className="max-w-[200px] sm:max-w-[320px]"
               />
+            )}
+            {featureFlags.feature_help_center && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-muted-foreground hover:text-primary shrink-0"
+                onClick={() => navigate("/help")}
+                aria-label="Centre d'aide"
+              >
+                <HelpCircle className="w-4 h-4" />
+              </Button>
             )}
           </div>
         }
