@@ -846,22 +846,27 @@ const Index = () => {
                     )}
                   </section>
 
-                  {/* Bravo celebration */}
+                  {/* Bravo celebration — integrated as a subtle banner inside the action list */}
                   <AnimatePresence>
                     {completedCount >= 3 &&
                       completedCount === allTodaysActions.length &&
                       allTodaysActions.length > 0 && (
                         <motion.div
-                          initial={{ opacity: 0, scale: 0.95 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={{ opacity: 0, scale: 0.95 }}
-                          className="text-center py-6"
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
                         >
-                          <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-success/10 flex items-center justify-center">
-                            <span className="text-2xl">🚀</span>
-                          </div>
-                          <h3 className="text-lg font-semibold text-foreground">Bravo {firstName} !</h3>
-                          <p className="text-sm text-muted-foreground">Toutes les tâches sont terminées.</p>
+                          <Card className="overflow-hidden border-border border-success/30 bg-success/5">
+                            <div className="px-5 py-4 flex items-center gap-3">
+                              <div className="w-9 h-9 rounded-lg bg-success/10 flex items-center justify-center shrink-0">
+                                <span className="text-lg">🚀</span>
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-foreground">Bravo {firstName} !</p>
+                                <p className="text-xs text-muted-foreground">Toutes les tâches du jour sont terminées.</p>
+                              </div>
+                            </div>
+                          </Card>
                         </motion.div>
                       )}
                   </AnimatePresence>
