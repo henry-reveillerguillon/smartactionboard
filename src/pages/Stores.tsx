@@ -512,11 +512,9 @@ export default function Stores() {
                           <UserPlus className="w-4 h-4 text-success" />
                           <h3 className="font-semibold text-foreground text-sm">Disponibles</h3>
                         </div>
-                        {availableUsers.length > 0 && (
-                          <span className="text-xs text-muted-foreground tabular-nums">
-                            {availableUsers.length} utilisateur{availableUsers.length !== 1 ? "s" : ""}
-                          </span>
-                        )}
+                        <Badge variant="secondary" className="text-xs font-semibold tabular-nums">
+                          {availableUsers.length}
+                        </Badge>
                       </div>
 
                       <div className="p-3 space-y-1.5">
