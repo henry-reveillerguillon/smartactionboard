@@ -671,44 +671,43 @@ const Index = () => {
                   {/* Actions section */}
                   <section className="space-y-4">
                     {/* Section header */}
-                    <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center shadow-sm">
-                            <CheckCircle2 className="w-5 h-5 text-primary" />
+                    <Card className="overflow-hidden border-border">
+                      <div className="px-6 py-4 border-b border-border bg-muted/30">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5">
+                            <CheckCircle2 className="w-4.5 h-4.5 text-muted-foreground" />
+                            <div>
+                              <h2 className="font-semibold text-foreground">
+                                Actions du jour
+                              </h2>
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                {(() => {
+                                  const remaining = allTodaysActions.filter(
+                                    (a) => a.status !== "done" && a.status !== "rejected",
+                                  ).length;
+                                  if (allTodaysActions.length === 0) return "Aucune tâche planifiée";
+                                  if (remaining === 0) return "Toutes les tâches sont terminées 🎉";
+                                  return (
+                                    <>
+                                      {remaining} restante{remaining > 1 ? "s" : ""} sur {allTodaysActions.length}
+                                    </>
+                                  );
+                                })()}
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <h2 className="text-lg font-bold text-foreground leading-tight tracking-tight">
-                              Actions du jour
-                            </h2>
-                            <p className="text-xs text-muted-foreground mt-0.5">
-                              {(() => {
-                                const remaining = allTodaysActions.filter(
-                                  (a) => a.status !== "done" && a.status !== "rejected",
-                                ).length;
-                                if (allTodaysActions.length === 0) return "Aucune tâche planifiée";
-                                if (remaining === 0) return "Toutes les tâches sont terminées 🎉";
-                                return (
-                                  <>
-                                    {remaining} restante{remaining > 1 ? "s" : ""} sur {allTodaysActions.length}
-                                  </>
-                                );
-                              })()}
-                            </p>
+                          <div className="flex items-center gap-2">
+                            <ToggleGroup
+                              type="single"
+                              value={scopeFilter}
+                              onValueChange={(v) => v && setScopeFilter(v as "all" | "personal" | "delegated")}
+                              className="bg-secondary/50 p-0.5 rounded-lg"
+                            ></ToggleGroup>
                           </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <ToggleGroup
-                            type="single"
-                            value={scopeFilter}
-                            onValueChange={(v) => v && setScopeFilter(v as "all" | "personal" | "delegated")}
-                            className="bg-secondary/50 p-0.5 rounded-lg"
-                          ></ToggleGroup>
                         </div>
                       </div>
 
-                      {/* Priority legend — elegant inline */}
-                      <div className="flex items-center gap-2 pt-1 border-t border-border/40">
+                      <div className="px-6 py-3 flex items-center gap-2 border-b border-border/40">
                         <span className="text-[10px] text-muted-foreground/60 uppercase tracking-widest font-semibold mr-0.5">
                           Priorité
                         </span>
@@ -743,7 +742,7 @@ const Index = () => {
                           </PopoverContent>
                         </Popover>
                       </div>
-                    </div>
+                    </Card>
 
                     {/* Action cards */}
                     <LayoutGroup>
