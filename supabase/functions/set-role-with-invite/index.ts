@@ -2,15 +2,13 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { getCorsHeaders } from "../_shared/cors.ts";
 
+let _corsHeaders: Record<string, string> = {};
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ..._corsHeaders, "Content-Type": "application/json" },
   });
 }
 
@@ -19,7 +17,8 @@ const bodySchema = z.object({
 });
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  _corsHeaders = getCorsHeaders(req);
+  if (req.method === "OPTIONS") return new Response(null, { headers: _corsHeaders });
 
   try {
     const authHeader = req.headers.get("Authorization") || "";
@@ -58,6 +57,6 @@ serve(async (req) => {
     return json(200, { ok: true, role });
   } catch (e) {
     console.error("set-role-with-invite: unhandled", e);
-    return json(500, { error: e instanceof Error ? e.message : "Unknown error" });
+    return json(500, { error: "Internal server error" });
   }
 });

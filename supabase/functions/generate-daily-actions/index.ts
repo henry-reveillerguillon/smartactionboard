@@ -1,10 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 type ActionCategory = "STOCK" | "CLIENT" | "MERCH";
 type ActionPriority = "critical" | "important" | "normal";
@@ -332,17 +329,19 @@ function pickTemplates(
   return picked;
 }
 
+let _corsHeaders: Record<string, string> = {};
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ..._corsHeaders, "Content-Type": "application/json" },
   });
 }
 
 // ─── Handler ─────────────────────────────────────────────────────────
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  _corsHeaders = getCorsHeaders(req);
+  if (req.method === "OPTIONS") return new Response(null, { headers: _corsHeaders });
 
   try {
     const authHeader = req.headers.get("Authorization") || "";
@@ -435,6 +434,6 @@ serve(async (req) => {
     return json(200, { actions: inserted });
   } catch (e) {
     console.error("generate-daily-actions: unhandled", e);
-    return json(500, { error: e instanceof Error ? e.message : "Unknown error" });
+    return json(500, { error: "Internal server error" });
   }
 });

@@ -22,6 +22,7 @@ import Logout from "./pages/Logout";
 import NotFound from "./pages/NotFound";
 import { Navigate } from "react-router-dom";
 import { RequireAuth } from "@/components/RequireAuth";
+import { RequireRole } from "@/components/RequireRole";
 import { RequireOnboarding } from "@/components/RequireOnboarding";
 import Onboarding from "./pages/Onboarding";
 
@@ -100,7 +101,9 @@ const AnimatedRoutes = () => {
             <PageTransition>
               <RequireAuth>
                 <RequireOnboarding>
-                  <Stores />
+                  <RequireRole allowedRoles={["manager"]}>
+                    <Stores />
+                  </RequireRole>
                 </RequireOnboarding>
               </RequireAuth>
             </PageTransition>
@@ -116,7 +119,9 @@ const AnimatedRoutes = () => {
             <PageTransition>
               <RequireAuth>
                 <RequireOnboarding>
-                  <SiegeTeam />
+                  <RequireRole allowedRoles={["siege"]}>
+                    <SiegeTeam />
+                  </RequireRole>
                 </RequireOnboarding>
               </RequireAuth>
             </PageTransition>
@@ -129,7 +134,9 @@ const AnimatedRoutes = () => {
             <PageTransition>
               <RequireAuth>
                 <RequireOnboarding>
-                  <SiegeStats />
+                  <RequireRole allowedRoles={["siege"]}>
+                    <SiegeStats />
+                  </RequireRole>
                 </RequireOnboarding>
               </RequireAuth>
             </PageTransition>
