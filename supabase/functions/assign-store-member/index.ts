@@ -3,10 +3,8 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
-};
+import { getCorsHeaders } from "../_shared/cors.ts";
+
 
 type Payload = {
   targetUserId?: string;
@@ -14,10 +12,10 @@ type Payload = {
 };
 
 Deno.serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
-
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
@@ -99,7 +97,7 @@ Deno.serve(async (req) => {
     const { data: managerStoreId, error: managerStoreError } = await serviceClient
       .rpc("get_user_store_id", { _user_id: callerId });
     if (managerStoreError) {
-      return new Response(JSON.stringify({ error: managerStoreError.message }), {
+      return new Response(JSON.stringify({ error: "Internal server error" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -135,7 +133,7 @@ Deno.serve(async (req) => {
     .maybeSingle();
 
   if (targetProfileError) {
-    return new Response(JSON.stringify({ error: targetProfileError.message }), {
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
@@ -161,7 +159,7 @@ Deno.serve(async (req) => {
     .eq("user_id", targetUserId);
 
   if (updateError) {
-    return new Response(JSON.stringify({ error: updateError.message }), {
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
