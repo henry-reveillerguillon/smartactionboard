@@ -261,7 +261,7 @@ const Index = () => {
         const action = dbActions.find((a) => a.id === id);
         toast({
           title: "Action terminée",
-          description: `+${action?.revenue_impact ?? 0}€ de gain estimé`,
+          description: featureFlags.feature_progression ? `+${action?.revenue_impact ?? 0}€ de gain estimé` : "Bien joué !",
           variant: "success" as any,
         });
       }
@@ -890,7 +890,7 @@ const Index = () => {
                           triggerConfetti();
                           toast({
                             title: "Action terminée",
-                            description: `+${activeAction.revenue_impact ?? 0}€ de gain estimé`,
+                            description: featureFlags.feature_progression ? `+${activeAction.revenue_impact ?? 0}€ de gain estimé` : "Bien joué !",
                             variant: "success" as any,
                           });
                         }
@@ -944,7 +944,7 @@ const Index = () => {
                 triggerConfetti();
                 toast({
                   title: "Action terminée",
-                  description: `+${activeAction.revenue_impact ?? 0}€ de gain estimé`,
+                  description: featureFlags.feature_progression ? `+${activeAction.revenue_impact ?? 0}€ de gain estimé` : "Bien joué !",
                   variant: "success" as any,
                 });
               }
