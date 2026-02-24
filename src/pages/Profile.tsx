@@ -39,15 +39,17 @@ function DarkModeCard() {
       transition={{ delay: 0.05 }}
     >
       <Card className="overflow-hidden border-border">
-        <div className="p-5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-              {isDark ? <Moon className="w-5 h-5 text-primary" /> : <Sun className="w-5 h-5 text-primary" />}
-            </div>
-            <div>
-              <h2 className="font-semibold text-foreground">Apparence</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">{isDark ? "Mode sombre activé" : "Mode clair activé"}</p>
-            </div>
+        <div className="px-6 py-4 border-b border-border bg-muted/30">
+          <div className="flex items-center gap-2.5">
+            {isDark ? <Moon className="w-4.5 h-4.5 text-muted-foreground" /> : <Sun className="w-4.5 h-4.5 text-muted-foreground" />}
+            <h3 className="font-semibold text-foreground">Apparence</h3>
+          </div>
+        </div>
+
+        <div className="p-6 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm text-foreground">{isDark ? "Mode sombre activé" : "Mode clair activé"}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Basculer entre le thème clair et sombre</p>
           </div>
           <Switch
             checked={isDark}
