@@ -248,19 +248,19 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSig
 
         {/* Details rows */}
         <div className="border-t border-border divide-y divide-border overflow-hidden">
-          <div className="px-6 py-3 flex items-center gap-3 min-w-0">
+          <div className="px-6 py-3 flex items-center gap-3 overflow-hidden">
             <Store className="w-4 h-4 text-muted-foreground shrink-0" />
             <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium w-16 shrink-0">Magasin</span>
             {storesLoading ? (
               <span className="inline-block h-4 w-28 rounded bg-secondary animate-pulse" />
             ) : (
-              <span className="text-sm text-foreground truncate min-w-0">{storeName}</span>
+              <span className="text-sm text-foreground truncate flex-1 min-w-0">{storeName}</span>
             )}
           </div>
-          <div className="px-6 py-3 flex items-center gap-3 min-w-0">
+          <div className="px-6 py-3 flex items-center gap-3 overflow-hidden">
             <UserCog className="w-4 h-4 text-muted-foreground shrink-0" />
             <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium w-16 shrink-0">Email</span>
-            <span className="text-sm text-foreground truncate min-w-0">{user?.email ?? "—"}</span>
+            <span className="text-sm text-foreground truncate flex-1 min-w-0">{user?.email ?? "—"}</span>
           </div>
         </div>
 
