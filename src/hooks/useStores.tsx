@@ -6,6 +6,7 @@ export type StoreRow = {
   id: string;
   label: string;
   city_id: string;
+  brief_time: string;
 };
 
 const storeIdSchema = z
@@ -25,7 +26,7 @@ export function useStores() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.from('stores').select('id,label,city_id').order('label', { ascending: true });
+      const { data, error } = await supabase.from('stores').select('id,label,city_id,brief_time').order('label', { ascending: true });
       if (error) throw error;
       setStores((data ?? []) as StoreRow[]);
     } finally {
@@ -53,8 +54,8 @@ export function useStores() {
   }, [refresh]);
 
   const updateStore = useCallback(
-    async (storeId: string, patch: { label?: string; city_id?: string }) => {
-      const next: { label?: string; city_id?: string } = {};
+    async (storeId: string, patch: { label?: string; city_id?: string; brief_time?: string }) => {
+      const next: { label?: string; city_id?: string; brief_time?: string } = {};
       if (patch.label !== undefined) {
         const parsed = storeLabelSchema.safeParse(patch.label);
         if (!parsed.success) throw new Error('Label invalide');
@@ -64,6 +65,10 @@ export function useStores() {
         const parsed = cityIdSchema.safeParse(patch.city_id);
         if (!parsed.success) throw new Error('Ville invalide');
         next.city_id = parsed.data;
+      }
+      if (patch.brief_time !== undefined) {
+        if (!/^\d{2}:\d{2}$/.test(patch.brief_time)) throw new Error('Heure invalide');
+        next.brief_time = patch.brief_time;
       }
       if (Object.keys(next).length === 0) return;
 

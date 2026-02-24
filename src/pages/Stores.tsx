@@ -11,6 +11,7 @@ import {
   AlertCircle,
   MapPin,
   Settings2,
+  Clock,
 } from "lucide-react";
 import { z } from "zod";
 import { motion, AnimatePresence } from "framer-motion";
@@ -87,6 +88,7 @@ export default function Stores() {
   // ─── Store settings state
   const [draftLabel, setDraftLabel] = useState("");
   const [draftCityId, setDraftCityId] = useState(cityOptions[0]?.id ?? "");
+  const [draftBriefTime, setDraftBriefTime] = useState("08:30");
   const [saving, setSaving] = useState(false);
 
   // ─── Team management state
@@ -111,13 +113,14 @@ export default function Stores() {
     if (!store) return;
     setDraftLabel(store.label);
     setDraftCityId(store.city_id);
+    setDraftBriefTime(store.brief_time ?? "08:30");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store?.id]);
 
   const isDirty = useMemo(() => {
     if (!store) return false;
-    return store.label !== draftLabel.trim() || store.city_id !== draftCityId.trim();
-  }, [draftCityId, draftLabel, store]);
+    return store.label !== draftLabel.trim() || store.city_id !== draftCityId.trim() || (store.brief_time ?? "08:30") !== draftBriefTime;
+  }, [draftCityId, draftLabel, draftBriefTime, store]);
 
   const saveStore = useCallback(async () => {
     if (!isManager || !storeId) return;
@@ -129,7 +132,7 @@ export default function Stores() {
     }
     setSaving(true);
     try {
-      await updateStore(storeId, { label: labelParsed.data, city_id: cityParsed.data });
+      await updateStore(storeId, { label: labelParsed.data, city_id: cityParsed.data, brief_time: draftBriefTime });
       await refreshProfile();
       toast({ title: "Magasin mis à jour", description: "Réglages enregistrés." });
     } catch (e) {
@@ -138,7 +141,7 @@ export default function Stores() {
     } finally {
       setSaving(false);
     }
-  }, [draftCityId, draftLabel, isManager, refreshProfile, storeId, updateStore]);
+  }, [draftCityId, draftLabel, draftBriefTime, isManager, refreshProfile, storeId, updateStore]);
 
   // ─── Team refresh
   const refreshTeam = useCallback(async () => {
@@ -321,7 +324,7 @@ export default function Stores() {
                   </div>
                 ) : (
                   <div className="p-6 space-y-5">
-                    <div className="grid sm:grid-cols-2 gap-5">
+                    <div className="grid sm:grid-cols-3 gap-5">
                       <div className="space-y-2">
                         <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                           Nom du magasin
@@ -341,6 +344,18 @@ export default function Stores() {
                           <WeatherCitySelect value={draftCityId} options={cityOptions} onChange={setDraftCityId} />
                         </div>
                       </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                          <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />Heure du brief</span>
+                        </Label>
+                        <Input
+                          type="time"
+                          value={draftBriefTime}
+                          onChange={(e) => setDraftBriefTime(e.target.value)}
+                          disabled={!isManager || saving}
+                          className="h-11"
+                        />
+                      </div>
                     </div>
 
                     <AnimatePresence>
@@ -358,6 +373,7 @@ export default function Stores() {
                             onClick={() => {
                               setDraftLabel(store.label);
                               setDraftCityId(store.city_id);
+                              setDraftBriefTime(store.brief_time ?? "08:30");
                             }}
                           >
                             Annuler
