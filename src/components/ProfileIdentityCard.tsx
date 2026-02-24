@@ -1,11 +1,22 @@
 import { useState, useRef } from "react";
-import { Camera, Loader2, Trash2, Store, PencilLine, X, Save } from "lucide-react";
+import { Camera, Loader2, Trash2, Store, PencilLine, X, Save, LogOut, UserCog } from "lucide-react";
 import { motion } from "framer-motion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -24,14 +35,17 @@ interface ProfileIdentityCardProps {
   roleLabel: string;
   storeName: string;
   storesLoading: boolean;
+  onSignOut: () => void;
+  signingOut?: boolean;
 }
 
-export function ProfileIdentityCard({ roleLabel, storeName, storesLoading }: ProfileIdentityCardProps) {
+export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSignOut, signingOut }: ProfileIdentityCardProps) {
   const { user, profile, loading: authLoading, refreshProfile } = useAuth();
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const avatarUrl = (profile as any)?.avatar_url as string | null;
@@ -299,6 +313,75 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading }: Pro
               </Form>
             </div>
           )}
+          {/* Account section */}
+          <div className="mt-5 pt-5 border-t border-border">
+            <div className="flex items-center gap-2.5 mb-3">
+              <UserCog className="w-4 h-4 text-muted-foreground" />
+              <h3 className="font-semibold text-foreground text-sm">Compte</h3>
+            </div>
+            <p className="text-sm text-muted-foreground truncate">{user?.email ?? "—"}</p>
+
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="secondary" size="sm" disabled={deletingAccount}>
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Se déconnecter
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Se déconnecter ?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Vous devrez vous reconnecter pour accéder à l'application.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                    <AlertDialogAction onClick={onSignOut}>Déconnexion</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" size="sm" disabled={deletingAccount || signingOut}>
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Supprimer
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Supprimer votre compte ?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Cette action est irréversible. Vos données (profil, actions, notifications) seront supprimées.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={async () => {
+                        if (!user) return;
+                        setDeletingAccount(true);
+                        try {
+                          const { error } = await supabase.functions.invoke("delete-account", { body: {} });
+                          if (error) throw error;
+                          onSignOut();
+                        } catch (e) {
+                          console.error("delete account failed", e);
+                          toast({ title: "Suppression impossible", description: "Veuillez réessayer.", variant: "destructive" });
+                        } finally {
+                          setDeletingAccount(false);
+                        }
+                      }}
+                    >
+                      Supprimer définitivement
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          </div>
         </div>
 
         <input

@@ -2,28 +2,15 @@ import { useMemo, useState } from "react";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { LogOut, Trash2, Moon, Sun, UserCog } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { toast } from "@/hooks/use-toast";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useStores } from "@/hooks/useStores";
-import { supabase } from "@/integrations/supabase/client";
 import { NotificationPreferencesCard } from "@/components/NotificationPreferencesCard";
 import { FeatureFlagsCard } from "@/components/FeatureFlagsCard";
 import { ProfileIdentityCard } from "@/components/ProfileIdentityCard";
@@ -69,7 +56,6 @@ const Profile = () => {
   const { flags } = useFeatureFlags();
 
   const [signingOut, setSigningOut] = useState(false);
-  const [deleting, setDeleting] = useState(false);
 
   const roleLabel = role === "manager" ? "Manager" : role === "siege" ? "Siège" : "Équipe";
 
@@ -107,98 +93,11 @@ const Profile = () => {
           roleLabel={roleLabel}
           storeName={storeName}
           storesLoading={stores.length === 0}
+          onSignOut={handleSignOut}
+          signingOut={signingOut}
         />
 
         <DarkModeCard />
-
-        {/* Account card */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <Card className="overflow-hidden border-border">
-            <div className="px-6 py-4 border-b border-border bg-muted/30">
-              <div className="flex items-center gap-2.5">
-                <UserCog className="w-4.5 h-4.5 text-muted-foreground" />
-                <h3 className="font-semibold text-foreground">Compte</h3>
-              </div>
-            </div>
-
-            <div className="p-6">
-              <div className="space-y-1">
-                {(profile?.first_name || profile?.last_name) && (
-                  <p className="text-sm text-foreground truncate">
-                    {[profile?.first_name, profile?.last_name].filter(Boolean).join(" ")}
-                  </p>
-                )}
-                <p className="text-sm text-muted-foreground truncate">{user?.email ?? "—"}</p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 mt-4">
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="secondary" size="sm" disabled={deleting}>
-                      <LogOut className="w-4 h-4 mr-2" />
-                      Se déconnecter
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Se déconnecter ?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Vous devrez vous reconnecter pour accéder à l'application.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Annuler</AlertDialogCancel>
-                      <AlertDialogAction onClick={handleSignOut}>Déconnexion</AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="destructive" size="sm" disabled={deleting || signingOut}>
-                      <Trash2 className="w-4 h-4 mr-2" />
-                      Supprimer
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Supprimer votre compte ?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Cette action est irréversible. Vos données (profil, actions, notifications) seront supprimées.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Annuler</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={async () => {
-                          if (!user) return;
-                          setDeleting(true);
-                          try {
-                            const { error } = await supabase.functions.invoke("delete-account", { body: {} });
-                            if (error) throw error;
-                            await signOut();
-                            navigate("/auth", { replace: true });
-                          } catch (e) {
-                            console.error("delete account failed", e);
-                            toast({ title: "Suppression impossible", description: "Veuillez réessayer.", variant: "destructive" });
-                          } finally {
-                            setDeleting(false);
-                          }
-                        }}
-                      >
-                        Supprimer définitivement
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
-            </div>
-          </Card>
-        </motion.div>
 
         {role !== "equipe" && <FeatureFlagsCard />}
         {flags.in_app_notifications_enabled && <NotificationPreferencesCard />}
