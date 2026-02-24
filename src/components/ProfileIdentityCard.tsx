@@ -174,11 +174,12 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSig
         {/* Gradient accent */}
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary/60 to-info" />
 
-        <div className="p-6">
-          <div className="flex items-start gap-4">
+        {/* Identity header */}
+        <div className="px-6 pt-7 pb-5">
+          <div className="flex items-center gap-4">
             {/* Avatar */}
             <div className="relative group shrink-0">
-              <Avatar className="w-16 h-16 text-lg border-2 border-border">
+              <Avatar className="w-14 h-14 text-base border-2 border-border">
                 <AvatarImage src={avatarUrl ?? undefined} alt="Photo de profil" />
                 <AvatarFallback className="bg-primary/10 text-primary font-semibold">
                   {initials}
@@ -192,47 +193,36 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSig
                 aria-label="Changer la photo"
               >
                 {uploading ? (
-                  <Loader2 className="w-5 h-5 text-white animate-spin" />
+                  <Loader2 className="w-4 h-4 text-white animate-spin" />
                 ) : (
-                  <Camera className="w-5 h-5 text-white" />
+                  <Camera className="w-4 h-4 text-white" />
                 )}
               </button>
             </div>
 
-            {/* Identity info */}
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-bold text-foreground truncate text-lg">
+                  <p className="font-bold text-foreground truncate text-lg leading-tight">
                     {authLoading ? (
-                      <span className="inline-block h-5 w-40 rounded bg-secondary animate-pulse" />
+                      <span className="inline-block h-5 w-36 rounded bg-secondary animate-pulse" />
                     ) : (
                       displayName
                     )}
                   </p>
                   <p className="text-sm text-muted-foreground mt-0.5">{roleLabel}</p>
-                  <div className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <Store className="w-3.5 h-3.5" />
-                    {storesLoading ? (
-                      <span className="inline-block h-4 w-28 rounded bg-secondary animate-pulse" />
-                    ) : (
-                      <span className="truncate">{storeName}</span>
-                    )}
-                  </div>
                 </div>
-
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => setEditing((v) => !v)}
                   aria-label={editing ? "Fermer l'édition" : "Modifier le profil"}
-                  className="text-muted-foreground shrink-0"
+                  className="text-muted-foreground shrink-0 -mt-1"
                 >
                   {editing ? <X className="w-5 h-5" /> : <PencilLine className="w-5 h-5" />}
                 </Button>
               </div>
-
-              <div className="flex items-center gap-3 mt-2">
+              <div className="flex items-center gap-3 mt-1.5">
                 <button
                   type="button"
                   disabled={avatarBusy}
@@ -254,134 +244,145 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSig
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Edit form */}
-          {editing && (
-            <div className="mt-5 pt-5 border-t border-border">
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="firstName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Prénom</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Ex : Julie" autoComplete="given-name" className="h-11" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="lastName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Nom</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Ex : Dupont" autoComplete="family-name" className="h-11" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="flex items-center justify-end gap-2">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        form.reset({
-                          firstName: (profile?.first_name ?? "").trim(),
-                          lastName: (profile?.last_name ?? "").trim(),
-                        });
-                        setEditing(false);
-                      }}
-                      disabled={saving}
-                    >
-                      Annuler
-                    </Button>
-                    <Button type="submit" size="sm" disabled={saving || !form.formState.isValid}>
-                      <Save className="w-4 h-4 mr-2" />
-                      {saving ? "Enregistrement…" : "Enregistrer"}
-                    </Button>
-                  </div>
-                </form>
-              </Form>
-            </div>
-          )}
-          {/* Account section */}
-          <div className="mt-5 pt-5 border-t border-border">
-            <div className="flex items-center gap-2.5 mb-3">
-              <UserCog className="w-4 h-4 text-muted-foreground" />
-              <h3 className="font-semibold text-foreground text-sm">Compte</h3>
-            </div>
-            <p className="text-sm text-muted-foreground truncate">{user?.email ?? "—"}</p>
-
-            <div className="flex flex-wrap items-center gap-2 mt-3">
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="secondary" size="sm" disabled={deletingAccount}>
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Se déconnecter
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Se déconnecter ?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Vous devrez vous reconnecter pour accéder à l'application.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Annuler</AlertDialogCancel>
-                    <AlertDialogAction onClick={onSignOut}>Déconnexion</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="destructive" size="sm" disabled={deletingAccount || signingOut}>
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Supprimer
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Supprimer votre compte ?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Cette action est irréversible. Vos données (profil, actions, notifications) seront supprimées.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Annuler</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={async () => {
-                        if (!user) return;
-                        setDeletingAccount(true);
-                        try {
-                          const { error } = await supabase.functions.invoke("delete-account", { body: {} });
-                          if (error) throw error;
-                          onSignOut();
-                        } catch (e) {
-                          console.error("delete account failed", e);
-                          toast({ title: "Suppression impossible", description: "Veuillez réessayer.", variant: "destructive" });
-                        } finally {
-                          setDeletingAccount(false);
-                        }
-                      }}
-                    >
-                      Supprimer définitivement
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
+        {/* Details rows */}
+        <div className="border-t border-border divide-y divide-border">
+          <div className="px-6 py-3 flex items-center gap-3">
+            <Store className="w-4 h-4 text-muted-foreground shrink-0" />
+            <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium w-16 shrink-0">Magasin</span>
+            {storesLoading ? (
+              <span className="inline-block h-4 w-28 rounded bg-secondary animate-pulse" />
+            ) : (
+              <span className="text-sm text-foreground truncate">{storeName}</span>
+            )}
           </div>
+          <div className="px-6 py-3 flex items-center gap-3">
+            <UserCog className="w-4 h-4 text-muted-foreground shrink-0" />
+            <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium w-16 shrink-0">Email</span>
+            <span className="text-sm text-foreground truncate">{user?.email ?? "—"}</span>
+          </div>
+        </div>
+
+        {/* Edit form */}
+        {editing && (
+          <div className="px-6 py-5 border-t border-border bg-muted/20">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="firstName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Prénom</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Ex : Julie" autoComplete="given-name" className="h-11" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="lastName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Nom</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Ex : Dupont" autoComplete="family-name" className="h-11" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <div className="flex items-center justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      form.reset({
+                        firstName: (profile?.first_name ?? "").trim(),
+                        lastName: (profile?.last_name ?? "").trim(),
+                      });
+                      setEditing(false);
+                    }}
+                    disabled={saving}
+                  >
+                    Annuler
+                  </Button>
+                  <Button type="submit" size="sm" disabled={saving || !form.formState.isValid}>
+                    <Save className="w-4 h-4 mr-2" />
+                    {saving ? "Enregistrement…" : "Enregistrer"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </div>
+        )}
+
+        {/* Account actions */}
+        <div className="px-6 py-4 border-t border-border bg-muted/30 flex flex-wrap items-center gap-2">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="secondary" size="sm" disabled={deletingAccount}>
+                <LogOut className="w-4 h-4 mr-2" />
+                Se déconnecter
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Se déconnecter ?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Vous devrez vous reconnecter pour accéder à l'application.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Annuler</AlertDialogCancel>
+                <AlertDialogAction onClick={onSignOut}>Déconnexion</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" size="sm" disabled={deletingAccount || signingOut}>
+                <Trash2 className="w-4 h-4 mr-2" />
+                Supprimer le compte
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Supprimer votre compte ?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Cette action est irréversible. Vos données (profil, actions, notifications) seront supprimées.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Annuler</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={async () => {
+                    if (!user) return;
+                    setDeletingAccount(true);
+                    try {
+                      const { error } = await supabase.functions.invoke("delete-account", { body: {} });
+                      if (error) throw error;
+                      onSignOut();
+                    } catch (e) {
+                      console.error("delete account failed", e);
+                      toast({ title: "Suppression impossible", description: "Veuillez réessayer.", variant: "destructive" });
+                    } finally {
+                      setDeletingAccount(false);
+                    }
+                  }}
+                >
+                  Supprimer définitivement
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
 
         <input
