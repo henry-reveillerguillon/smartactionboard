@@ -18,6 +18,7 @@ import {
   Minus,
   CheckCircle2,
   HelpCircle,
+  Sparkles,
 } from "lucide-react";
 import { type WeatherKind } from "@/components/WeatherCitySelect";
 import { WeatherPill } from "@/components/WeatherPill";
@@ -548,88 +549,96 @@ const Index = () => {
       <main className="px-4 py-5 sm:px-6">
         <div className="mx-auto w-full max-w-6xl">
           {/* Hero greeting card */}
-          <motion.section
+          <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl bg-card border border-border p-5 mb-6 relative overflow-hidden"
+            className="mb-6"
           >
-            {/* Decorative gradient accent */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-info to-success rounded-t-2xl" />
-
-            <div className="space-y-4">
-              <div className="min-w-0">
-                <h2 className="text-xl font-bold text-foreground mb-1">{authLoading ? "Chargement…" : greetingLine}</h2>
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.p
-                    key={`${activeStoreLabel}:${headerWeatherLabel.kind}`}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="text-sm text-muted-foreground"
-                  >
-                    {isSiege ? "Vue d'ensemble de l'activité de vos magasins." : briefIntro(briefRole as UserRole)}
-                  </motion.p>
-                </AnimatePresence>
-              </div>
-
-              {/* Quick stats */}
-              {!isSiege && featureFlags.feature_progression && (
-                <div className="flex items-center gap-4 flex-wrap">
-                  <div className="text-center">
-                    <p className="text-2xl font-bold text-primary">{progressPct}%</p>
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
-                      Progression
-                    </p>
+            <Card className="overflow-hidden border-border">
+              <div className="px-6 py-4 border-b border-border bg-muted/30">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <Sparkles className="w-4.5 h-4.5 text-muted-foreground" />
+                    <div>
+                      <h2 className="font-semibold text-foreground">
+                        {authLoading ? "Chargement…" : greetingLine}
+                      </h2>
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.p
+                          key={`${activeStoreLabel}:${headerWeatherLabel.kind}`}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          className="text-xs text-muted-foreground mt-0.5"
+                        >
+                          {isSiege ? "Vue d'ensemble de l'activité de vos magasins." : briefIntro(briefRole as UserRole)}
+                        </motion.p>
+                      </AnimatePresence>
+                    </div>
                   </div>
-                  {featureFlags.feature_progression && (
-                    <>
-                      <div className="w-px h-10 bg-border" />
-                      <div className="text-center">
-                        <p className="text-2xl font-bold text-success">+{performance.todayGain}€</p>
-                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Gain</p>
-                      </div>
-                    </>
-                  )}
-                  {featureFlags.feature_time_estimate && remainingMinutes > 0 && (
-                    <>
-                      <div className="w-px h-10 bg-border" />
-                      <div className="text-center">
-                        <p className="text-2xl font-bold text-muted-foreground flex items-center gap-1 justify-center">
-                          <Clock className="w-4 h-4" />
-                          {remainingMinutes >= 60
-                            ? `${Math.floor(remainingMinutes / 60)}h${remainingMinutes % 60 > 0 ? String(remainingMinutes % 60).padStart(2, "0") : ""}`
-                            : `${remainingMinutes}min`}
-                        </p>
-                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
-                          Restant
-                        </p>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Integrated progress bar */}
-            {!isSiege && (
-              <div className="mt-4">
-                <div className="flex items-center justify-between mb-1.5">
-                  <p className="text-xs text-muted-foreground font-medium">
-                    {completedCount}/{total} tâches réalisées
-                  </p>
-                  {progressPct === 100 && <span className="text-xs font-semibold text-success">Bravo ! 🎉</span>}
-                </div>
-                <div className="h-2.5 rounded-full bg-muted overflow-hidden">
-                  <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-primary to-info"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progressPct}%` }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                  />
                 </div>
               </div>
-            )}
-          </motion.section>
+
+              <div className="px-6 py-4 space-y-4">
+                {/* Quick stats */}
+                {!isSiege && featureFlags.feature_progression && (
+                  <div className="flex items-center gap-4 flex-wrap">
+                    <div className="text-center">
+                      <p className="text-2xl font-bold text-primary">{progressPct}%</p>
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+                        Progression
+                      </p>
+                    </div>
+                    {featureFlags.feature_progression && (
+                      <>
+                        <div className="w-px h-10 bg-border" />
+                        <div className="text-center">
+                          <p className="text-2xl font-bold text-success">+{performance.todayGain}€</p>
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Gain</p>
+                        </div>
+                      </>
+                    )}
+                    {featureFlags.feature_time_estimate && remainingMinutes > 0 && (
+                      <>
+                        <div className="w-px h-10 bg-border" />
+                        <div className="text-center">
+                          <p className="text-2xl font-bold text-muted-foreground flex items-center gap-1 justify-center">
+                            <Clock className="w-4 h-4" />
+                            {remainingMinutes >= 60
+                              ? `${Math.floor(remainingMinutes / 60)}h${remainingMinutes % 60 > 0 ? String(remainingMinutes % 60).padStart(2, "0") : ""}`
+                              : `${remainingMinutes}min`}
+                          </p>
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+                            Restant
+                          </p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {/* Integrated progress bar */}
+                {!isSiege && (
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <p className="text-xs text-muted-foreground font-medium">
+                        {completedCount}/{total} tâches réalisées
+                      </p>
+                      {progressPct === 100 && <span className="text-xs font-semibold text-success">Bravo ! 🎉</span>}
+                    </div>
+                    <div className="h-2.5 rounded-full bg-muted overflow-hidden">
+                      <motion.div
+                        className="h-full rounded-full bg-gradient-to-r from-primary to-info"
+                        initial={{ width: 0 }}
+                        animate={{ width: `${progressPct}%` }}
+                        transition={{ duration: 0.6, ease: "easeOut" }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </Card>
+          </motion.div>
 
           {isSiege ? (
             <div className="space-y-6">
