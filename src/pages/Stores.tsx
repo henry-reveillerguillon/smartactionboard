@@ -37,6 +37,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { useStores } from "@/hooks/useStores";
 import { useUserRole } from "@/hooks/useUserRole";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { toast } from "@/hooks/use-toast";
 import { cityWeatherOptions } from "@/lib/weatherCities";
 import type { CityWeather } from "@/components/WeatherCitySelect";
@@ -79,6 +80,7 @@ export default function Stores() {
   const { user, profile, loading: authLoading, refreshProfile } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
   const { stores, loading: storesLoading, getStore, updateStore } = useStores();
+  const { flags: featureFlags } = useFeatureFlags();
 
   const cityOptions: CityWeather[] = useMemo(() => cityWeatherOptions, []);
 
@@ -119,8 +121,8 @@ export default function Stores() {
 
   const isDirty = useMemo(() => {
     if (!store) return false;
-    return store.label !== draftLabel.trim() || store.city_id !== draftCityId.trim() || (store.brief_time ?? "08:30") !== draftBriefTime;
-  }, [draftCityId, draftLabel, draftBriefTime, store]);
+    return store.label !== draftLabel.trim() || store.city_id !== draftCityId.trim() || (featureFlags.feature_brief && (store.brief_time ?? "08:30") !== draftBriefTime);
+  }, [draftCityId, draftLabel, draftBriefTime, store, featureFlags.feature_brief]);
 
   const saveStore = useCallback(async () => {
     if (!isManager || !storeId) return;
@@ -324,7 +326,7 @@ export default function Stores() {
                   </div>
                 ) : (
                   <div className="p-6 space-y-5">
-                    <div className="grid sm:grid-cols-3 gap-5">
+                    <div className={`grid gap-5 ${featureFlags.feature_brief ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
                       <div className="space-y-2">
                         <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                           Nom du magasin
@@ -344,18 +346,20 @@ export default function Stores() {
                           <WeatherCitySelect value={draftCityId} options={cityOptions} onChange={setDraftCityId} />
                         </div>
                       </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                          <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />Heure du brief</span>
-                        </Label>
-                        <Input
-                          type="time"
-                          value={draftBriefTime}
-                          onChange={(e) => setDraftBriefTime(e.target.value)}
-                          disabled={!isManager || saving}
-                          className="h-11"
-                        />
-                      </div>
+                      {featureFlags.feature_brief && (
+                        <div className="space-y-2">
+                          <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                            <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />Heure du brief</span>
+                          </Label>
+                          <Input
+                            type="time"
+                            value={draftBriefTime}
+                            onChange={(e) => setDraftBriefTime(e.target.value)}
+                            disabled={!isManager || saving}
+                            className="h-11"
+                          />
+                        </div>
+                      )}
                     </div>
 
                     <AnimatePresence>
