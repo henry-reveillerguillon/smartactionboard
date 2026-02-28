@@ -1,0 +1,1 @@
+ALTER TABLE public.actions ADD COLUMN yoy_comparison text;

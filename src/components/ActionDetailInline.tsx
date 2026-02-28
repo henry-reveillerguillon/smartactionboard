@@ -1,6 +1,6 @@
 import {
   TrendingUp, Lightbulb, Users,
-  Clock, XCircle, Timer, X,
+  Clock, XCircle, Timer, X, ArrowUpDown,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Action, ActionStatus, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
@@ -125,6 +125,19 @@ const ActionDetailInline = ({
               </section>
             )}
           </div>
+
+          {/* YoY comparison */}
+          {flags.feature_progression && action.yoy_comparison && (
+            <section className="flex items-center gap-3 bg-accent/30 rounded-xl p-3 border border-accent">
+              <div className="w-9 h-9 rounded-lg bg-accent flex items-center justify-center shrink-0">
+                <ArrowUpDown className="w-4 h-4 text-accent-foreground" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] text-muted-foreground font-medium">Comparaison N-1</p>
+                <p className="text-sm font-semibold text-foreground">{action.yoy_comparison}</p>
+              </div>
+            </section>
+          )}
 
           <section className="bg-card rounded-xl p-3 border border-border">
             <div className="flex items-start gap-3">

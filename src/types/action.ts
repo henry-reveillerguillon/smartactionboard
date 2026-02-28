@@ -38,6 +38,7 @@ export interface Action {
   tags?: string[];
   revenue_impact?: number;
   estimated_minutes?: number;
+  yoy_comparison?: string | null;
   day?: string; // YYYY-MM-DD
   source?: 'seed' | 'ai' | 'template';
   completed_at?: string;
