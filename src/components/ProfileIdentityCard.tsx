@@ -170,8 +170,10 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSig
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
+      className="w-full overflow-hidden"
+      style={{ maxWidth: "100%" }}
     >
-      <Card className="relative overflow-hidden border-border max-w-full">
+      <Card className="relative border-border w-full" style={{ overflow: "hidden", maxWidth: "100%" }}>
         {/* Gradient accent */}
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary/60 to-info" />
 
@@ -202,16 +204,16 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSig
             </div>
 
             <div className="flex-1 min-w-0">
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start justify-between gap-2 min-w-0">
                 <div className="min-w-0">
-                  <p className="font-bold text-foreground truncate text-lg leading-tight">
+                  <p className="font-bold text-foreground text-lg leading-tight truncate max-w-full">
                     {authLoading ? (
                       <span className="inline-block h-5 w-36 rounded bg-secondary animate-pulse" />
                     ) : (
                       displayName
                     )}
                   </p>
-                  <p className="text-sm text-muted-foreground mt-0.5">{roleLabel}</p>
+                  <p className="text-sm text-muted-foreground mt-0.5 truncate">{roleLabel}</p>
                 </div>
                 <Button
                   variant="ghost"
@@ -334,12 +336,12 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSig
         )}
 
         {/* Account actions */}
-        <div className="px-6 py-4 border-t border-border bg-muted/30 flex flex-wrap items-center gap-2">
+        <div className="px-6 py-4 border-t border-border bg-muted/30 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 overflow-hidden">
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="secondary" size="sm" disabled={deletingAccount}>
-                <LogOut className="w-4 h-4 mr-2" />
-                Se déconnecter
+              <Button variant="secondary" size="sm" disabled={deletingAccount} className="w-full">
+                <LogOut className="w-4 h-4 mr-2 shrink-0" />
+                <span className="truncate">Déconnexion</span>
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
@@ -358,9 +360,9 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSig
 
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="sm" disabled={deletingAccount || signingOut}>
-                <Trash2 className="w-4 h-4 mr-2" />
-                Supprimer le compte
+              <Button variant="destructive" size="sm" disabled={deletingAccount || signingOut} className="w-full">
+                <Trash2 className="w-4 h-4 mr-2 shrink-0" />
+                <span className="truncate">Supprimer</span>
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
