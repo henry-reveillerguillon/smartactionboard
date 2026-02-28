@@ -171,13 +171,13 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSig
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      <Card className="relative overflow-hidden border-border">
+      <Card className="relative overflow-hidden border-border max-w-full">
         {/* Gradient accent */}
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary/60 to-info" />
 
         {/* Identity header */}
-        <div className="px-6 pt-7 pb-5">
-          <div className="flex items-center gap-4">
+        <div className="px-6 pt-7 pb-5 overflow-hidden">
+          <div className="flex items-center gap-4 min-w-0">
             {/* Avatar */}
             <div className="relative group shrink-0">
               <Avatar className="w-14 h-14 text-base border-2 border-border">
@@ -248,8 +248,8 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSig
         </div>
 
         {/* Details rows */}
-        <div className="border-t border-border divide-y divide-border overflow-hidden">
-          <div className="px-6 py-3 flex items-center gap-3 overflow-hidden">
+        <div className="border-t border-border divide-y divide-border overflow-hidden max-w-full">
+          <div className="px-6 py-3 flex items-center gap-3 overflow-hidden min-w-0">
             <Store className="w-4 h-4 text-muted-foreground shrink-0" />
             <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium w-16 shrink-0">Magasin</span>
             {storesLoading ? (
@@ -258,7 +258,7 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSig
               <span className="text-sm text-foreground truncate flex-1 min-w-0">{storeName}</span>
             )}
           </div>
-          <div className="px-6 py-3 flex items-center gap-3 overflow-hidden">
+          <div className="px-6 py-3 flex items-center gap-3 overflow-hidden min-w-0">
             <UserCog className="w-4 h-4 text-muted-foreground shrink-0" />
             <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium w-16 shrink-0">Email</span>
             <TooltipProvider>

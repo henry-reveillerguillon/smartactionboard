@@ -81,14 +81,14 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-dvh bg-background text-foreground overflow-x-hidden">
+    <div className="min-h-dvh bg-background text-foreground overflow-x-hidden max-w-full">
       <AppHeader
         title="Profil"
         subtitle={roleLoading ? "Chargement…" : `${roleLabel} • ${storeName}`}
         left={<SidebarTrigger className="shrink-0 hidden md:flex" />}
       />
 
-      <main className="px-4 sm:px-6 py-6 space-y-5 max-w-2xl mx-auto">
+      <main className="px-4 sm:px-6 py-6 space-y-5 max-w-2xl mx-auto overflow-hidden">
         <ProfileIdentityCard
           roleLabel={roleLabel}
           storeName={storeName}
