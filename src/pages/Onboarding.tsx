@@ -221,7 +221,7 @@ export default function Onboarding() {
             <Sparkles className="w-7 h-7 text-primary" />
           </div>
           <h1 className="text-2xl font-bold text-foreground">
-            {currentStepId === "role" && "Bienvenue sur NovaRetail"}
+            {currentStepId === "role" && "Bienvenue sur Smart Action Board"}
             {currentStepId === "identity" && "Dis-nous qui tu es"}
             {currentStepId === "store" && "Dernière étape"}
           </h1>

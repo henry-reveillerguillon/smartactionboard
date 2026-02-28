@@ -148,7 +148,7 @@ export function AppSidebar() {
             <Sparkles className="h-4 w-4 text-primary-foreground" />
           </div>
           <div>
-            <p className="text-sm font-bold text-sidebar-foreground tracking-tight">NovaRetail</p>
+            <p className="text-sm font-bold text-sidebar-foreground tracking-tight">Smart Action Board</p>
             <p className="text-[10px] font-medium uppercase tracking-widest text-sidebar-foreground/40">
               Smart Action Board
             </p>

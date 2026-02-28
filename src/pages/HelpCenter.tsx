@@ -41,7 +41,7 @@ type Tutorial = {
 const tutorials: Tutorial[] = [
   {
     id: "onboarding",
-    title: "Premiers pas avec NovaRetail",
+    title: "Premiers pas avec Smart Action Board",
     description: "Découvre l'interface et configure ton profil en 2 minutes.",
     duration: "2 min",
     icon: Zap,
@@ -125,7 +125,7 @@ const tutorials: Tutorial[] = [
   {
     id: "settings",
     title: "Personnaliser l'application",
-    description: "Active les feature flags pour adapter NovaRetail à ton usage.",
+    description: "Active les feature flags pour adapter Smart Action Board à ton usage.",
     duration: "2 min",
     icon: Settings,
     category: "Paramètres",
