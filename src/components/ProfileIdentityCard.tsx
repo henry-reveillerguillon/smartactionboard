@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { Camera, Loader2, Trash2, Store, PencilLine, X, Save, LogOut, UserCog } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { motion } from "framer-motion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -260,7 +261,16 @@ export function ProfileIdentityCard({ roleLabel, storeName, storesLoading, onSig
           <div className="px-6 py-3 flex items-center gap-3 overflow-hidden">
             <UserCog className="w-4 h-4 text-muted-foreground shrink-0" />
             <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium w-16 shrink-0">Email</span>
-            <span className="text-sm text-foreground truncate flex-1 min-w-0">{user?.email ?? "—"}</span>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="text-sm text-foreground truncate flex-1 min-w-0 cursor-default">{user?.email ?? "—"}</span>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-xs break-all">
+                  <p>{user?.email ?? "—"}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
         </div>
 
