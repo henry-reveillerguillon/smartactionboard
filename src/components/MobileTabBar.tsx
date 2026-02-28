@@ -25,7 +25,7 @@ export function MobileTabBar() {
     { to: "/stats", icon: BarChart3, label: "Historique", show: flags.feature_history && !isSiege },
     { to: "/notifications", icon: Bell, label: "Notifs", show: flags.in_app_notifications_enabled, badge: unreadCount },
     { to: "/help", icon: HelpCircle, label: "Aide", show: false },
-    { to: "/profile", icon: UserRound, label: "Profil", show: true },
+    { to: "/profile", icon: UserRound, label: profileLabel, show: true },
   ].filter((t) => t.show);
 
   return (
