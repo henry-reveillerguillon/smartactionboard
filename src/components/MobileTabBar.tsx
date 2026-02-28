@@ -4,21 +4,28 @@ import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useUnreadNotificationsCount } from "@/hooks/useNotifications";
 import { useTodayActionCount } from "@/hooks/useTodayActionCount";
+import { useAuth } from "@/hooks/useAuth";
 
 export function MobileTabBar() {
   const { flags } = useFeatureFlags();
   const { role, loading } = useUserRole();
   const { count: unreadCount } = useUnreadNotificationsCount();
+  const { profile } = useAuth();
   const { count: todayActionCount, allDone: todayAllDone } = useTodayActionCount();
 
   const isSiege = !loading && role === "siege";
+
+  const profileLabel = [profile?.first_name, profile?.last_name]
+    .map(s => (s ?? "").trim())
+    .filter(Boolean)
+    .join(" ") || "Profil";
 
   const tabs = [
     { to: "/", icon: Home, label: "Accueil", show: true, badge: todayActionCount },
     { to: "/stats", icon: BarChart3, label: "Historique", show: flags.feature_history && !isSiege },
     { to: "/notifications", icon: Bell, label: "Notifs", show: flags.in_app_notifications_enabled, badge: unreadCount },
     { to: "/help", icon: HelpCircle, label: "Aide", show: flags.feature_help_center },
-    { to: "/profile", icon: UserRound, label: "Profil", show: true },
+    { to: "/profile", icon: UserRound, label: profileLabel, show: true },
   ].filter((t) => t.show);
 
   return (
