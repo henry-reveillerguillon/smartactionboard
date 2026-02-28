@@ -16,6 +16,7 @@ interface ActionTemplate {
   tags?: string[];
   revenue_impact?: number;
   estimated_minutes: number;
+  yoy_comparison?: string;
 }
 
 // ─── Templates prédéfinis ────────────────────────────────────────────
@@ -31,6 +32,7 @@ const STOCK_TEMPLATES: ActionTemplate[] = [
     tags: ["Urgent", "Fort impact"],
     revenue_impact: 420,
     estimated_minutes: 10,
+    yoy_comparison: "+12 % de ventes jeans vs même semaine N-1",
   },
   {
     category: "STOCK",
@@ -42,6 +44,7 @@ const STOCK_TEMPLATES: ActionTemplate[] = [
     tags: ["Urgent", "Rupture"],
     revenue_impact: 300,
     estimated_minutes: 10,
+    yoy_comparison: "+18 % de demandes chemises blanches vs même période N-1",
   },
   {
     category: "STOCK",
@@ -53,6 +56,7 @@ const STOCK_TEMPLATES: ActionTemplate[] = [
     tags: ["Anticipation"],
     revenue_impact: 200,
     estimated_minutes: 15,
+    yoy_comparison: "+40 % de ventes accessoires été vs même mois N-1",
   },
   {
     category: "STOCK",
@@ -64,6 +68,7 @@ const STOCK_TEMPLATES: ActionTemplate[] = [
     tags: ["Urgent", "Fort impact"],
     revenue_impact: 350,
     estimated_minutes: 10,
+    yoy_comparison: "+22 % de ventes baskets vs même semaine N-1",
   },
   {
     category: "STOCK",
@@ -75,6 +80,7 @@ const STOCK_TEMPLATES: ActionTemplate[] = [
     tags: ["Contrôle"],
     revenue_impact: 320,
     estimated_minutes: 25,
+    yoy_comparison: "-5 % de marge pulls vs même trimestre N-1",
   },
   {
     category: "STOCK",
@@ -97,6 +103,7 @@ const STOCK_TEMPLATES: ActionTemplate[] = [
     tags: ["Optimisation"],
     revenue_impact: 0,
     estimated_minutes: 20,
+    yoy_comparison: "-3 % de rotation stock vs même période N-1",
   },
   {
     category: "STOCK",
@@ -108,6 +115,7 @@ const STOCK_TEMPLATES: ActionTemplate[] = [
     tags: ["Urgent", "Rupture"],
     revenue_impact: 280,
     estimated_minutes: 10,
+    yoy_comparison: "+25 % de ventes sacs à main vs même mois N-1",
   },
 ];
 
@@ -122,6 +130,7 @@ const CLIENT_TEMPLATES: ActionTemplate[] = [
     tags: ["Fort impact"],
     revenue_impact: 85,
     estimated_minutes: 15,
+    yoy_comparison: "+15 % de commandes Click & Collect vs même mois N-1",
   },
   {
     category: "CLIENT",
@@ -133,6 +142,7 @@ const CLIENT_TEMPLATES: ActionTemplate[] = [
     tags: ["Fidélisation"],
     revenue_impact: 475,
     estimated_minutes: 20,
+    yoy_comparison: "-8 % de clients actifs vs même période N-1",
   },
   {
     category: "CLIENT",
@@ -144,6 +154,7 @@ const CLIENT_TEMPLATES: ActionTemplate[] = [
     tags: ["Opportunité"],
     revenue_impact: 960,
     estimated_minutes: 15,
+    yoy_comparison: "+30 % de trafic touristique vs même semaine N-1",
   },
   {
     category: "CLIENT",
@@ -166,6 +177,7 @@ const CLIENT_TEMPLATES: ActionTemplate[] = [
     tags: ["Satisfaction"],
     revenue_impact: 350,
     estimated_minutes: 10,
+    yoy_comparison: "+10 % de commandes spéciales vs même trimestre N-1",
   },
   {
     category: "CLIENT",
@@ -188,6 +200,7 @@ const CLIENT_TEMPLATES: ActionTemplate[] = [
     tags: ["Urgent", "Satisfaction"],
     revenue_impact: 0,
     estimated_minutes: 15,
+    yoy_comparison: "+5 % de réclamations vs même mois N-1",
   },
   {
     category: "CLIENT",
@@ -199,6 +212,7 @@ const CLIENT_TEMPLATES: ActionTemplate[] = [
     tags: ["Événement", "Fort impact"],
     revenue_impact: 580,
     estimated_minutes: 25,
+    yoy_comparison: "+20 % de participation ateliers vs même saison N-1",
   },
 ];
 
@@ -213,6 +227,7 @@ const MERCH_TEMPLATES: ActionTemplate[] = [
     tags: ["Visibilité"],
     revenue_impact: 180,
     estimated_minutes: 20,
+    yoy_comparison: "-15 % de CA rayon Bain vs même semaine N-1",
   },
   {
     category: "MERCH",
@@ -224,6 +239,7 @@ const MERCH_TEMPLATES: ActionTemplate[] = [
     tags: ["Opportunité", "Marge"],
     revenue_impact: 540,
     estimated_minutes: 15,
+    yoy_comparison: "+8 % de marge textile vs même mois N-1",
   },
   {
     category: "MERCH",
@@ -235,6 +251,7 @@ const MERCH_TEMPLATES: ActionTemplate[] = [
     tags: ["Visibilité"],
     revenue_impact: 300,
     estimated_minutes: 30,
+    yoy_comparison: "+20 % de trafic entrant vs même période N-1",
   },
   {
     category: "MERCH",
@@ -246,6 +263,7 @@ const MERCH_TEMPLATES: ActionTemplate[] = [
     tags: ["Urgent", "Promo"],
     revenue_impact: 400,
     estimated_minutes: 25,
+    yoy_comparison: "+25 % de CA soldes vs même opération N-1",
   },
   {
     category: "MERCH",
@@ -257,6 +275,7 @@ const MERCH_TEMPLATES: ActionTemplate[] = [
     tags: ["Opportunité", "Cross-sell"],
     revenue_impact: 200,
     estimated_minutes: 20,
+    yoy_comparison: "-14 % de ventes additionnelles chaussures vs même trimestre N-1",
   },
   {
     category: "MERCH",
@@ -279,6 +298,7 @@ const MERCH_TEMPLATES: ActionTemplate[] = [
     tags: ["Visibilité"],
     revenue_impact: 150,
     estimated_minutes: 25,
+    yoy_comparison: "+6 % de conversion rayon textile vs même semaine N-1",
   },
   {
     category: "MERCH",
@@ -290,6 +310,7 @@ const MERCH_TEMPLATES: ActionTemplate[] = [
     tags: ["Urgent", "Promo"],
     revenue_impact: 600,
     estimated_minutes: 20,
+    yoy_comparison: "+35 % de CA opérations commerciales vs même période N-1",
   },
 ];
 
@@ -419,6 +440,7 @@ serve(async (req) => {
       tags: t.tags ?? [],
       revenue_impact: t.revenue_impact ?? null,
       estimated_minutes: t.estimated_minutes,
+      yoy_comparison: t.yoy_comparison ?? null,
     }));
 
     const { data: inserted, error: insertError } = await supabase
