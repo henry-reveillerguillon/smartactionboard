@@ -49,7 +49,7 @@ export function MobileTabBar() {
                 </span>
               ) : null}
             </div>
-            <span className="text-[10px] font-medium">{tab.label}</span>
+            <span className="text-[10px] font-medium truncate max-w-[64px]">{tab.label}</span>
           </NavLink>
         ))}
       </div>
