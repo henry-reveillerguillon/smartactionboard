@@ -79,11 +79,27 @@ export function FeatureFlagsCard() {
       transition={{ delay: 0.15 }}
     >
       <Card className="overflow-hidden border-border">
-        <div className="px-6 py-4 border-b border-border bg-muted/30">
+        <div className="px-6 py-4 border-b border-border bg-muted/30 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <ToggleRight className="w-4.5 h-4.5 text-muted-foreground" />
             <h3 className="font-semibold text-foreground">Fonctionnalités</h3>
           </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-xs h-7 px-2.5 text-muted-foreground"
+            disabled={loading || saving}
+            onClick={() => {
+              const allOn = visibleFlags.every((f) => draft[f.key]);
+              setDraft((d) => {
+                const next = { ...d };
+                for (const f of visibleFlags) next[f.key] = !allOn;
+                return next;
+              });
+            }}
+          >
+            {visibleFlags.every((f) => draft[f.key]) ? "Tout désactiver" : "Tout activer"}
+          </Button>
         </div>
 
         <div className="p-6 space-y-1">
