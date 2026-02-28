@@ -36,6 +36,7 @@ export type Database = {
           title: string
           updated_at: string
           user_id: string
+          yoy_comparison: string | null
         }
         Insert: {
           category: string
@@ -58,6 +59,7 @@ export type Database = {
           title: string
           updated_at?: string
           user_id: string
+          yoy_comparison?: string | null
         }
         Update: {
           category?: string
@@ -80,6 +82,7 @@ export type Database = {
           title?: string
           updated_at?: string
           user_id?: string
+          yoy_comparison?: string | null
         }
         Relationships: []
       }
