@@ -8,17 +8,19 @@ import { useAuth } from "@/hooks/useAuth";
 
 export function MobileTabBar() {
   const { flags } = useFeatureFlags();
-  const { role, loading } = useUserRole();
+  const { role, loading: roleLoading } = useUserRole();
   const { count: unreadCount } = useUnreadNotificationsCount();
-  const { profile } = useAuth();
+  const { profile, loading: authLoading } = useAuth();
   const { count: todayActionCount, allDone: todayAllDone } = useTodayActionCount();
 
-  const isSiege = !loading && role === "siege";
+  const isSiege = !roleLoading && role === "siege";
 
-  const profileLabel = [profile?.first_name, profile?.last_name]
-    .map(s => (s ?? "").trim())
-    .filter(Boolean)
-    .join(" ") || "Profil";
+  const profileLabel = authLoading
+    ? "…"
+    : [profile?.first_name, profile?.last_name]
+        .map(s => (s ?? "").trim())
+        .filter(Boolean)
+        .join(" ") || "Profil";
 
   const tabs = [
     { to: "/", icon: Home, label: "Accueil", show: true, badge: todayActionCount },
