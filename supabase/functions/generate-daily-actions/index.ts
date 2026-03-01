@@ -390,13 +390,12 @@ serve(async (req) => {
       auth: { persistSession: false },
     });
 
-    const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } = await authClient.auth.getClaims(token);
-    if (claimsError || !claimsData?.claims?.sub) {
-      console.error("generate-daily-actions: invalid claims", claimsError);
+    const { data: userData, error: userError } = await authClient.auth.getUser();
+    if (userError || !userData?.user?.id) {
+      console.error("generate-daily-actions: invalid user", userError);
       return json(401, { error: "Unauthorized" });
     }
-    const userId = claimsData.claims.sub as string;
+    const userId = userData.user.id;
 
     // Fetch recent titles to avoid repetition
     const { data: recentActions } = await supabase
