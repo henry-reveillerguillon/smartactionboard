@@ -218,7 +218,7 @@ const Index = () => {
 
   const todaysActions = allTodaysActions;
 
-  const completedCount = useMemo(() => allTodaysActions.filter((a) => a.status === "done").length, [allTodaysActions]);
+  const completedCount = useMemo(() => allTodaysActions.filter((a) => a.status === "done" || a.status === "rejected").length, [allTodaysActions]);
   const remainingMinutes = useMemo(
     () =>
       allTodaysActions
