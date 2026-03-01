@@ -49,7 +49,7 @@ export function RecentHistoryPanel({
       if (!day) continue;
       const row = map.get(day) ?? { revenue: 0, done: 0, total: 0 };
       row.total += 1;
-      if (a.status === "done") {
+      if (a.status === "done" || a.status === "rejected") {
         row.done += 1;
         row.revenue += typeof a.revenue_impact === "number" ? a.revenue_impact : 0;
       }
