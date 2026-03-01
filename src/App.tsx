@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "next-themes";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import Index from "./pages/Index";
@@ -30,10 +30,9 @@ const queryClient = new QueryClient();
 
 const PageTransition = ({ children }: { children: ReactNode }) => (
   <motion.div
-    initial={{ opacity: 0, y: 6 }}
-    animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: -6 }}
-    transition={{ duration: 0.18, ease: "easeOut" }}
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{ duration: 0.15, ease: "easeOut" }}
   >
     {children}
   </motion.div>
@@ -42,7 +41,6 @@ const PageTransition = ({ children }: { children: ReactNode }) => (
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
-    <AnimatePresence mode="wait" initial={false}>
       <Routes location={location} key={location.pathname}>
         <Route path="/auth" element={<PageTransition><Auth /></PageTransition>} />
         <Route path="/logout" element={<PageTransition><Logout /></PageTransition>} />
@@ -180,7 +178,6 @@ const AnimatedRoutes = () => {
           }
         />
       </Routes>
-    </AnimatePresence>
   );
 };
 
