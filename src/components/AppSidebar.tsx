@@ -96,7 +96,7 @@ export function AppSidebar() {
       title: "Historique",
       url: "/stats",
       icon: BarChart3,
-      show: featureFlags.feature_history && !isSiegeRole,
+      show: !isSiegeRole,
     },
     {
       title: "Centre d'aide",

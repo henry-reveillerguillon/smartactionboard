@@ -913,22 +913,20 @@ const Index = () => {
                     canDelegate={isManager && featureFlags.feature_delegation}
                     isManager={isManager}
                   />
-                ) : featureFlags.feature_progression || featureFlags.feature_history ? (
+                ) : (
                   <div className="lg:col-span-5 space-y-4">
                     {featureFlags.feature_progression && <ProgressionChart series={performance.series} />}
 
-                    {featureFlags.feature_history && (
-                      <RecentHistoryPanel
-                        actions={dbActions}
-                        days={7}
-                        onDayClick={() => navigate("/stats")}
-                        footerLabel="Voir l'historique complet"
-                        onFooterClick={() => navigate("/stats")}
-                        hideRevenue={!featureFlags.feature_progression}
-                      />
-                    )}
+                    <RecentHistoryPanel
+                      actions={dbActions}
+                      days={7}
+                      onDayClick={() => navigate("/stats")}
+                      footerLabel="Voir l'historique complet"
+                      onFooterClick={() => navigate("/stats")}
+                      hideRevenue={!featureFlags.feature_progression}
+                    />
                   </div>
-                ) : null}
+                )}
               </div>
             </>
           )}
