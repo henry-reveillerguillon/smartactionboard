@@ -67,8 +67,11 @@ export function AppSidebar() {
 
   const avatarUrl = (profile as any)?.avatar_url as string | null;
   const displayName = (() => {
-    const fn = (profile?.first_name ?? "").trim();
-    if (fn) return fn;
+    const full = [profile?.first_name, profile?.last_name]
+      .map(s => (s ?? "").trim())
+      .filter(Boolean)
+      .join(" ");
+    if (full) return full;
     return user?.email?.split("@")[0] ?? "Profil";
   })();
   const initials =
