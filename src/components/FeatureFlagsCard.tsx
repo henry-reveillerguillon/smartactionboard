@@ -24,7 +24,7 @@ const flagsMeta: Array<{
   { key: "feature_brief", label: "Brief magasin", description: "Afficher le statut du brief quotidien", icon: Megaphone, roles: ["manager", "equipe"] },
   { key: "feature_time_estimate", label: "Estimation de temps", description: "Afficher la durée estimée sur chaque action", icon: Clock, roles: ["manager", "equipe", "siege"] },
   { key: "feature_progression", label: "Performance", description: "Afficher les graphiques, gains et impact business", icon: BarChart3, roles: ["manager", "equipe"] },
-  { key: "feature_history", label: "Historique", description: "Afficher la page Historique et la section historique récent", icon: History, roles: ["manager", "equipe"] },
+  { key: "in_app_notifications_enabled", label: "Notifications", description: "Activer les notifications in-app et push", icon: Bell, roles: ["manager", "equipe", "siege"] },
   { key: "in_app_notifications_enabled", label: "Notifications", description: "Activer les notifications in-app et push", icon: Bell, roles: ["manager", "equipe", "siege"] },
   { key: "feature_reject_comment", label: "Commentaire de rejet", description: "Permettre d'ajouter un commentaire libre lors du rejet", icon: MessageSquare, roles: ["manager", "equipe"] },
   { key: "feature_help_center", label: "Centre d'aide", description: "Accéder aux tutoriels vidéo et à la FAQ intégrée", icon: HelpCircle, roles: ["manager", "equipe", "siege"] },

@@ -21,16 +21,15 @@ import { motion } from "framer-motion";
 
 export default function Stats() {
   const { role, loading: roleLoading } = useUserRole();
-  const { flags: featureFlags, loading: flagsLoading } = useFeatureFlags();
+  const { flags: featureFlags } = useFeatureFlags();
   const navigate = useNavigate();
   const { actions, loading } = useActions();
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   useEffect(() => {
-    if (roleLoading || flagsLoading) return;
+    if (roleLoading) return;
     if (role === "siege") navigate("/siege-stats", { replace: true });
-    else if (!featureFlags.feature_history) navigate("/", { replace: true });
-  }, [roleLoading, flagsLoading, role, navigate, featureFlags.feature_history]);
+  }, [roleLoading, role, navigate]);
 
   const todayKey = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
 
