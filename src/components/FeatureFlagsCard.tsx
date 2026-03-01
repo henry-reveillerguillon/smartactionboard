@@ -22,6 +22,7 @@ const flagsMeta: Array<{
   { key: "feature_weather", label: "Météo", description: "Afficher la météo du magasin sur le tableau de bord", icon: Cloud, roles: ["manager", "equipe", "siege"] },
   { key: "feature_delegation", label: "Délégation", description: "Permettre la délégation de tâches à l'équipe", icon: Users, roles: ["manager"] },
   { key: "feature_brief", label: "Brief magasin", description: "Afficher le statut du brief quotidien", icon: Megaphone, roles: ["manager", "equipe"] },
+  { key: "feature_time_estimate", label: "Estimation de temps", description: "Afficher la durée estimée sur chaque action", icon: Clock, roles: ["manager", "equipe", "siege"] },
   { key: "feature_progression", label: "Performance", description: "Afficher les graphiques, gains et impact business", icon: BarChart3, roles: ["manager", "equipe"] },
   { key: "feature_history", label: "Historique", description: "Afficher la page Historique et la section historique récent", icon: History, roles: ["manager", "equipe"] },
   { key: "in_app_notifications_enabled", label: "Notifications", description: "Activer les notifications in-app et push", icon: Bell, roles: ["manager", "equipe", "siege"] },
