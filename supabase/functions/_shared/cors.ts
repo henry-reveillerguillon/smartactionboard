@@ -8,6 +8,7 @@ export function getCorsHeaders(req: Request) {
   const isAllowed =
     ALLOWED_ORIGINS.includes(origin) ||
     origin.endsWith(".lovable.app") ||
+    origin.endsWith(".lovableproject.com") ||
     origin.startsWith("http://localhost:");
 
   return {
