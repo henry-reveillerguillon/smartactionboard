@@ -123,6 +123,13 @@ export default function Onboarding() {
   const onSubmit = async (values: OnboardingValues) => {
     if (!user) return;
 
+    // Safety: ensure identity was filled — redirect to identity step if not
+    if (!values.firstName.trim() || !values.lastName.trim()) {
+      const identityIdx = steps.findIndex((s) => s.id === "identity");
+      if (identityIdx >= 0) setStep(identityIdx);
+      return;
+    }
+
     const { data: existingProfile, error: selectError } = await supabase
       .from("profiles")
       .select("id")
