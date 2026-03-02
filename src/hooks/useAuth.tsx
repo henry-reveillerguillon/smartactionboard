@@ -90,6 +90,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signUp = async (email: string, password: string, displayName?: string) => {
     const redirectUrl = `${window.location.origin}/`;
+    const nameParts = (displayName || '').split(' ');
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.slice(1).join(' ') || '';
     
     const { error } = await supabase.auth.signUp({
       email,
@@ -97,7 +100,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       options: {
         emailRedirectTo: redirectUrl,
         data: {
-          full_name: displayName
+          full_name: displayName,
+          first_name: firstName,
+          last_name: lastName,
         }
       }
     });

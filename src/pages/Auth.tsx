@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mail, Lock, ArrowRight, Loader2, Sparkles, BarChart3, Users, Zap } from "lucide-react";
+import { Mail, Lock, ArrowRight, Loader2, Sparkles, BarChart3, Users, Zap, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
@@ -27,6 +27,8 @@ const Auth = () => {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [signupRole, setSignupRole] = useState<"manager" | "equipe" | "siege">("equipe");
   
 
@@ -61,6 +63,10 @@ const Auth = () => {
     try {
       emailSchema.parse(email);
       passwordSchema.parse(password);
+      if (tab === "signup") {
+        if (!firstName.trim()) { setError("Le prénom est requis."); setLoading(false); return; }
+        if (!lastName.trim()) { setError("Le nom est requis."); setLoading(false); return; }
+      }
     } catch (validationError) {
       if (validationError instanceof z.ZodError) {
         setError(validationError.errors[0].message);
@@ -86,7 +92,7 @@ const Auth = () => {
           setLoading(false);
           return;
         }
-        const { error } = await signUp(email, password);
+        const { error } = await signUp(email, password, `${firstName.trim()} ${lastName.trim()}`);
         if (error) {
           if (error.message.includes("User already registered")) {
             setError("Un compte existe déjà avec cette adresse. Connectez-vous.");
@@ -167,33 +173,63 @@ const Auth = () => {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-3.5">
-              <div className="space-y-3">
-                <div className="relative group">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground transition-colors group-focus-within:text-primary" />
-                  <Input
-                    type="email"
-                    placeholder="Adresse e-mail"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="pl-11 h-12 rounded-xl border-border bg-background/60 focus:bg-background transition-colors"
-                    autoComplete="email"
-                  />
-                </div>
+                <div className="space-y-3">
+                  {tab === "signup" && (
+                    <div className="flex gap-2">
+                      <div className="relative group flex-1">
+                        <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground transition-colors group-focus-within:text-primary" />
+                        <Input
+                          type="text"
+                          placeholder="Prénom"
+                          value={firstName}
+                          onChange={(e) => setFirstName(e.target.value)}
+                          required
+                          className="pl-11 h-12 rounded-xl border-border bg-background/60 focus:bg-background transition-colors"
+                          autoComplete="given-name"
+                          maxLength={30}
+                        />
+                      </div>
+                      <div className="relative group flex-1">
+                        <Input
+                          type="text"
+                          placeholder="Nom"
+                          value={lastName}
+                          onChange={(e) => setLastName(e.target.value)}
+                          required
+                          className="h-12 rounded-xl border-border bg-background/60 focus:bg-background transition-colors"
+                          autoComplete="family-name"
+                          maxLength={30}
+                        />
+                      </div>
+                    </div>
+                  )}
 
-                <div className="relative group">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground transition-colors group-focus-within:text-primary" />
-                  <Input
-                    type="password"
-                    placeholder="Mot de passe"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="pl-11 h-12 rounded-xl border-border bg-background/60 focus:bg-background transition-colors"
-                    autoComplete={tab === "login" ? "current-password" : "new-password"}
-                  />
+                  <div className="relative group">
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground transition-colors group-focus-within:text-primary" />
+                    <Input
+                      type="email"
+                      placeholder="Adresse e-mail"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      className="pl-11 h-12 rounded-xl border-border bg-background/60 focus:bg-background transition-colors"
+                      autoComplete="email"
+                    />
+                  </div>
+
+                  <div className="relative group">
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground transition-colors group-focus-within:text-primary" />
+                    <Input
+                      type="password"
+                      placeholder="Mot de passe"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      className="pl-11 h-12 rounded-xl border-border bg-background/60 focus:bg-background transition-colors"
+                      autoComplete={tab === "login" ? "current-password" : "new-password"}
+                    />
+                  </div>
                 </div>
-              </div>
 
               <AnimatePresence mode="wait">
                 {error && (
