@@ -27,6 +27,7 @@ export default function Stats() {
   const navigate = useNavigate();
   const { actions, loading } = useActions();
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [selectedAction, setSelectedAction] = useState<Action | null>(null);
 
   useEffect(() => {
     if (roleLoading) return;
