@@ -10,9 +10,9 @@ export function briefSubtitle(kind: WeatherKind) {
 }
 
 export function briefIntro(role: UserRole) {
-  if (role === "equipe") return "Voici les 3 missions du moment pour faire décoller la matinée.";
+  if (role === "equipe") return "Vos 3 actions prioritaires du jour, prêtes à être lancées.";
   if (role === "siege") return "Vue d'ensemble de l'activité de vos magasins.";
-  return "Voici tes 3 priorités pour booster ta matinée.";
+  return "Vos 3 priorités du jour pour maximiser la performance.";
 }
 
 export function briefLine(role: UserRole, kind: WeatherKind) {
