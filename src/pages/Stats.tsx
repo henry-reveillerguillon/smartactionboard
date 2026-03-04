@@ -214,7 +214,7 @@ export default function Stats() {
                   ) : (
                     <div className="space-y-3">
                       {displayActions.map((a, idx) => (
-                        <ActionCard key={a.id} action={a} index={idx} onClick={() => {}} />
+                        <ActionCard key={a.id} action={a} index={idx} onClick={() => setSelectedAction(a)} />
                       ))}
                     </div>
                   )}
