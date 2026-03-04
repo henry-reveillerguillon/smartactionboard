@@ -4,6 +4,7 @@ import { PerformanceWidget } from "@/components/PerformanceWidget";
 import { useActions } from "@/hooks/useActions";
 import { useMemo, useState, useEffect } from "react";
 import ActionCard from "@/components/ActionCard";
+import ActionDetail from "@/components/ActionDetail";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
