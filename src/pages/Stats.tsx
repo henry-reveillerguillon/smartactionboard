@@ -4,6 +4,7 @@ import { PerformanceWidget } from "@/components/PerformanceWidget";
 import { useActions } from "@/hooks/useActions";
 import { useMemo, useState, useEffect } from "react";
 import ActionCard from "@/components/ActionCard";
+import ActionDetail from "@/components/ActionDetail";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import { format, subDays } from "date-fns";
 import { fr } from "date-fns/locale";
 import { motion } from "framer-motion";
+import type { Action } from "@/types/action";
 
 export default function Stats() {
   const { role, loading: roleLoading } = useUserRole();
@@ -25,6 +27,7 @@ export default function Stats() {
   const navigate = useNavigate();
   const { actions, loading } = useActions();
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [selectedAction, setSelectedAction] = useState<Action | null>(null);
 
   useEffect(() => {
     if (roleLoading) return;
@@ -211,7 +214,7 @@ export default function Stats() {
                   ) : (
                     <div className="space-y-3">
                       {displayActions.map((a, idx) => (
-                        <ActionCard key={a.id} action={a} index={idx} onClick={() => {}} />
+                        <ActionCard key={a.id} action={a} index={idx} onClick={() => setSelectedAction(a)} />
                       ))}
                     </div>
                   )}
@@ -237,6 +240,16 @@ export default function Stats() {
           </motion.div>
         </div>
       </main>
+      {selectedAction && (
+        <ActionDetail
+          action={selectedAction}
+          open={!!selectedAction}
+          onBack={() => setSelectedAction(null)}
+          onStatusChange={async () => {}}
+          canDelegate={false}
+          isManager={false}
+        />
+      )}
     </div>
   );
 }
