@@ -197,9 +197,9 @@ const ActionCard = ({
               {typeof onReject === 'function' && (
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="destructive"
                   size="default"
-                  className="flex-1 text-sm rounded-xl text-destructive border-destructive/20 hover:bg-destructive/8 hover:border-destructive/40 transition-all"
+                  className="flex-1 text-sm rounded-xl transition-all"
                   onClick={(e) => {
                     e.stopPropagation();
                     setRejectOpen(true);
