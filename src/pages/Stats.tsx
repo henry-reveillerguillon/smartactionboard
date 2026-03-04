@@ -240,6 +240,16 @@ export default function Stats() {
           </motion.div>
         </div>
       </main>
+      {selectedAction && (
+        <ActionDetail
+          action={selectedAction}
+          open={!!selectedAction}
+          onBack={() => setSelectedAction(null)}
+          onStatusChange={async () => {}}
+          canDelegate={false}
+          isManager={false}
+        />
+      )}
     </div>
   );
 }
