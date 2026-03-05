@@ -36,6 +36,7 @@ const ActionDetail = ({
   canDelegate = true,
   isManager = false,
   loading = false,
+  readOnly = false,
 }: ActionDetailProps) => {
   const config = categoryConfig[action.category];
   const { flags } = useFeatureFlags();
