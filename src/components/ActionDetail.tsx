@@ -182,29 +182,31 @@ const ActionDetail = ({
         </div>
 
         {/* Footer actions */}
-        <footer className="px-5 py-4 bg-card border-t border-border space-y-3 safe-bottom">
-          {!isTerminal && (
-            <ActionStatusSelector
-              currentStatus={action.status}
-              onStatusChange={onStatusChange}
-              canDelegate={canDelegate && !isDelegated}
-              isManager={isManager}
-              loading={loading}
-            />
-          )}
+        {!readOnly && (
+          <footer className="px-5 py-4 bg-card border-t border-border space-y-3 safe-bottom">
+            {!isTerminal && (
+              <ActionStatusSelector
+                currentStatus={action.status}
+                onStatusChange={onStatusChange}
+                canDelegate={canDelegate && !isDelegated}
+                isManager={isManager}
+                loading={loading}
+              />
+            )}
 
-          {isTerminal && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full"
-              onClick={() => onStatusChange('pending')}
-            >
-              <Clock className="w-4 h-4 mr-2" />
-              Rouvrir cette action
-            </Button>
-          )}
-        </footer>
+            {isTerminal && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={() => onStatusChange('pending')}
+              >
+                <Clock className="w-4 h-4 mr-2" />
+                Rouvrir cette action
+              </Button>
+            )}
+          </footer>
+        )}
       </DrawerContent>
     </Drawer>
   );
