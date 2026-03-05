@@ -25,7 +25,7 @@ export default function Stats() {
   const { role, loading: roleLoading } = useUserRole();
   const { flags: featureFlags } = useFeatureFlags();
   const navigate = useNavigate();
-  const { actions, loading } = useActions();
+  const { actions, loading, updateActionStatus } = useActions();
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [selectedAction, setSelectedAction] = useState<Action | null>(null);
 
@@ -240,14 +240,18 @@ export default function Stats() {
           </motion.div>
         </div>
       </main>
-      {selectedAction && (
+    {selectedAction && (
         <ActionDetail
           action={selectedAction}
           open={!!selectedAction}
           onBack={() => setSelectedAction(null)}
-          onStatusChange={async () => {}}
+          onStatusChange={async (status, reason) => {
+            await updateActionStatus(selectedAction.id, status, reason);
+            setSelectedAction(null);
+          }}
           canDelegate={false}
           isManager={false}
+          readOnly={selectedAction.day?.slice(0, 10) !== todayKey}
         />
       )}
     </div>
