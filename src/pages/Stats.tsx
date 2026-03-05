@@ -240,14 +240,18 @@ export default function Stats() {
           </motion.div>
         </div>
       </main>
-      {selectedAction && (
+    {selectedAction && (
         <ActionDetail
           action={selectedAction}
           open={!!selectedAction}
           onBack={() => setSelectedAction(null)}
-          onStatusChange={async () => {}}
+          onStatusChange={async (status, reason) => {
+            await updateStatus(selectedAction.id, status, reason);
+            setSelectedAction(null);
+          }}
           canDelegate={false}
           isManager={false}
+          readOnly={selectedAction.day?.slice(0, 10) !== todayKey}
         />
       )}
     </div>

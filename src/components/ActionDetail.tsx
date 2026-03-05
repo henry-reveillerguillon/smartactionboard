@@ -25,6 +25,7 @@ interface ActionDetailProps {
   canDelegate?: boolean;
   isManager?: boolean;
   loading?: boolean;
+  readOnly?: boolean;
 }
 
 const ActionDetail = ({
