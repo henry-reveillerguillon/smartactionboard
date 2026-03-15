@@ -91,11 +91,6 @@ function weatherKindFromCode(code: number): WeatherKind {
   return "cloud";
 }
 
-function tokenColor(token: "--success" | "--primary" | "--destructive" | "--info") {
-  if (typeof window === "undefined") return "#000000";
-  const v = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
-  return `hsl(${v})`;
-}
 
 const Index = () => {
   const navigate = useNavigate();
