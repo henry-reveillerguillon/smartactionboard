@@ -185,23 +185,13 @@ export default function Onboarding() {
 
     await refreshProfile();
 
-    // 🎉 Confetti celebration
-    const burst = () => {
-      confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 }, zIndex: 1000 });
-      setTimeout(() => confetti({ particleCount: 50, spread: 100, origin: { y: 0.65 }, zIndex: 1000 }), 200);
-    };
-    burst();
-
     toast({ title: "C'est bon 🎉", description: "Profil enregistré. Bienvenue !" });
 
-    // Small delay so the user sees the confetti before navigating
-    setTimeout(() => {
-      if (values.role === "siege") {
-        navigate("/siege", { replace: true });
-      } else {
-        navigate(from || "/", { replace: true });
-      }
-    }, 800);
+    if (values.role === "siege") {
+      navigate("/siege", { replace: true });
+    } else {
+      navigate(from || "/", { replace: true });
+    }
   };
 
   const firstName = form.watch("firstName");

@@ -917,7 +917,7 @@ const Index = () => {
           action={activeAction}
           open={!!activeAction}
           onBack={() => setActiveActionId(null)}
-          onStatusChange={async (status, rejectReason) => {
+            onStatusChange={async (status, rejectReason) => {
             if (status === "delegated") {
               const { error } = await delegateAction(activeAction.id);
               if (error) {
@@ -931,7 +931,6 @@ const Index = () => {
                 return;
               }
               if (status === "done") {
-                triggerConfetti();
                 toast({
                   title: "Action terminée",
                   description: featureFlags.feature_progression ? `+${activeAction.revenue_impact ?? 0}€ de gain estimé` : "Bien joué !",
