@@ -25,6 +25,7 @@ const ActionDetailInline = ({
   action,
   onClose,
   onStatusChange,
+  onPostpone,
   canDelegate = true,
   isManager = false,
   loading = false,
