@@ -787,31 +787,34 @@ const Index = () => {
                                   ? () => undoDone(action.id)
                                   : undefined
                               }
-                              onComplete={
+                              onStatusChange={
                                 action.status === "pending" || action.status === "in_progress"
-                                  ? () => void markDone(action.id)
+                                  ? async (status: any, rejectReason?: string) => {
+                                      if (status === "delegated") {
+                                        const { error } = await delegateAction(action.id);
+                                        if (error) {
+                                          toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
+                                        }
+                                      } else if (status === "done") {
+                                        await markDone(action.id);
+                                      } else {
+                                        await updateActionStatus(action.id, status, rejectReason);
+                                      }
+                                    }
                                   : undefined
                               }
-                              onDelegate={
-                                isManager &&
-                                featureFlags.feature_delegation &&
-                                (action.status === "pending" || action.status === "in_progress")
+                              onPostpone={
+                                action.status === "pending" || action.status === "in_progress"
                                   ? async () => {
-                                      const { error } = await delegateAction(action.id);
-                                      if (error) {
-                                        toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
+                                      const { error } = await postponeAction(action.id);
+                                      if (!error) {
+                                        toast({ title: "Reportée", description: "L'action a été reportée à demain." });
                                       }
                                     }
                                   : undefined
                               }
                               canDelegate={isManager && featureFlags.feature_delegation}
-                              onReject={
-                                action.status === "pending" || action.status === "in_progress"
-                                  ? async (reason: string) => {
-                                      await updateActionStatus(action.id, "rejected", reason);
-                                    }
-                                  : undefined
-                              }
+                              isManager={isManager}
                               showTimeEstimate={featureFlags.feature_time_estimate}
                               showBusinessImpact={featureFlags.feature_progression}
                             />
