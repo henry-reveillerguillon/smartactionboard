@@ -234,20 +234,6 @@ const Index = () => {
 
   const isManager = !roleLoading && role === "manager";
 
-  const triggerConfetti = useCallback(() => {
-    const defaults = { origin: { y: 0.72 }, zIndex: 1000 };
-    const colors = [tokenColor("--success"), tokenColor("--info"), tokenColor("--primary")];
-
-    confetti({
-      ...defaults,
-      particleCount: 55,
-      spread: 70,
-      startVelocity: 28,
-      decay: 0.92,
-      scalar: 0.9,
-      colors,
-    });
-  }, []);
 
   const markDone = useCallback(
     async (id: string) => {
