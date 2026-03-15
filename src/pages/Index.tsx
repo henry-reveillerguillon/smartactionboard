@@ -103,6 +103,7 @@ const Index = () => {
     loading: actionsLoading,
     updateActionStatus,
     delegateAction,
+    postponeAction,
     refetch: refetchActions,
     completedActions: dbCompleted,
   } = useActions();
