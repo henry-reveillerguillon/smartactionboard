@@ -195,6 +195,7 @@ const ActionDetailInline = ({
             <ActionStatusSelector
               currentStatus={action.status}
               onStatusChange={onStatusChange}
+              onPostpone={onPostpone}
               canDelegate={canDelegate && !isDelegated}
               isManager={isManager}
               loading={loading}
