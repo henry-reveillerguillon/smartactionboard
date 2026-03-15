@@ -880,7 +880,6 @@ const Index = () => {
                           return;
                         }
                         if (status === "done") {
-                          triggerConfetti();
                           toast({
                             title: "Action terminée",
                             description: featureFlags.feature_progression ? `+${activeAction.revenue_impact ?? 0}€ de gain estimé` : "Bien joué !",
