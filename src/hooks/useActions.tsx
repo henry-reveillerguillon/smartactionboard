@@ -167,6 +167,26 @@ export const useActions = () => {
     return { error };
   };
 
+  // Postpone action to tomorrow
+  const postponeAction = async (actionId: string) => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowKey = tomorrow.toISOString().slice(0, 10);
+
+    const { error } = await supabase
+      .from('actions')
+      .update({ day: tomorrowKey })
+      .eq('id', actionId);
+
+    if (!error) {
+      // Remove from local state (it's no longer today)
+      setActions(prev => prev.filter(a => a.id !== actionId));
+      window.dispatchEvent(new Event('actions-updated'));
+    }
+
+    return { error };
+  };
+
   useEffect(() => {
     fetchActions();
   }, [fetchActions]);
