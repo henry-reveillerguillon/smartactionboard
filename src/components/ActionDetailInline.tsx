@@ -15,6 +15,7 @@ interface ActionDetailInlineProps {
   action: Action | null;
   onClose: () => void;
   onStatusChange: (status: ActionStatus, rejectReason?: string) => Promise<void>;
+  onPostpone?: () => Promise<void>;
   canDelegate?: boolean;
   isManager?: boolean;
   loading?: boolean;
