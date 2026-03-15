@@ -34,6 +34,7 @@ const ActionDetail = ({
   open,
   onBack,
   onStatusChange,
+  onPostpone,
   canDelegate = true,
   isManager = false,
   loading = false,
