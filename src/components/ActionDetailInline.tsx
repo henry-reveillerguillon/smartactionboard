@@ -15,6 +15,7 @@ interface ActionDetailInlineProps {
   action: Action | null;
   onClose: () => void;
   onStatusChange: (status: ActionStatus, rejectReason?: string) => Promise<void>;
+  onPostpone?: () => Promise<void>;
   canDelegate?: boolean;
   isManager?: boolean;
   loading?: boolean;
@@ -24,6 +25,7 @@ const ActionDetailInline = ({
   action,
   onClose,
   onStatusChange,
+  onPostpone,
   canDelegate = true,
   isManager = false,
   loading = false,
@@ -193,6 +195,7 @@ const ActionDetailInline = ({
             <ActionStatusSelector
               currentStatus={action.status}
               onStatusChange={onStatusChange}
+              onPostpone={onPostpone}
               canDelegate={canDelegate && !isDelegated}
               isManager={isManager}
               loading={loading}

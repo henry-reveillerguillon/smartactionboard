@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, Users, XCircle, Loader2, MessageSquare } from 'lucide-react';
+import { CheckCircle2, Users, XCircle, Loader2, MessageSquare, CalendarClock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ActionStatus, actionStatusConfig, rejectReasons } from '@/types/action';
 import {
@@ -18,24 +18,16 @@ import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 interface ActionStatusSelectorProps {
   currentStatus: ActionStatus;
   onStatusChange: (status: ActionStatus, rejectReason?: string) => Promise<void>;
+  onPostpone?: () => Promise<void>;
   canDelegate?: boolean;
   isManager?: boolean;
   loading?: boolean;
 }
 
-const statusOptions: Array<{
-  status: ActionStatus;
-  icon: typeof CheckCircle2;
-  variant: 'default' | 'outline' | 'success' | 'destructive';
-}> = [
-  { status: 'rejected', icon: XCircle, variant: 'destructive' },
-  { status: 'delegated', icon: Users, variant: 'outline' },
-  { status: 'done', icon: CheckCircle2, variant: 'success' },
-];
-
 export function ActionStatusSelector({
   currentStatus,
   onStatusChange,
+  onPostpone,
   canDelegate = false,
   isManager = false,
   loading = false,
@@ -57,6 +49,13 @@ export function ActionStatusSelector({
     setSubmitting(false);
   };
 
+  const handlePostpone = async () => {
+    if (!onPostpone) return;
+    setSubmitting(true);
+    await onPostpone();
+    setSubmitting(false);
+  };
+
   const handleRejectConfirm = async () => {
     setSubmitting(true);
     const feedback = [selectedRejectReason, rejectComment.trim()]
@@ -69,40 +68,72 @@ export function ActionStatusSelector({
     setRejectComment('');
   };
 
-  // Filter options based on permissions
-  const availableOptions = statusOptions.filter((opt) => {
-    if (opt.status === 'delegated' && !canDelegate) return false;
-    if (opt.status === currentStatus) return false;
-    if (opt.status === 'delegated' && currentStatus === 'delegated') return false;
-    return true;
-  });
-
   const isDisabled = loading || submitting;
+
+  // Build buttons: Impossible | Postpone | Delegate | Done
+  const showReject = currentStatus !== 'rejected';
+  const showDelegate = canDelegate && currentStatus !== 'delegated';
+  const showDone = currentStatus !== 'done';
+  const showPostpone = !!onPostpone;
 
   return (
     <>
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-2">
-        {availableOptions.map(({ status, icon: Icon, variant }) => {
-          const config = actionStatusConfig[status];
-          return (
-            <Button
-              key={status}
-              type="button"
-              variant={variant}
-              size="sm"
-              disabled={isDisabled}
-              onClick={() => handleStatusClick(status)}
-              className="flex-1 sm:flex-none gap-1.5"
-            >
-              {submitting ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Icon className="w-4 h-4" />
-              )}
-              {config.label}
-            </Button>
-          );
-        })}
+        {showReject && (
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            disabled={isDisabled}
+            onClick={() => handleStatusClick('rejected')}
+            className="flex-1 sm:flex-none gap-1.5"
+          >
+            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}
+            {actionStatusConfig.rejected.label}
+          </Button>
+        )}
+
+        {showPostpone && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isDisabled}
+            onClick={handlePostpone}
+            className="flex-1 sm:flex-none gap-1.5"
+          >
+            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CalendarClock className="w-4 h-4" />}
+            Demain
+          </Button>
+        )}
+
+        {showDelegate && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isDisabled}
+            onClick={() => handleStatusClick('delegated')}
+            className="flex-1 sm:flex-none gap-1.5"
+          >
+            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Users className="w-4 h-4" />}
+            {actionStatusConfig.delegated.label}
+          </Button>
+        )}
+
+        {showDone && (
+          <Button
+            type="button"
+            variant="success"
+            size="sm"
+            disabled={isDisabled}
+            onClick={() => handleStatusClick('done')}
+            className="flex-1 sm:flex-none gap-1.5"
+          >
+            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+            {actionStatusConfig.done.label}
+          </Button>
+        )}
       </div>
 
       {/* Reject reason dialog */}

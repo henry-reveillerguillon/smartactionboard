@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import confetti from "canvas-confetti";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
@@ -91,11 +91,6 @@ function weatherKindFromCode(code: number): WeatherKind {
   return "cloud";
 }
 
-function tokenColor(token: "--success" | "--primary" | "--destructive" | "--info") {
-  if (typeof window === "undefined") return "#000000";
-  const v = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
-  return `hsl(${v})`;
-}
 
 const Index = () => {
   const navigate = useNavigate();
@@ -108,6 +103,7 @@ const Index = () => {
     loading: actionsLoading,
     updateActionStatus,
     delegateAction,
+    postponeAction,
     refetch: refetchActions,
     completedActions: dbCompleted,
   } = useActions();
@@ -239,26 +235,11 @@ const Index = () => {
 
   const isManager = !roleLoading && role === "manager";
 
-  const triggerConfetti = useCallback(() => {
-    const defaults = { origin: { y: 0.72 }, zIndex: 1000 };
-    const colors = [tokenColor("--success"), tokenColor("--info"), tokenColor("--primary")];
-
-    confetti({
-      ...defaults,
-      particleCount: 55,
-      spread: 70,
-      startVelocity: 28,
-      decay: 0.92,
-      scalar: 0.9,
-      colors,
-    });
-  }, []);
 
   const markDone = useCallback(
     async (id: string) => {
       const { error } = await updateActionStatus(id, "done");
       if (!error) {
-        triggerConfetti();
         const action = dbActions.find((a) => a.id === id);
         toast({
           title: "Action terminée",
@@ -267,7 +248,7 @@ const Index = () => {
         });
       }
     },
-    [triggerConfetti, updateActionStatus, dbActions],
+    [updateActionStatus, dbActions, featureFlags.feature_progression],
   );
 
   const undoDone = useCallback(
@@ -806,31 +787,34 @@ const Index = () => {
                                   ? () => undoDone(action.id)
                                   : undefined
                               }
-                              onComplete={
+                              onStatusChange={
                                 action.status === "pending" || action.status === "in_progress"
-                                  ? () => void markDone(action.id)
+                                  ? async (status: any, rejectReason?: string) => {
+                                      if (status === "delegated") {
+                                        const { error } = await delegateAction(action.id);
+                                        if (error) {
+                                          toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
+                                        }
+                                      } else if (status === "done") {
+                                        await markDone(action.id);
+                                      } else {
+                                        await updateActionStatus(action.id, status, rejectReason);
+                                      }
+                                    }
                                   : undefined
                               }
-                              onDelegate={
-                                isManager &&
-                                featureFlags.feature_delegation &&
-                                (action.status === "pending" || action.status === "in_progress")
+                              onPostpone={
+                                action.status === "pending" || action.status === "in_progress"
                                   ? async () => {
-                                      const { error } = await delegateAction(action.id);
-                                      if (error) {
-                                        toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
+                                      const { error } = await postponeAction(action.id);
+                                      if (!error) {
+                                        toast({ title: "Reportée", description: "L'action a été reportée à demain." });
                                       }
                                     }
                                   : undefined
                               }
                               canDelegate={isManager && featureFlags.feature_delegation}
-                              onReject={
-                                action.status === "pending" || action.status === "in_progress"
-                                  ? async (reason: string) => {
-                                      await updateActionStatus(action.id, "rejected", reason);
-                                    }
-                                  : undefined
-                              }
+                              isManager={isManager}
                               showTimeEstimate={featureFlags.feature_time_estimate}
                               showBusinessImpact={featureFlags.feature_progression}
                             />
@@ -900,13 +884,19 @@ const Index = () => {
                           return;
                         }
                         if (status === "done") {
-                          triggerConfetti();
                           toast({
                             title: "Action terminée",
                             description: featureFlags.feature_progression ? `+${activeAction.revenue_impact ?? 0}€ de gain estimé` : "Bien joué !",
                             variant: "success" as any,
                           });
                         }
+                      }
+                      setActiveActionId(null);
+                    }}
+                    onPostpone={async () => {
+                      const { error } = await postponeAction(activeAction.id);
+                      if (!error) {
+                        toast({ title: "Reportée", description: "L'action a été reportée à demain." });
                       }
                       setActiveActionId(null);
                     }}
@@ -938,7 +928,7 @@ const Index = () => {
           action={activeAction}
           open={!!activeAction}
           onBack={() => setActiveActionId(null)}
-          onStatusChange={async (status, rejectReason) => {
+            onStatusChange={async (status, rejectReason) => {
             if (status === "delegated") {
               const { error } = await delegateAction(activeAction.id);
               if (error) {
@@ -952,13 +942,19 @@ const Index = () => {
                 return;
               }
               if (status === "done") {
-                triggerConfetti();
                 toast({
                   title: "Action terminée",
                   description: featureFlags.feature_progression ? `+${activeAction.revenue_impact ?? 0}€ de gain estimé` : "Bien joué !",
                   variant: "success" as any,
                 });
               }
+            }
+            setActiveActionId(null);
+          }}
+          onPostpone={async () => {
+            const { error } = await postponeAction(activeAction.id);
+            if (!error) {
+              toast({ title: "Reportée", description: "L'action a été reportée à demain." });
             }
             setActiveActionId(null);
           }}
