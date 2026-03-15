@@ -208,6 +208,7 @@ export const useActions = () => {
     completedActions,
     updateActionStatus,
     delegateAction,
+    postponeAction,
     refetch: fetchActions
   };
 };
