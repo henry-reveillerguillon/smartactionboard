@@ -239,7 +239,6 @@ const Index = () => {
     async (id: string) => {
       const { error } = await updateActionStatus(id, "done");
       if (!error) {
-        triggerConfetti();
         const action = dbActions.find((a) => a.id === id);
         toast({
           title: "Action terminée",
@@ -248,7 +247,7 @@ const Index = () => {
         });
       }
     },
-    [triggerConfetti, updateActionStatus, dbActions],
+    [updateActionStatus, dbActions, featureFlags.feature_progression],
   );
 
   const undoDone = useCallback(
