@@ -893,6 +893,13 @@ const Index = () => {
                       }
                       setActiveActionId(null);
                     }}
+                    onPostpone={async () => {
+                      const { error } = await postponeAction(activeAction.id);
+                      if (!error) {
+                        toast({ title: "Reportée", description: "L'action a été reportée à demain." });
+                      }
+                      setActiveActionId(null);
+                    }}
                     canDelegate={isManager && featureFlags.feature_delegation}
                     isManager={isManager}
                   />
