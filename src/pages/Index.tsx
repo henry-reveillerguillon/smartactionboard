@@ -212,6 +212,8 @@ const Index = () => {
     });
   }, [dbActions, todayKey, scopeFilter]);
 
+  const postponedActions = useMemo(() => allTodaysActions.filter(a => a.tags?.includes('reportée')), [allTodaysActions]);
+  const regularActions = useMemo(() => allTodaysActions.filter(a => !a.tags?.includes('reportée')), [allTodaysActions]);
   const todaysActions = allTodaysActions;
 
   const completedCount = useMemo(() => allTodaysActions.filter((a) => a.status === "done" || a.status === "rejected").length, [allTodaysActions]);
