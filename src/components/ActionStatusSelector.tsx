@@ -46,6 +46,7 @@ export function ActionStatusSelector({
   const [selectedRejectReason, setSelectedRejectReason] = useState<string | null>(null);
   const [rejectComment, setRejectComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [postponeDialogOpen, setPostponeDialogOpen] = useState(false);
   const { flags } = useFeatureFlags();
 
   const handleStatusClick = async (status: ActionStatus) => {
