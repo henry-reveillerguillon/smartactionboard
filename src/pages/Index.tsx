@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   HelpCircle,
   Sparkles,
+  CalendarClock,
 } from "lucide-react";
 import { type WeatherKind } from "@/components/WeatherCitySelect";
 import { WeatherPill } from "@/components/WeatherPill";
