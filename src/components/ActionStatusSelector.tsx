@@ -65,6 +65,7 @@ export function ActionStatusSelector({
     setSubmitting(true);
     await onPostpone();
     setSubmitting(false);
+    setPostponeDialogOpen(false);
   };
 
   const handleRejectConfirm = async () => {
