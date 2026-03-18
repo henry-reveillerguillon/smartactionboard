@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ChevronRight, CheckCircle2, Users, Clock, XCircle } from 'lucide-react';
+import { ChevronRight, CheckCircle2, Users, Clock, XCircle, CalendarClock } from 'lucide-react';
 import { Action, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
