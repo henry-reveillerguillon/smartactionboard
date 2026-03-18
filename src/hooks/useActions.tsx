@@ -173,9 +173,14 @@ export const useActions = () => {
     tomorrow.setDate(tomorrow.getDate() + 1);
     const tomorrowKey = tomorrow.toISOString().slice(0, 10);
 
+    // Add 'reportée' tag to identify postponed actions
+    const existingAction = actions.find(a => a.id === actionId);
+    const existingTags = existingAction?.tags ?? [];
+    const updatedTags = existingTags.includes('reportée') ? existingTags : [...existingTags, 'reportée'];
+
     const { error } = await supabase
       .from('actions')
-      .update({ day: tomorrowKey })
+      .update({ day: tomorrowKey, tags: updatedTags })
       .eq('id', actionId);
 
     if (!error) {
