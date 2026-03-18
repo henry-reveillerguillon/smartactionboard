@@ -3,6 +3,16 @@ import { CheckCircle2, Users, XCircle, Loader2, MessageSquare, CalendarClock } f
 import { Button } from '@/components/ui/button';
 import { ActionStatus, actionStatusConfig, rejectReasons } from '@/types/action';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
   Dialog,
   DialogContent,
   DialogDescription,
