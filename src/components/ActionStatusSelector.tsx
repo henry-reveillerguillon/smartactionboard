@@ -111,7 +111,7 @@ export function ActionStatusSelector({
             variant="outline"
             size="sm"
             disabled={isDisabled}
-            onClick={handlePostpone}
+            onClick={() => setPostponeDialogOpen(true)}
             className="flex-1 sm:flex-none gap-1.5"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CalendarClock className="w-4 h-4" />}
