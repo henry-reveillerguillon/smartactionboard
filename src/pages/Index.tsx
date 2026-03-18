@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   HelpCircle,
   Sparkles,
+  CalendarClock,
 } from "lucide-react";
 import { type WeatherKind } from "@/components/WeatherCitySelect";
 import { WeatherPill } from "@/components/WeatherPill";
@@ -212,6 +213,8 @@ const Index = () => {
     });
   }, [dbActions, todayKey, scopeFilter]);
 
+  const postponedActions = useMemo(() => allTodaysActions.filter(a => a.tags?.includes('reportée')), [allTodaysActions]);
+  const regularActions = useMemo(() => allTodaysActions.filter(a => !a.tags?.includes('reportée')), [allTodaysActions]);
   const todaysActions = allTodaysActions;
 
   const completedCount = useMemo(() => allTodaysActions.filter((a) => a.status === "done" || a.status === "rejected").length, [allTodaysActions]);
@@ -763,64 +766,138 @@ const Index = () => {
                           </p>
                         </div>
                       ) : (
-                        <AnimatePresence mode="popLayout">
-                        {todaysActions.map((action, idx) => (
-                          <motion.div
-                            key={action.id}
-                            layout
-                            initial={{ opacity: 0, scale: 0.96 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
-                            transition={{
-                              layout: { type: "spring", stiffness: 500, damping: 35 },
-                              opacity: { duration: 0.2 },
-                              scale: { duration: 0.2 },
-                            }}
-                          >
-                            <ActionCard
-                              action={action}
-                              index={idx}
-                              isSelected={activeActionId === action.id}
-                              onClick={() => setActiveActionId(action.id)}
-                              onUndo={
-                                action.status === "done" || action.status === "rejected" || action.status === "delegated"
-                                  ? () => undoDone(action.id)
-                                  : undefined
-                              }
-                              onStatusChange={
-                                action.status === "pending" || action.status === "in_progress"
-                                  ? async (status: any, rejectReason?: string) => {
-                                      if (status === "delegated") {
-                                        const { error } = await delegateAction(action.id);
-                                        if (error) {
-                                          toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
+                        <>
+                          {/* Regular actions */}
+                          <AnimatePresence mode="popLayout">
+                          {regularActions.map((action, idx) => (
+                            <motion.div
+                              key={action.id}
+                              layout
+                              initial={{ opacity: 0, scale: 0.96 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
+                              transition={{
+                                layout: { type: "spring", stiffness: 500, damping: 35 },
+                                opacity: { duration: 0.2 },
+                                scale: { duration: 0.2 },
+                              }}
+                            >
+                              <ActionCard
+                                action={action}
+                                index={idx}
+                                isSelected={activeActionId === action.id}
+                                onClick={() => setActiveActionId(action.id)}
+                                onUndo={
+                                  action.status === "done" || action.status === "rejected" || action.status === "delegated"
+                                    ? () => undoDone(action.id)
+                                    : undefined
+                                }
+                                onStatusChange={
+                                  action.status === "pending" || action.status === "in_progress"
+                                    ? async (status: any, rejectReason?: string) => {
+                                        if (status === "delegated") {
+                                          const { error } = await delegateAction(action.id);
+                                          if (error) {
+                                            toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
+                                          }
+                                        } else if (status === "done") {
+                                          await markDone(action.id);
+                                        } else {
+                                          await updateActionStatus(action.id, status, rejectReason);
                                         }
-                                      } else if (status === "done") {
-                                        await markDone(action.id);
-                                      } else {
-                                        await updateActionStatus(action.id, status, rejectReason);
                                       }
-                                    }
-                                  : undefined
-                              }
-                              onPostpone={
-                                action.status === "pending" || action.status === "in_progress"
-                                  ? async () => {
-                                      const { error } = await postponeAction(action.id);
-                                      if (!error) {
-                                        toast({ title: "Reportée", description: "L'action a été reportée à demain." });
+                                    : undefined
+                                }
+                                onPostpone={
+                                  action.status === "pending" || action.status === "in_progress"
+                                    ? async () => {
+                                        const { error } = await postponeAction(action.id);
+                                        if (!error) {
+                                          toast({ title: "Reportée", description: "L'action a été reportée à demain." });
+                                        }
                                       }
+                                    : undefined
+                                }
+                                canDelegate={isManager && featureFlags.feature_delegation}
+                                isManager={isManager}
+                                showTimeEstimate={featureFlags.feature_time_estimate}
+                                showBusinessImpact={featureFlags.feature_progression}
+                              />
+                            </motion.div>
+                          ))}
+                          </AnimatePresence>
+
+                          {/* Postponed actions section */}
+                          {postponedActions.length > 0 && (
+                            <>
+                              <div className="flex items-center gap-2 pt-2">
+                                <CalendarClock className="w-4 h-4 text-muted-foreground" />
+                                <h3 className="text-sm font-semibold text-muted-foreground">
+                                  Reportées ({postponedActions.length})
+                                </h3>
+                                <div className="flex-1 h-px bg-border" />
+                              </div>
+                              <AnimatePresence mode="popLayout">
+                              {postponedActions.map((action, idx) => (
+                                <motion.div
+                                  key={action.id}
+                                  layout
+                                  initial={{ opacity: 0, scale: 0.96 }}
+                                  animate={{ opacity: 1, scale: 1 }}
+                                  exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
+                                  transition={{
+                                    layout: { type: "spring", stiffness: 500, damping: 35 },
+                                    opacity: { duration: 0.2 },
+                                    scale: { duration: 0.2 },
+                                  }}
+                                >
+                                  <ActionCard
+                                    action={action}
+                                    index={idx}
+                                    isSelected={activeActionId === action.id}
+                                    onClick={() => setActiveActionId(action.id)}
+                                    onUndo={
+                                      action.status === "done" || action.status === "rejected" || action.status === "delegated"
+                                        ? () => undoDone(action.id)
+                                        : undefined
                                     }
-                                  : undefined
-                              }
-                              canDelegate={isManager && featureFlags.feature_delegation}
-                              isManager={isManager}
-                              showTimeEstimate={featureFlags.feature_time_estimate}
-                              showBusinessImpact={featureFlags.feature_progression}
-                            />
-                          </motion.div>
-                        ))}
-                        </AnimatePresence>
+                                    onStatusChange={
+                                      action.status === "pending" || action.status === "in_progress"
+                                        ? async (status: any, rejectReason?: string) => {
+                                            if (status === "delegated") {
+                                              const { error } = await delegateAction(action.id);
+                                              if (error) {
+                                                toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
+                                              }
+                                            } else if (status === "done") {
+                                              await markDone(action.id);
+                                            } else {
+                                              await updateActionStatus(action.id, status, rejectReason);
+                                            }
+                                          }
+                                        : undefined
+                                    }
+                                    onPostpone={
+                                      action.status === "pending" || action.status === "in_progress"
+                                        ? async () => {
+                                            const { error } = await postponeAction(action.id);
+                                            if (!error) {
+                                              toast({ title: "Reportée", description: "L'action a été reportée à demain." });
+                                            }
+                                          }
+                                        : undefined
+                                    }
+                                    canDelegate={isManager && featureFlags.feature_delegation}
+                                    isManager={isManager}
+                                    showTimeEstimate={featureFlags.feature_time_estimate}
+                                    showBusinessImpact={featureFlags.feature_progression}
+                                  />
+                                </motion.div>
+                              ))}
+                              </AnimatePresence>
+                            </>
+                          )}
+                        </>
                       )}
                     </div>
                     </LayoutGroup>

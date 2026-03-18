@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ChevronRight, CheckCircle2, Users, Clock, XCircle } from 'lucide-react';
+import { ChevronRight, CheckCircle2, Users, Clock, XCircle, CalendarClock } from 'lucide-react';
 import { Action, ActionPriority, isDelegatedAction, isTerminalStatus, actionStatusConfig } from '@/types/action';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -95,6 +95,13 @@ const ActionCard = ({
             <Badge variant="outline" className={`${badgeSizeCard} rounded-full border-primary/30 text-primary bg-primary/5`}>
               <Users className="w-3 h-3" />
               Déléguée
+            </Badge>
+          )}
+
+          {action.tags?.includes('reportée') && (
+            <Badge variant="outline" className={`${badgeSizeCard} rounded-full border-amber-500/30 text-amber-600 bg-amber-500/5`}>
+              <CalendarClock className="w-3 h-3" />
+              Reportée
             </Badge>
           )}
 
