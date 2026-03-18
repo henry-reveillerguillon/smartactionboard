@@ -3,6 +3,16 @@ import { CheckCircle2, Users, XCircle, Loader2, MessageSquare, CalendarClock } f
 import { Button } from '@/components/ui/button';
 import { ActionStatus, actionStatusConfig, rejectReasons } from '@/types/action';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -36,6 +46,7 @@ export function ActionStatusSelector({
   const [selectedRejectReason, setSelectedRejectReason] = useState<string | null>(null);
   const [rejectComment, setRejectComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [postponeDialogOpen, setPostponeDialogOpen] = useState(false);
   const { flags } = useFeatureFlags();
 
   const handleStatusClick = async (status: ActionStatus) => {
@@ -54,6 +65,7 @@ export function ActionStatusSelector({
     setSubmitting(true);
     await onPostpone();
     setSubmitting(false);
+    setPostponeDialogOpen(false);
   };
 
   const handleRejectConfirm = async () => {
@@ -99,7 +111,7 @@ export function ActionStatusSelector({
             variant="outline"
             size="sm"
             disabled={isDisabled}
-            onClick={handlePostpone}
+            onClick={() => setPostponeDialogOpen(true)}
             className="flex-1 sm:flex-none gap-1.5"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CalendarClock className="w-4 h-4" />}
@@ -216,6 +228,26 @@ export function ActionStatusSelector({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Postpone confirmation */}
+      <AlertDialog open={postponeDialogOpen} onOpenChange={setPostponeDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reporter à demain ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette action sera déplacée à demain et disparaîtra de votre liste du jour.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handlePostpone} disabled={submitting}>
+              {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              <CalendarClock className="w-4 h-4 mr-1" />
+              Reporter
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
