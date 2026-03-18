@@ -98,6 +98,13 @@ const ActionCard = ({
             </Badge>
           )}
 
+          {action.tags?.includes('reportée') && (
+            <Badge variant="outline" className={`${badgeSizeCard} rounded-full border-amber-500/30 text-amber-600 bg-amber-500/5`}>
+              <CalendarClock className="w-3 h-3" />
+              Reportée
+            </Badge>
+          )}
+
           {(isTerminal || isDelegated) && onUndo && (
             <Button
               type="button"
