@@ -228,6 +228,26 @@ export function ActionStatusSelector({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Postpone confirmation */}
+      <AlertDialog open={postponeDialogOpen} onOpenChange={setPostponeDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reporter à demain ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette action sera déplacée à demain et disparaîtra de votre liste du jour.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handlePostpone} disabled={submitting}>
+              {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              <CalendarClock className="w-4 h-4 mr-1" />
+              Reporter
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
