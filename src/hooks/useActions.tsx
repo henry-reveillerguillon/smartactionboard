@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Action, ActionCategory, ActionStatus } from '@/types/action';
 import { useAuth } from './useAuth';
@@ -190,9 +191,9 @@ export const useActions = () => {
       .eq('id', actionId);
 
     if (!error) {
-      // Remove from local state (it's no longer today)
       setActions(prev => prev.filter(a => a.id !== actionId));
       window.dispatchEvent(new Event('actions-updated'));
+      toast.success('Action reportée à demain');
     }
 
     return { error };
