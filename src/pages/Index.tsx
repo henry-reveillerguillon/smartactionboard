@@ -105,6 +105,7 @@ const Index = () => {
     updateActionStatus,
     delegateAction,
     postponeAction,
+    cancelPostpone,
     refetch: refetchActions,
     completedActions: dbCompleted,
   } = useActions();
