@@ -105,6 +105,7 @@ const Index = () => {
     updateActionStatus,
     delegateAction,
     postponeAction,
+    cancelPostpone,
     refetch: refetchActions,
     completedActions: dbCompleted,
   } = useActions();
@@ -213,7 +214,16 @@ const Index = () => {
     });
   }, [dbActions, todayKey, scopeFilter]);
 
-  const postponedActions = useMemo(() => allTodaysActions.filter(a => a.tags?.includes('reportée')), [allTodaysActions]);
+  const tomorrowKey = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().slice(0, 10);
+  }, []);
+
+  const postponedActions = useMemo(
+    () => dbActions.filter(a => a.day === tomorrowKey && a.tags?.includes('reportée')),
+    [dbActions, tomorrowKey]
+  );
   const regularActions = useMemo(() => allTodaysActions.filter(a => !a.tags?.includes('reportée')), [allTodaysActions]);
   const todaysActions = allTodaysActions;
 
@@ -828,12 +838,12 @@ const Index = () => {
                           </AnimatePresence>
 
                           {/* Postponed actions section */}
-                          {postponedActions.length > 0 && (
+                           {postponedActions.length > 0 && (
                             <>
                               <div className="flex items-center gap-2 pt-2">
-                                <CalendarClock className="w-4 h-4 text-muted-foreground" />
+                                <CalendarClock className="w-4 h-4 text-amber-500" />
                                 <h3 className="text-sm font-semibold text-muted-foreground">
-                                  Reportées ({postponedActions.length})
+                                  Reportées à demain ({postponedActions.length})
                                 </h3>
                                 <div className="flex-1 h-px bg-border" />
                               </div>
@@ -856,38 +866,8 @@ const Index = () => {
                                     index={idx}
                                     isSelected={activeActionId === action.id}
                                     onClick={() => setActiveActionId(action.id)}
-                                    onUndo={
-                                      action.status === "done" || action.status === "rejected" || action.status === "delegated"
-                                        ? () => undoDone(action.id)
-                                        : undefined
-                                    }
-                                    onStatusChange={
-                                      action.status === "pending" || action.status === "in_progress"
-                                        ? async (status: any, rejectReason?: string) => {
-                                            if (status === "delegated") {
-                                              const { error } = await delegateAction(action.id);
-                                              if (error) {
-                                                toast({ title: "Échec", description: "Impossible de déléguer la tâche." });
-                                              }
-                                            } else if (status === "done") {
-                                              await markDone(action.id);
-                                            } else {
-                                              await updateActionStatus(action.id, status, rejectReason);
-                                            }
-                                          }
-                                        : undefined
-                                    }
-                                    onPostpone={
-                                      action.status === "pending" || action.status === "in_progress"
-                                        ? async () => {
-                                            const { error } = await postponeAction(action.id);
-                                            if (!error) {
-                                              toast({ title: "Reportée", description: "L'action a été reportée à demain." });
-                                            }
-                                          }
-                                        : undefined
-                                    }
-                                    canDelegate={isManager && featureFlags.feature_delegation}
+                                    onUndo={() => cancelPostpone(action.id)}
+                                    canDelegate={false}
                                     isManager={isManager}
                                     showTimeEstimate={featureFlags.feature_time_estimate}
                                     showBusinessImpact={featureFlags.feature_progression}
