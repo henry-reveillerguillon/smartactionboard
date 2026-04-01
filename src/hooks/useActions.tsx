@@ -114,6 +114,12 @@ export const useActions = () => {
       }
     } else if (status === 'pending' || status === 'in_progress') {
       updates.completed_at = null;
+      // Remove 'reportée' tag when reopening
+      const existingAction2 = actions.find(a => a.id === actionId);
+      const existingTags2 = existingAction2?.tags ?? [];
+      if (existingTags2.includes('reportée')) {
+        updates.tags = existingTags2.filter(t => t !== 'reportée');
+      }
     }
 
     const { error } = await supabase
