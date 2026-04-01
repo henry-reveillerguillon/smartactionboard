@@ -105,7 +105,7 @@ const ActionCard = ({
             </Badge>
           )}
 
-          {(isTerminal || isDelegated) && onUndo && (
+          {(isTerminal || isDelegated || action.tags?.includes('reportée')) && onUndo && (
             <Button
               type="button"
               variant="ghost"
