@@ -214,7 +214,16 @@ const Index = () => {
     });
   }, [dbActions, todayKey, scopeFilter]);
 
-  const postponedActions = useMemo(() => allTodaysActions.filter(a => a.tags?.includes('reportée')), [allTodaysActions]);
+  const tomorrowKey = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().slice(0, 10);
+  }, []);
+
+  const postponedActions = useMemo(
+    () => dbActions.filter(a => a.day === tomorrowKey && a.tags?.includes('reportée')),
+    [dbActions, tomorrowKey]
+  );
   const regularActions = useMemo(() => allTodaysActions.filter(a => !a.tags?.includes('reportée')), [allTodaysActions]);
   const todaysActions = allTodaysActions;
 
