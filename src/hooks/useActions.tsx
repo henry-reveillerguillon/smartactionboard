@@ -210,8 +210,6 @@ export const useActions = () => {
     return () => window.removeEventListener('actions-updated', handler);
   }, [fetchActions]);
 
-  const pendingActions = actions.filter(a => a.status === 'pending');
-  const completedActions = actions.filter(a => a.status === 'done');
 
   // Cancel postpone: move action back to today and remove 'reportée' tag
   const cancelPostpone = async (actionId: string) => {
