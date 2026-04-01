@@ -213,6 +213,34 @@ export const useActions = () => {
   const pendingActions = actions.filter(a => a.status === 'pending');
   const completedActions = actions.filter(a => a.status === 'done');
 
+  // Cancel postpone: move action back to today and remove 'reportée' tag
+  const cancelPostpone = async (actionId: string) => {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const existingAction = actions.find(a => a.id === actionId);
+    const existingTags = existingAction?.tags ?? [];
+    const updatedTags = existingTags.filter(t => t !== 'reportée');
+
+    const { error } = await supabase
+      .from('actions')
+      .update({ day: todayKey, tags: updatedTags, status: 'pending', completed_at: null })
+      .eq('id', actionId);
+
+    if (!error) {
+      setActions(prev => prev.map(a =>
+        a.id === actionId
+          ? { ...a, day: todayKey, tags: updatedTags, status: 'pending' as ActionStatus, completed_at: undefined }
+          : a
+      ));
+      window.dispatchEvent(new Event('actions-updated'));
+      toast.success('Action remise à aujourd\'hui');
+    }
+
+    return { error };
+  };
+
+  const pendingActions = actions.filter(a => a.status === 'pending');
+  const completedActions = actions.filter(a => a.status === 'done');
+
   return {
     actions,
     loading,
@@ -221,6 +249,7 @@ export const useActions = () => {
     updateActionStatus,
     delegateAction,
     postponeAction,
+    cancelPostpone,
     refetch: fetchActions
   };
 };
