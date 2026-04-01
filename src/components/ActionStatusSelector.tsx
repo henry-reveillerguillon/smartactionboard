@@ -90,15 +90,14 @@ export function ActionStatusSelector({
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         {showReject && (
           <Button
             type="button"
             variant="destructive"
-            size="sm"
             disabled={isDisabled}
             onClick={() => handleStatusClick('rejected')}
-            className="flex-1 sm:flex-none gap-1.5"
+            className="flex-1 gap-2 text-sm"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}
             {actionStatusConfig.rejected.label}
@@ -109,10 +108,9 @@ export function ActionStatusSelector({
           <Button
             type="button"
             variant="outline"
-            size="sm"
             disabled={isDisabled}
             onClick={() => setPostponeDialogOpen(true)}
-            className="flex-1 sm:flex-none gap-1.5"
+            className="flex-1 gap-2 text-sm"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CalendarClock className="w-4 h-4" />}
             Demain
@@ -123,10 +121,9 @@ export function ActionStatusSelector({
           <Button
             type="button"
             variant="outline"
-            size="sm"
             disabled={isDisabled}
             onClick={() => handleStatusClick('delegated')}
-            className="flex-1 sm:flex-none gap-1.5"
+            className="flex-1 gap-2 text-sm"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Users className="w-4 h-4" />}
             {actionStatusConfig.delegated.label}
@@ -137,10 +134,9 @@ export function ActionStatusSelector({
           <Button
             type="button"
             variant="success"
-            size="sm"
             disabled={isDisabled}
             onClick={() => handleStatusClick('done')}
-            className="flex-1 sm:flex-none gap-1.5"
+            className="flex-1 gap-2 text-sm"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
             {actionStatusConfig.done.label}
